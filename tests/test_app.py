@@ -141,3 +141,29 @@ def test_stale_modules_are_not_served_after_a_redeploy():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     assert hasattr(sys.modules["showcase.content"], "EVIDENCE_KINDS")
+
+
+def test_short_ids_are_readable_and_distinct():
+    from showcase.format import full_ids, short_ids
+    t = "settlement 5e0c3b8a-1f2d-4c6e-9a7b-000000000002 and 5e0c3b8a-1f2d-4c6e-9a7b-000000000003 [x:5e0c3b8a-1f2d-4c6e-9a7b-000000000002]"
+    out = short_ids(t)
+    assert "5e0c3b8a…0002" in out and "5e0c3b8a…0003" in out and "-4c6e-" not in out
+    assert full_ids(t) == ["5e0c3b8a-1f2d-4c6e-9a7b-000000000002", "5e0c3b8a-1f2d-4c6e-9a7b-000000000003"]
+    assert short_ids("no ids here, ORD-3H8D2L5N7P, L-1001") == "no ids here, ORD-3H8D2L5N7P, L-1001"
+
+
+def test_takeaways_match_the_recordings():
+    from showcase.content import TAKEAWAYS
+    from showcase.store import interaction
+    for item_id, (_, tokens) in TAKEAWAYS.items():
+        rec = interaction(item_id)
+        text = (rec["response"] or {}).get("answer", "") + str(rec["response"] and rec["response"].get("proposal", ""))
+        for token in tokens:
+            assert token in text, (item_id, token)
+
+
+def test_recorded_answer_page_shows_short_ids_only():
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.selectbox(key="ag_pick").set_value("explain-flag").run()
+    shown = " ".join(m.value for m in at.markdown)
+    assert "…" in shown and "-4c6e-9a7b-" not in shown

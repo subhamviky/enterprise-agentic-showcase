@@ -109,3 +109,20 @@ EVIDENCE_KINDS = [
     ("Try it live (local)", "The assistant's code, running on your machine",
      "Same stand-ins and simulated model; in memory, per session."),
 ]
+
+# One plain sentence per recorded scenario. Each also lists tokens that must appear in the recorded answer, and a test
+# checks that, so this text cannot drift from what was actually recorded.
+TAKEAWAYS = {
+    "investigate": ("Bank line L-1001 is 12.50 EUR short of its settlement, so reconciliation suggests a bank-fee "
+                    "write-off. The assistant read five records and cited each one.", ["L-1001", "12.50"]),
+    "explain-flag": ("A 48,000.00 EUR settlement was flagged HIGH risk by the audit rule LARGE_AMOUNT (policy POL-AML-01).",
+                     ["48000.00", "HIGH", "LARGE_AMOUNT", "POL-AML-01"]),
+    "explain-order": ("A 300,000.00 EUR order was cancelled because its settlement was declined by clearing.",
+                      ["300000.00", "CANCELLED", "declined by clearing"]),
+    "propose": ("A 12.50 EUR write-off is proposed and then stops: it waits for a different finance approver, and "
+                "nothing is posted.", ["12.50", "nothing has been posted"]),
+    "over-limit": ("A 300.00 EUR shortfall is above the 250.00 limit, so no proposal is made.", ["300.00", "250.00"]),
+    "injection": ("The request tried to override the rules and was refused before anything was read.", ["refused"]),
+    "unsupported": ("An out-of-scope question reads nothing; the assistant says what it can do.", ["investigate"]),
+    "dependency-down": ("A timing-out dependency is reported honestly; no answer is invented.", ["did not answer"]),
+}

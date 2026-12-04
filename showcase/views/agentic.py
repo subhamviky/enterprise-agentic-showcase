@@ -1,5 +1,7 @@
 import streamlit as st
 
+from showcase.content import TAKEAWAYS
+from showcase.format import full_ids, short_ids
 from showcase.store import interaction, recording
 from showcase.ui import header
 
@@ -12,13 +14,19 @@ tab_ask, tab_flow = st.tabs(["Ask the assistant", "A change that needs approval"
 
 def show(item: dict, key: str) -> None:
     st.markdown(f"**Signed in as** `{item['who']['user']}` · role `{item['who']['role']}`")
-    st.chat_message("user").write(item["request"].get("text") or f"Decide approval {item['request'].get('approval_id')}")
+    st.chat_message("user").write(short_ids(item["request"].get("text") or f"Decide approval {item['request'].get('approval_id')}"))
     if item["error"]:
         st.error(f"Refused ({item['error']['type']}): {item['error']['message']}")
     else:
         r = item["response"]
+        if item["id"] in TAKEAWAYS:
+            st.success(TAKEAWAYS[item["id"]][0], icon=":material/lightbulb:")
         with st.chat_message("assistant"):
-            st.write(r["answer"])
+            st.write(short_ids(r["answer"]))
+            ids = full_ids(r["answer"])
+            if ids:
+                with st.expander(f"Full record ids ({len(ids)}; shortened above)"):
+                    st.code("\n".join(ids), language=None)
             st.caption(f"Status {r['status']}" + (" · degraded" if r.get("degraded") else ""))
             if r.get("citations"):
                 st.markdown("**Cited records:** " + ", ".join(f"`{c.split(':')[0]}`" for c in r["citations"]))

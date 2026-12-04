@@ -1,5 +1,6 @@
 import streamlit as st
 
+from showcase.format import short_ids
 from showcase.ui import header
 
 header("Try it live (local)", "live",
@@ -93,5 +94,5 @@ for entry in reversed(live["log"]):
         st.error(f"Refused: {entry['error']}")
     else:
         with st.chat_message("assistant"):
-            st.write(entry["response"]["answer"])
+            st.write(short_ids(entry["response"]["answer"]))
             st.caption(f"Status {entry['response']['status']}")
