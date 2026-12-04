@@ -131,3 +131,13 @@ def test_every_framework_doc_link_points_at_a_file_in_the_ecosystem():
     from showcase.content import FRAMEWORKS
     assert all(p.startswith(("e2a-framework", "a2c-framework", "e2a-managed-providers", "capability-oriented-dsa"))
                for f in FRAMEWORKS for _, p in f["docs"])
+
+
+def test_stale_modules_are_not_served_after_a_redeploy():
+    import sys
+    import types
+    stale = types.ModuleType("showcase.content")         # an old copy, without the newer names
+    sys.modules["showcase.content"] = stale
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    assert hasattr(sys.modules["showcase.content"], "EVIDENCE_KINDS")

@@ -1,6 +1,13 @@
+import sys
+
 import streamlit as st
 
-from showcase.ui import sidebar_help
+# Streamlit Cloud pulls new code into a running process without restarting it, and Python would keep serving the
+# old copy of our own modules. Dropping them here makes every rerun import the files that are on disk now.
+for _name in [n for n in sys.modules if n == "showcase" or n.startswith("showcase.")]:
+    del sys.modules[_name]
+
+from showcase.ui import sidebar_help  # noqa: E402
 
 st.set_page_config(page_title="Enterprise Agentic Showcase", page_icon=":material/account_balance:", layout="wide")
 pages = [
