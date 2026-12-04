@@ -4,6 +4,8 @@ A small Streamlit app that tours four finance services and the frameworks they a
 financial-settlement-platform, payment-reconciliation-engine, order-to-cash-agentic-ai and
 enterprise-finance-genai-assistant. It is a navigation and explanation layer. It contains no business logic of its own.
 
+**Hosted read-only copy:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/ (replay pages only; the live page needs a local install).
+
 ## Run it
 
 ```bash
