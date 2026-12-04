@@ -59,7 +59,7 @@ def test_live_page_degrades_without_package_or_works_with_it():
         return
     at.session_state["live_who"] = "Ana · investigator"
     at.text_input[0].set_value("Propose a write-off for bank line L-1001").run()
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == "Ask").click().run()
     assert not at.exception, at.exception
     assert any("Waiting for approval" in m.value for m in at.markdown)
     at.session_state["live_who"] = "Ana again · investigator (the same person who proposed)"
@@ -71,3 +71,35 @@ def test_live_page_degrades_without_package_or_works_with_it():
     at.run()
     next(b for b in at.button if b.label.startswith("Approve as")).click().run()
     assert at.metric[0].value == "1"
+
+
+def test_live_example_button_loads_request_and_person():
+    pytest.importorskip("genai_assistant_service")
+    at = AppTest.from_file(str(ROOT / "showcase/views/live.py"), default_timeout=60).run()
+    next(b for b in at.button if b.key == "ex_propose").click().run()
+    assert at.text_input(key="live_text").value == "Propose a write-off for bank line L-1001"
+    assert at.radio(key="live_who").value.startswith("Ana")
+
+
+def test_matching_classification_and_csv_validation():
+    from decimal import Decimal
+    from showcase.matching import MAX_ROWS, classify, parse_csv, sample_csv
+    out = {r["bank_line"]: r["outcome"] for r in classify(parse_csv(sample_csv()), Decimal("250"))}
+    assert out["L-2001"] == "MATCHED"
+    assert "write-off can be proposed" in out["L-2002"]
+    assert "above the limit" in out["L-2003"]
+    assert "stays an exception" in out["L-2004"]
+    over = classify([dict(bank_line="X", bank_amount="10", settlement="S", settlement_amount="9")], Decimal("5"))
+    assert "stays an exception" in over[0]["outcome"]
+    bad = classify([dict(bank_line="X", bank_amount="abc", settlement="S", settlement_amount="9")], Decimal("5"))
+    assert "Cannot read" in bad[0]["outcome"]
+    with pytest.raises(ValueError):
+        parse_csv("a,b\n1,2\n")
+    with pytest.raises(ValueError):
+        parse_csv("bank_line,bank_amount,settlement,settlement_amount\n" + "x,1,y,1\n" * (MAX_ROWS + 1))
+
+
+def test_workflow_what_if_limit_changes_outcomes():
+    at = AppTest.from_file(str(ROOT / "showcase/views/workflows.py"), default_timeout=30).run()
+    at.number_input(key="wf_limit").set_value(500.0).run()
+    assert not at.exception, at.exception

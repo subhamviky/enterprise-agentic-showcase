@@ -20,9 +20,9 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 | Page | What it shows | Mode |
 |---|---|---|
 | Overview | How the services fit together, in one diagram | Explore |
-| Financial workflows | A 14-step run from a paid order to a closed reconciliation exception, plus a small what-if on synthetic bank lines | Replay |
+| Financial workflows | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
 | Agentic AI scenarios | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
-| Try it live (local) | Ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
+| Try it live (local) | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
 | Governance and reliability | Each control, shown by a recorded attempt to break it | Replay |
 | Frameworks and docs | The runtime, the code generator and where the documents are | Explore |
 
