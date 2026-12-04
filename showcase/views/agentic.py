@@ -1,0 +1,52 @@
+import streamlit as st
+
+from showcase.store import interaction, recording
+from showcase.ui import header
+
+header("Agentic AI scenarios", "replay", "assistant_standins",
+       "The finance assistant answers from records and proposes changes. These are the real responses from its own "
+       "code, run on synthetic data with a simulated model, so they are the same every time.")
+
+tab_ask, tab_flow = st.tabs(["Ask the assistant", "A change that needs approval"])
+
+
+def show(item: dict, key: str) -> None:
+    st.markdown(f"**Signed in as** `{item['who']['user']}` · role `{item['who']['role']}`")
+    st.chat_message("user").write(item["request"].get("text") or f"Decide approval {item['request'].get('approval_id')}")
+    if item["error"]:
+        st.error(f"Refused ({item['error']['type']}): {item['error']['message']}")
+    else:
+        r = item["response"]
+        with st.chat_message("assistant"):
+            st.write(r["answer"])
+            st.caption(f"Status {r['status']}" + (" · degraded" if r.get("degraded") else ""))
+            if r.get("citations"):
+                st.markdown("**Cited records:** " + ", ".join(f"`{c.split(':')[0]}`" for c in r["citations"]))
+            if r.get("proposal"):
+                st.json(r["proposal"])
+            if r.get("receipt"):
+                st.json(r["receipt"])
+    c = st.columns(3)
+    c[0].metric("Records read", item["reads"])
+    c[1].metric("Write calls", item["writes"])
+    c[2].metric("Ledger postings", item["new_postings"])
+    st.info(item["explain"])
+    with st.expander("Raw recording"):
+        st.json(item, expanded=False)
+
+
+with tab_ask:
+    ids = ["investigate", "explain-flag", "explain-order", "unsupported", "injection", "no-entitlement",
+           "over-limit", "dependency-down"]
+    items = {i: interaction(i) for i in ids}
+    pick = st.selectbox("Scenario", ids, format_func=lambda i: items[i]["title"], key="ag_pick")
+    show(items[pick], "ask")
+
+with tab_flow:
+    flow = ["propose", "self-approve", "approve", "approve-again"]
+    labels = ["1 Propose", "2 Proposer tries to approve", "3 Second person approves", "4 Same approval replayed"]
+    st.write("Follow one write-off through its life. The ledger changes at step 3 only, and only once.")
+    step = st.radio("Step", range(4), format_func=lambda i: labels[i], horizontal=True, key="ag_flow")
+    show(interaction(flow[step]), "flow")
+    done = sum(interaction(f)["new_postings"] for f in flow[: step + 1])
+    st.progress(min(done, 1), text=f"Ledger postings so far: {done}")

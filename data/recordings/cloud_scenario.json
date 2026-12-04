@@ -1,0 +1,78 @@
+{
+  "kind": "cloud-scenario",
+  "recorded_at": "2026-11-29",
+  "source": "landscape/scenario.py, run by CI against the deployed landscape on Google Cloud",
+  "correlation_id": "scenario-c95206",
+  "steps": [
+    {
+      "step": "1",
+      "title": "Orders for 3 printers and some scanners are paid",
+      "detail": "ORD-B2D1CCDCF7 360.00 EUR; ORD-9F1870DD8A 1368.00 EUR; statuses PAID / PAID"
+    },
+    {
+      "step": "2",
+      "title": "settlement's event reaches audit-ai",
+      "detail": "settlement.completed: CLEARED, risk LOW (push)"
+    },
+    {
+      "step": "3",
+      "title": "audit-ai flags the large settlement",
+      "detail": "FLAGGED, risk HIGH: amount 150000.00 EUR is in the HIGH band"
+    },
+    {
+      "step": "4",
+      "title": "The statement: one line matches, the short payment is an exception",
+      "detail": "{\"BANK-c95206-1\": \"MATCHED\", \"BANK-c95206-2\": \"EXCEPTION\"}"
+    },
+    {
+      "step": "5",
+      "title": "The assistant explains the short payment, citing the records it read",
+      "detail": "Bank line BANK-c95206-2 is unmatched because the bank statement amount of 1365.50 EUR differs from the closest open settlement item (8c367752-7d8b-4bb0-8e34-138 | read 6 records, cited ['line:BANK-c95206-2', 'recon:BANK-c95206-2']"
+    },
+    {
+      "step": "6",
+      "title": "It proposes a write-off of 2.50 EUR and waits for a second person",
+      "detail": "Proposed WRITE_OFF of 2.50 EUR on settlement 8c367752-7d8b-4bb0-8e34-13892f68df97: Bank line BANK-c95206-2 is short by 2.50 EUR compared to completed settlement 8c367752-7d8b-4bb0-8e34-13892f68df97, likely a bank fee or short payment.. It w"
+    },
+    {
+      "step": "7b",
+      "title": "An investigator cannot approve",
+      "detail": "{\"detail\":\"only role 'finance-approver' may decide\"}"
+    },
+    {
+      "step": "7c",
+      "title": "A second person approves; it is posted and read back from the ledger",
+      "detail": "Adjustment 67cb6733-215c-4393-8b1b-ea81bda78c32 posted to the ledger (read back: True). Exception BANK-c95206-2 is RESOLVED."
+    },
+    {
+      "step": "8",
+      "title": "One write-off of 2.50 EUR is in the ledger, and it is balanced",
+      "detail": "ACC-3000 -> ACC-WRITEOFF; balance changes {\"ACC-3000\": \"-2.5\", \"ACC-WRITEOFF\": \"2.5\"}"
+    },
+    {
+      "step": "8b",
+      "title": "The reconciliation exception for BANK-c95206-2 is RESOLVED and names the ledger adjustment",
+      "detail": "{\"status\": \"RESOLVED\", \"ledger_adjustment_id\": \"67cb6733-215c-4393-8b1b-ea81bda78c32\", \"resolution\": \"WRITE_OFF 2.5 posted to the ledger (adjustment 67cb6733-215c-4393-8b1b-ea81bda78c32)\"}"
+    },
+    {
+      "step": "9a",
+      "title": "The same request and the same approval are replayed: no second posting",
+      "detail": "request COMPLETED, second approval HTTP 403"
+    },
+    {
+      "step": "9b",
+      "title": "A redelivered settlement event adds no second finding",
+      "detail": "1 finding(s) before and after"
+    },
+    {
+      "step": "10a",
+      "title": "An injection in the request is refused",
+      "detail": "request refused by the semantic firewall (prompt injection)"
+    },
+    {
+      "step": "10b",
+      "title": "Another tenant reads nothing of acme",
+      "detail": "HTTP 403 {\"detail\":\"the caller is not granted tenant 'initech'\"}"
+    }
+  ]
+}
