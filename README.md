@@ -20,6 +20,7 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 | Overview | How the services fit together, in one diagram | Explore |
 | Financial workflows | A 14-step run from a paid order to a closed reconciliation exception, plus a small what-if on synthetic bank lines | Replay |
 | Agentic AI scenarios | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
+| Try it live (local) | Ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
 | Governance and reliability | Each control, shown by a recorded attempt to break it | Replay |
 | Frameworks and docs | The runtime, the code generator and where the documents are | Explore |
 
@@ -44,7 +45,17 @@ pip install pytest && python -m pytest tests
 The tests render every page, step through the approval flow, and check that the recordings hold exactly one ledger
 posting and no account or project identifiers.
 
-## Roadmap
+## Live mode (optional)
 
-- Live-local mode: run the assistant package on your machine against the same synthetic stand-ins, with a role switch.
-- A short in-app guide for each recorded scenario.
+```bash
+pip install -r requirements-live.txt
+streamlit run app.py
+```
+
+Needs Python 3.12+ and access to GitHub. This installs the assistant package, which then runs inside the app against
+synthetic stand-in services and a simulated model, in memory and per session. Without it the live page explains how to
+enable it and everything else works. A hosted read-only copy has no live page for the same reason.
+
+## Hosting a read-only copy
+
+On Streamlit Community Cloud (free): New app, pick this repository, branch `main`, main file `app.py`.

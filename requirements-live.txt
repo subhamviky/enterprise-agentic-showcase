@@ -1,0 +1,4 @@
+# Optional: enables the "Try it live (local)" page. Needs Python 3.12+ and access to GitHub.
+# Editable on purpose: the assistant reads its policy files from its source checkout.
+-r requirements.txt
+-e git+https://github.com/subhamviky/enterprise-finance-genai-assistant@main#egg=genai-assistant-service&subdirectory=genai-assistant-service

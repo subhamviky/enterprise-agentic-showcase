@@ -47,3 +47,27 @@ def test_full_app_starts_on_overview():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     assert at.title[0].value == "Enterprise Agentic Showcase"
+
+
+def test_live_page_degrades_without_package_or_works_with_it():
+    at = AppTest.from_file(str(ROOT / "showcase/views/live.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+    try:
+        import genai_assistant_service  # noqa: F401
+    except ImportError:
+        assert any("optional" in i.value for i in at.info)
+        return
+    at.session_state["live_who"] = "Ana · investigator"
+    at.text_input[0].set_value("Propose a write-off for bank line L-1001").run()
+    at.button[0].click().run()
+    assert not at.exception, at.exception
+    assert any("Waiting for approval" in m.value for m in at.markdown)
+    at.session_state["live_who"] = "Ana again · investigator (the same person who proposed)"
+    at.run()
+    next(b for b in at.button if b.label.startswith("Approve as")).click().run()
+    assert any("Refused" in e.value for e in at.error)
+    assert at.metric[0].value == "0"
+    at.session_state["live_who"] = "Bo · finance-approver"
+    at.run()
+    next(b for b in at.button if b.label.startswith("Approve as")).click().run()
+    assert at.metric[0].value == "1"
