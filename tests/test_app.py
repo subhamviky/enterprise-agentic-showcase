@@ -103,3 +103,31 @@ def test_workflow_what_if_limit_changes_outcomes():
     at = AppTest.from_file(str(ROOT / "showcase/views/workflows.py"), default_timeout=30).run()
     at.number_input(key="wf_limit").set_value(500.0).run()
     assert not at.exception, at.exception
+
+
+NAV_PAGES = ["showcase/views/overview.py", "showcase/views/workflows.py", "showcase/views/agentic.py",
+             "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py"]
+
+
+@pytest.mark.parametrize("page", NAV_PAGES)
+def test_navigation_reaches_every_page(page):
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+    at.switch_page(page).run()
+    assert not at.exception, at.exception
+    assert at.title, "every page has a title"
+
+
+def test_overview_states_the_evidence_precisely():
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "recorded from real runs" not in text            # the broad claim must not return
+    assert "not copies of any product" in " ".join(text.split())
+    tables = " ".join(str(t.value) for t in at.table) + " ".join(str(d.value) for d in at.dataframe)
+    assert "simulated model" in tables and "Not the reconciliation engine" in tables
+    assert "Not built here" in tables
+
+
+def test_every_framework_doc_link_points_at_a_file_in_the_ecosystem():
+    from showcase.content import FRAMEWORKS
+    assert all(p.startswith(("e2a-framework", "a2c-framework", "e2a-managed-providers", "capability-oriented-dsa"))
+               for f in FRAMEWORKS for _, p in f["docs"])

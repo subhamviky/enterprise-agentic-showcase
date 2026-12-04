@@ -26,7 +26,8 @@ FRAMEWORKS = [
      "docs": [("Architecture journey", "e2a-framework/blob/main/docs/architecture-journey/README.md"),
               ("Invariants across runtimes", "e2a-framework/blob/main/docs/architecture-journey/01-invariants-across-runtimes.md"),
               ("Deterministic to probabilistic", "e2a-framework/blob/main/docs/architecture-journey/02-deterministic-to-probabilistic.md"),
-              ("The journey", "e2a-framework/blob/main/docs/architecture-journey/03-journey.md")]},
+              ("The journey", "e2a-framework/blob/main/docs/architecture-journey/03-journey.md"),
+              ("Production engineering transferability", "e2a-framework/blob/main/docs/architecture-journey/04-production-engineering-transferability.md")]},
     {"name": "a2c-framework", "what": "Generates service code from a specification, with a manifest of file hashes, "
      "a record of what was generated versus hand-edited, and generated contract tests for non-functional rules.",
      "docs": [("README", "a2c-framework#readme")]},
@@ -79,3 +80,32 @@ GLOSSARY = {
     "Tenant": "One customer's data, kept apart from every other customer's.",
     "Semantic firewall": "A check that refuses requests that try to override the assistant's instructions.",
 }
+
+# The enterprise process this work draws on, in generic terms, and where each stage shows up here. Gaps are stated.
+JOURNEY = [
+    ("Order management", "An order is accepted once and tracked to its outcome.", "order-to-cash-agentic-ai",
+     "Demonstrated: orders, payment, an agent whose actions a policy bounds."),
+    ("Freight execution", "Physical execution produces the facts that later get priced and billed.", "—",
+     "Not built here. It is the upstream source of the records the other stages work on."),
+    ("Charge calculation", "A charge is calculated once and correctly, and an adjustment is bounded and approved.",
+     "financial-settlement-platform", "Demonstrated for settlement amounts and bounded adjustments, not a full rating engine."),
+    ("Settlement", "Money moves once, however often the request is repeated; the books stay balanced.",
+     "financial-settlement-platform", "Demonstrated: idempotent postings, double-entry ledger, outbox events."),
+    ("Carrier invoicing", "What was invoiced or paid is compared with what was charged.",
+     "payment-reconciliation-engine", "Demonstrated with bank statements as the stand-in for external invoices."),
+    ("Disputes and exceptions", "A difference is found, explained and resolved by an accountable person.",
+     "payment-reconciliation-engine · enterprise-finance-genai-assistant",
+     "Demonstrated: exception lifecycle, a proposed write-off, second-person approval, audit trail."),
+]
+
+# What each kind of content on the pages actually is. Kept next to the page text so the two cannot drift apart.
+EVIDENCE_KINDS = [
+    ("Financial workflows: the 14-step run", "Real run of the deployed services on Google Cloud, by CI, on 29 Nov 2026",
+     "Synthetic data. The landscape ran the simulated model, not a live one."),
+    ("Agentic AI scenarios and Governance", "Recording of the assistant's own code, run in-process",
+     "Synthetic stand-in services and the simulated model. Not the deployed system, not a live model."),
+    ("Reconciliation what-if table", "A simplified illustration written for this app",
+     "Not the reconciliation engine's matcher. It shows the idea only."),
+    ("Try it live (local)", "The assistant's code, running on your machine",
+     "Same stand-ins and simulated model; in memory, per session."),
+]
