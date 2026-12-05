@@ -17,6 +17,23 @@ st.subheader("Service repositories")
 cols = st.columns(len(PROJECTS))
 for c, p in zip(cols, PROJECTS):
     c.link_button(p["name"], f"{GH}/{p['name']}")
+st.subheader("Agent skills by audience")
+st.write("Fourteen advisory, read-only skills in the open SKILL.md format. They approve nothing and call no live system.")
+for who, what, links in [
+    ("Finance domain", "Check ledger integrity, review an adjustment request, tell a duplicate from a revision, explain a payment variance.",
+     [("Settlement skills", "financial-settlement-platform/tree/main/skills"), ("Reconciliation skills", "payment-reconciliation-engine/tree/main/skills")]),
+    ("Core architecture", "Governed agents, replay-safe execution, base-class contract, config-driven behaviour, ports and adapters, abstraction boundaries.",
+     [("E2A skills", "e2a-framework/tree/main/skills"), ("A2C skills", "a2c-framework/tree/main/skills")]),
+    ("Platform architecture", "Enterprise-to-cloud mapping, non-functional-first sequence, release gate and evidence.",
+     [("E2A skills", "e2a-framework/tree/main/skills")]),
+]:
+    with st.container(border=True):
+        st.markdown(f"**{who}**")
+        st.write(what)
+        for c, (label, path) in zip(st.columns(len(links) + 1), links):
+            c.link_button(label, f"{GH}/{path}")
+st.caption("Evidence: proposed behaviour, advice unvalidated. A first activation check (one run per prompt, one host and model) "
+           "loaded the intended skill for all 14 positive prompts; it missed one adversarial prompt, where the assistant refused safely without the skill.")
 st.subheader("Run it yourself")
 st.code("pip install -r requirements.txt\nstreamlit run app.py", language="bash")
 st.caption("Needs Python 3.10 or newer and one package, Streamlit. No account, database or network access.")
