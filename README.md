@@ -32,7 +32,7 @@ Nothing is written anywhere: there is no database and the app makes no outbound 
 ## Where the recordings come from
 
 - `data/recordings/cloud_scenario.json`: output of the 14-step scenario that ran on 29 Nov 2026 against the
-  landscape deployed on Google Cloud. It was kept before that environment was torn down. Recreate with
+  landscape deployed on Google Cloud. It is kept as evidence because that time-limited trial environment will be torn down. Recreate with
   `tools/record_scenario_log.py` (keeps only PASS lines and their details; identifiers are dropped).
 - `data/recordings/assistant_standins.json`: the assistant's own code (policy, approvals, firewall, tenant checks),
   run in-process against synthetic stand-in services and a simulated model. Recreate with
