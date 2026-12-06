@@ -1,10 +1,26 @@
 # Enterprise Agentic Showcase
 
+**Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
+No installation, account or key is needed. The hosted app replays recordings. It does not run live cloud transactions, and the live page needs a local install.
+
+![The Financial workflows page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
+
+*The Financial workflows page in replay mode. This is a screenshot of the same app running locally, not a live cloud session.*
+
 A small Streamlit app that tours four finance services and the frameworks they are built on:
 financial-settlement-platform, payment-reconciliation-engine, order-to-cash-agentic-ai and
-enterprise-finance-genai-assistant. It is a navigation and explanation layer. It contains no business logic of its own.
+enterprise-finance-genai-assistant. It was developed recently, in December 2026, as a lightweight presentation and
+exploration layer over the engineering landscape built earlier. It is a navigation and explanation layer and contains no
+business logic of its own. For the strengths and decisions behind the landscape, see the
+[engineering portfolio](https://subhamviky.github.io/subhamviky/).
 
-**Hosted read-only copy:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/ (replay pages only; the live page needs a local install).
+## What is recorded, simulated or live
+
+| Kind | What it is | Where you meet it |
+|---|---|---|
+| Recorded cloud execution | Output of the 14-step scenario that ran on Google Cloud on 29 Nov 2026, replayed unchanged | Financial workflows |
+| Synthetic stand-ins with a simulated model | The assistant's own code run in-process against stand-in services and a simulated model, recorded | Agentic AI scenarios, Governance and reliability |
+| Live, optional and local | You ask the real assistant code yourself, in memory, against stand-in services and a simulated model. It needs a local install | Try it live (local) |
 
 ## Run it
 
