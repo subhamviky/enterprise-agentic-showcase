@@ -17,6 +17,9 @@ st.subheader("Service repositories")
 cols = st.columns(len(PROJECTS))
 for c, p in zip(cols, PROJECTS):
     c.link_button(p["name"], f"{GH}/{p['name']}")
+st.subheader("Engineering portfolio")
+st.write("The strengths, decisions and evidence behind these services, with an evidence label on every claim.")
+st.link_button("Open the engineering portfolio", "https://subhamviky.github.io/subhamviky/")
 st.subheader("Agent skills by audience")
 st.write("Fourteen advisory, read-only skills in the open SKILL.md format. They approve nothing and call no live system.")
 for who, what, links in [
@@ -32,7 +35,7 @@ for who, what, links in [
         st.write(what)
         for c, (label, path) in zip(st.columns(len(links) + 1), links):
             c.link_button(label, f"{GH}/{path}")
-st.caption("Evidence: proposed behaviour, advice unvalidated. A first activation check (one run per prompt, one host and model) "
+st.caption("Evidence: proposed behaviour, advice unvalidated. A first activation check (two runs per prompt, one host and model) "
            "loaded the intended skill for all 14 positive prompts; it missed one adversarial prompt, where the assistant refused safely without the skill.")
 st.subheader("Run it yourself")
 st.code("pip install -r requirements.txt\nstreamlit run app.py", language="bash")
