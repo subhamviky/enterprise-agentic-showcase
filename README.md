@@ -70,7 +70,7 @@ pip install -r requirements-live.txt
 streamlit run app.py
 ```
 
-Needs Python 3.12+ and access to GitHub. This installs the assistant package, which then runs inside the app against
+Needs Python 3.12+ and access to GitHub. This installs the assistant at the verified R4 merge commit. It runs inside the app against
 synthetic stand-in services and a simulated model, in memory and per session. Without it the live page explains how to
 enable it and everything else works. A hosted read-only copy has no live page for the same reason.
 
