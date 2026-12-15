@@ -9,8 +9,8 @@ header("Agentic AI scenarios", "replay", "assistant_standins",
        "The finance assistant answers from records and proposes changes. These are the real responses from its own "
        "code, run on synthetic data with a simulated model, so they are the same every time.")
 
-tab_ask, tab_flow, tab_adaptive = st.tabs(
-    ["Ask the assistant", "A change that needs approval", "Adaptive conversation"])
+tab_ask, tab_flow, tab_adaptive, tab_engineering = st.tabs(
+    ["Ask the assistant", "A change that needs approval", "Adaptive conversation", "Engineering AI-DLC"])
 
 
 def show(item: dict, key: str) -> None:
@@ -75,3 +75,28 @@ with tab_adaptive:
     if turn.get("readback"):
         st.success("Verified ledger readback")
     st.metric("Ledger postings", turn["ledger_postings"])
+
+with tab_engineering:
+    engineering = recording("engineering_aidlc")
+    st.caption("Recorded offline simulation in a disposable repository. The hosted view only replays the evidence.")
+    steps = engineering["steps"]
+    position = st.selectbox("Engineering step", range(len(steps)),
+                            format_func=lambda index: steps[index]["label"], key="engineering_replay")
+    evidence = steps[position]
+    st.write(f"**Execution mode** {evidence['mode']}")
+    if "model_calls" in evidence:
+        st.metric("Model calls", evidence["model_calls"])
+    if "checks" in evidence:
+        st.metric("Verification checks passed", evidence["checks"])
+    if "current_fee" in evidence:
+        st.metric("Synthetic fixed fee", evidence["current_fee"])
+    if evidence.get("corrections"):
+        st.info("The first edit failed its acceptance test. The workflow restored it and verified a corrected edit.")
+    if evidence.get("stale_context_rejected"):
+        st.info("The reviewed specification changed the commit. Investigation now requires a fresh snapshot.")
+    if evidence.get("committed"):
+        st.success("A fresh session recovered the committed verification record.")
+    if evidence.get("verified"):
+        st.success("The answer passed its offline evidence check.")
+    if "draft_version" in evidence:
+        st.write(f"Draft version {evidence['draft_version']}. The committed specification has not changed.")
