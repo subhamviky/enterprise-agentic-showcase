@@ -167,3 +167,21 @@ def test_recorded_answer_page_shows_short_ids_only():
     at.selectbox(key="ag_pick").set_value("explain-flag").run()
     shown = " ".join(m.value for m in at.markdown)
     assert "…" in shown and "-4c6e-9a7b-" not in shown
+
+
+def test_adaptive_recording_and_replay():
+    import re
+
+    path = ROOT / "data/recordings/adaptive_conversation.json"
+    content = path.read_text()
+    trace = json.loads(content)
+    assert trace["mode"] == "recorded offline simulation"
+    assert not re.search(r"\b(?:L-\d+|ACC-\d+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b", content)
+    assert [step["ledger_postings"] for step in trace["turns"]] == [0, 0, 0, 0, 1, 1]
+    assert trace["turns"][-1]["readback"] is True
+    assert all(set(step) <= {"label", "status", "sources", "ledger_postings", "readback", "adjustment"}
+               for step in trace["turns"])
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.selectbox(key="adaptive_replay").set_value(5).run()
+    assert not at.exception
+    assert any(metric.label == "Ledger postings" and metric.value == "1" for metric in at.metric)

@@ -77,3 +77,11 @@ enable it and everything else works. A hosted read-only copy has no live page fo
 ## Hosting a read-only copy
 
 On Streamlit Community Cloud (free): New app, pick this repository, branch `main`, main file `app.py`.
+
+The **Adaptive conversation** tab replays a captured assistant run using synthetic
+stand-ins and the simulated model. It shows source categories, the proposed
+adjustment, four-eyes approval and verified ledger readback. The recording
+contains no raw record or approval IDs. Reproduce it with
+`tools/record_adaptive.py` from the assistant's Python environment at the commit
+named in the recording, with the adaptive extra installed and default offline
+settings. The hosted view reads the bundled JSON.

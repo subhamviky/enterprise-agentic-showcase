@@ -1,0 +1,63 @@
+{
+  "mode": "recorded offline simulation",
+  "assistant_commit": "8c5fb7e48c1c85c1acedb225cd1bc41c61c51b9c",
+  "turns": [
+    {
+      "label": "Investigate settlement cost",
+      "status": "COMPLETED",
+      "sources": [
+        "line",
+        "recon"
+      ],
+      "ledger_postings": 0
+    },
+    {
+      "label": "Check the surcharge policy",
+      "status": "COMPLETED",
+      "sources": [
+        "doc"
+      ],
+      "ledger_postings": 0
+    },
+    {
+      "label": "Return to the prior record",
+      "status": "COMPLETED",
+      "sources": [
+        "line",
+        "recon"
+      ],
+      "ledger_postings": 0
+    },
+    {
+      "label": "Propose an adjustment",
+      "status": "AWAITING_APPROVAL",
+      "sources": [
+        "audit",
+        "event",
+        "line",
+        "recon",
+        "settlement"
+      ],
+      "ledger_postings": 0,
+      "adjustment": {
+        "action": "WRITE_OFF",
+        "amount": "12.50",
+        "currency": "EUR"
+      }
+    },
+    {
+      "label": "Second person approves",
+      "status": "APPROVED",
+      "sources": [],
+      "ledger_postings": 1,
+      "readback": true
+    },
+    {
+      "label": "Check the approval status",
+      "status": "APPROVED",
+      "sources": [],
+      "ledger_postings": 1,
+      "readback": true
+    }
+  ]
+}

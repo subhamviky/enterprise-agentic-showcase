@@ -9,7 +9,8 @@ header("Agentic AI scenarios", "replay", "assistant_standins",
        "The finance assistant answers from records and proposes changes. These are the real responses from its own "
        "code, run on synthetic data with a simulated model, so they are the same every time.")
 
-tab_ask, tab_flow = st.tabs(["Ask the assistant", "A change that needs approval"])
+tab_ask, tab_flow, tab_adaptive = st.tabs(
+    ["Ask the assistant", "A change that needs approval", "Adaptive conversation"])
 
 
 def show(item: dict, key: str) -> None:
@@ -58,3 +59,19 @@ with tab_flow:
     show(interaction(flow[step]), "flow")
     done = sum(interaction(f)["new_postings"] for f in flow[: step + 1])
     st.progress(min(done, 1), text=f"Ledger postings so far: {done}")
+
+with tab_adaptive:
+    trace = recording("adaptive_conversation")
+    st.caption("Recorded offline simulation with synthetic finance records.")
+    turns = trace["turns"]
+    current = st.selectbox("Conversation step", range(len(turns)),
+                           format_func=lambda i: turns[i]["label"], key="adaptive_replay")
+    turn = turns[current]
+    st.write(f"**Status** {turn['status']}")
+    if turn["sources"]:
+        st.write("**Sources** " + ", ".join(turn["sources"]))
+    if turn.get("adjustment"):
+        st.json(turn["adjustment"])
+    if turn.get("readback"):
+        st.success("Verified ledger readback")
+    st.metric("Ledger postings", turn["ledger_postings"])
