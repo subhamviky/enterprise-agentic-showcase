@@ -185,3 +185,25 @@ def test_adaptive_recording_and_replay():
     at.selectbox(key="adaptive_replay").set_value(5).run()
     assert not at.exception
     assert any(metric.label == "Ledger postings" and metric.value == "1" for metric in at.metric)
+
+
+def test_engineering_replay_is_sanitized_and_read_only():
+    import re
+
+    path = ROOT / "data/recordings/engineering_aidlc.json"
+    raw = path.read_text(encoding="utf-8")
+    recording = json.loads(raw)
+    assert set(recording) == {"mode", "a2c_commit", "steps"}
+    assert recording["mode"] == "recorded offline simulation"
+    fields = {"label", "mode", "model_calls", "current_fee", "verified", "draft_version",
+              "stale_context_rejected", "corrections", "checks", "committed"}
+    assert all(set(row) <= fields for row in recording["steps"])
+    assert not re.search(r"chg-[a-f0-9]{8}|/tmp/|@|BEGIN PRIVATE KEY", raw)
+    assert {row["mode"] for row in recording["steps"]} == {
+        "deterministic", "adaptive", "operator", "governed workflow"}
+    assert recording["steps"][5]["corrections"] == 1
+    assert recording["steps"][6]["committed"] is True
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.selectbox(key="engineering_replay").set_value(7).run()
+    assert not at.exception
+    assert any(metric.label == "Synthetic fixed fee" and metric.value == "5" for metric in at.metric)

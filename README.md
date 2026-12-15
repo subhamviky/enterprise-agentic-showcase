@@ -85,3 +85,19 @@ contains no raw record or approval IDs. Reproduce it with
 `tools/record_adaptive.py` from the assistant's Python environment at the commit
 named in the recording, with the adaptive extra installed and default offline
 settings. The hosted view reads the bundled JSON.
+
+### Engineering AI-DLC replay
+
+The **Engineering AI-DLC** tab plays an offline recording from a disposable
+synthetic repository. It covers direct source inspection, adaptive investigation
+and follow-up, a scoped requirement refinement, operator review, governed
+execution with a test failure and correction, status recovery, and a subsequent
+change. A changed commit requires a fresh snapshot. The replay shows selected
+evidence and never executes the recorded actions.
+
+Use the A2C checkout at the commit listed in
+`data/recordings/engineering_aidlc.json`. In an environment with that checkout's
+interactive extra, pytest, and managed providers v0.2.3 with the Gemini extra,
+run `python tools/record_engineering.py /path/to/a2c-framework`. The recorder
+requires a clean checkout and uses offline Gemini replay. It omits local paths,
+change IDs, developer identifiers, raw source and provider request data.

@@ -1,0 +1,56 @@
+{
+  "mode": "recorded offline simulation",
+  "a2c_commit": "3b5b125baddbaf53bdefef7ac5ca061d88cae75d",
+  "steps": [
+    {
+      "label": "Inspect the committed fee rule",
+      "mode": "deterministic",
+      "model_calls": 0,
+      "current_fee": 2
+    },
+    {
+      "label": "Investigate the fee",
+      "mode": "adaptive",
+      "model_calls": 3,
+      "verified": true
+    },
+    {
+      "label": "Ask a contextual follow-up",
+      "mode": "adaptive",
+      "model_calls": 3,
+      "verified": true
+    },
+    {
+      "label": "Refine the fee requirement",
+      "mode": "deterministic",
+      "model_calls": 0,
+      "draft_version": 1
+    },
+    {
+      "label": "Commit the reviewed specification and refresh the snapshot",
+      "mode": "operator",
+      "stale_context_rejected": true
+    },
+    {
+      "label": "Execute the reviewed plan and correct a failed test",
+      "mode": "governed workflow",
+      "model_calls": 2,
+      "corrections": 1,
+      "checks": 5
+    },
+    {
+      "label": "Recover verification from a fresh session",
+      "mode": "deterministic",
+      "model_calls": 0,
+      "committed": true,
+      "checks": 5
+    },
+    {
+      "label": "Review and verify a subsequent fee change",
+      "mode": "governed workflow",
+      "model_calls": 1,
+      "checks": 5,
+      "current_fee": 5
+    }
+  ]
+}
