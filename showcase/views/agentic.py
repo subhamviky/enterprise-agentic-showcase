@@ -84,6 +84,8 @@ with tab_engineering:
                             format_func=lambda index: steps[index]["label"], key="engineering_replay")
     evidence = steps[position]
     st.write(f"**Execution mode** {evidence['mode']}")
+    if evidence.get("capability_id"):
+        st.write(f"**Logical capability** {evidence['capability_id']} v{evidence['capability_version']}")
     if "model_calls" in evidence:
         st.metric("Model calls", evidence["model_calls"])
     if "checks" in evidence:

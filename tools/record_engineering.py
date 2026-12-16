@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-SOURCE_COMMIT = "59e8820eaad96426f55720e27a4ee94456b24985"
+SOURCE_COMMIT = "ec3a36dee06586f70a7adfdcb12d9986db77bb13"
 
 
 def capture(a2c_root):
@@ -45,7 +45,8 @@ def capture(a2c_root):
 
         def session(grants=()):
             return EngineeringSession(RepositorySnapshot(root, {source, spec}), owner,
-                                      redact=str, authorize=lambda *_: True, allowed_changes=grants)
+                                      redact=str, authorize=lambda *_: True, allowed_changes=grants,
+                                      specialist_reads=True)
 
         def apply(approved_session, prompt, plan, edits):
             envelope = dict(repository=str(root), project="sample", base_commit=approved_session.snapshot.commit,
@@ -65,6 +66,14 @@ def capture(a2c_root):
             assert report["success"] and all(value == "passed" for value in report["checks"].values())
             return report, metrics["model_calls"] - before
 
+        capability = {"capability_id": "engineering.read_source", "capability_version": 1}
+
+        def verified(expected):
+            return lambda text, evidence: (
+                text == expected and len(evidence) == 1
+                and all(evidence[0].get(key) == value for key, value in capability.items())
+            )
+
         active = session()
         active.create("synthetic-engineering")
         assert "return 2" in active.read(owner, source)
@@ -78,10 +87,10 @@ def capture(a2c_root):
             result = active.investigate(owner, "synthetic-engineering", version, f"turn-{version}", question,
                                         config={"llm_service": native, "adaptive_tokens": 20000},
                                         prices=Prices(0),
-                                        evaluate=lambda text, evidence: text == answer and len(evidence) == 1)
+                                        evaluate=verified(answer))
             assert result.verified and result.version == version + 1
             add("Investigate the fee" if version == 0 else "Ask a contextual follow-up",
-                "adaptive", model_calls=metrics["model_calls"] - before, verified=True)
+                "adaptive", model_calls=metrics["model_calls"] - before, verified=True, **capability)
 
         prompt = "Use a fixed fee of 3 units and verify it with an acceptance test."
         draft = active.refine_specification(owner, spec, 0, "R1", prompt)
@@ -120,13 +129,13 @@ def capture(a2c_root):
         continued = active.investigate(
             owner, "synthetic-engineering", 2, "turn-2", "Inspect the updated fixed fee.",
             config={"llm_service": native, "adaptive_tokens": 20000}, prices=Prices(0),
-            evaluate=lambda text, evidence: text == updated_answer and len(evidence) == 1,
+            evaluate=verified(updated_answer),
         )
         requests = str(replay.requests)
         assert continued.verified and continued.version == 3
         assert "return 3" in requests and "Explain the current fee." not in requests
         add("Continue the same conversation with current evidence", "adaptive",
-            model_calls=len(replay.requests), verified=True, conversation_version=continued.version)
+            model_calls=len(replay.requests), verified=True, conversation_version=continued.version, **capability)
 
         next_prompt = "Use a fixed fee of 5 units and update its acceptance test."
         draft = active.refine_specification(owner, spec, active.specification(owner, spec)["version"], "R1", next_prompt)
