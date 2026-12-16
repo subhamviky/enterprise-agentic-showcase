@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-SOURCE_COMMIT = "8888c1f64d9e406c5cd02847bad3a80034a7fe76"
+SOURCE_COMMIT = "59e8820eaad96426f55720e27a4ee94456b24985"
 
 
 def capture(a2c_root):

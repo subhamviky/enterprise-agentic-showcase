@@ -1,6 +1,6 @@
 {
   "mode": "recorded offline simulation",
-  "a2c_commit": "8888c1f64d9e406c5cd02847bad3a80034a7fe76",
+  "a2c_commit": "59e8820eaad96426f55720e27a4ee94456b24985",
   "steps": [
     {
       "label": "Inspect the committed fee rule",
@@ -11,13 +11,13 @@
     {
       "label": "Investigate the fee",
       "mode": "adaptive",
-      "model_calls": 3,
+      "model_calls": 2,
       "verified": true
     },
     {
       "label": "Ask a contextual follow-up",
       "mode": "adaptive",
-      "model_calls": 3,
+      "model_calls": 2,
       "verified": true
     },
     {
@@ -48,7 +48,7 @@
     {
       "label": "Continue the same conversation with current evidence",
       "mode": "adaptive",
-      "model_calls": 3,
+      "model_calls": 2,
       "verified": true,
       "conversation_version": 3
     },
