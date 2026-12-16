@@ -1,6 +1,6 @@
 {
   "mode": "recorded offline simulation",
-  "a2c_commit": "59e8820eaad96426f55720e27a4ee94456b24985",
+  "a2c_commit": "ec3a36dee06586f70a7adfdcb12d9986db77bb13",
   "steps": [
     {
       "label": "Inspect the committed fee rule",
@@ -12,13 +12,17 @@
       "label": "Investigate the fee",
       "mode": "adaptive",
       "model_calls": 2,
-      "verified": true
+      "verified": true,
+      "capability_id": "engineering.read_source",
+      "capability_version": 1
     },
     {
       "label": "Ask a contextual follow-up",
       "mode": "adaptive",
       "model_calls": 2,
-      "verified": true
+      "verified": true,
+      "capability_id": "engineering.read_source",
+      "capability_version": 1
     },
     {
       "label": "Refine the fee requirement",
@@ -50,7 +54,9 @@
       "mode": "adaptive",
       "model_calls": 2,
       "verified": true,
-      "conversation_version": 3
+      "conversation_version": 3,
+      "capability_id": "engineering.read_source",
+      "capability_version": 1
     },
     {
       "label": "Review and verify a subsequent fee change",

@@ -93,11 +93,13 @@ synthetic repository. It covers direct source inspection, adaptive investigation
 and follow-up, a scoped requirement refinement, operator review, governed
 execution with a test failure and correction, status recovery, and a subsequent
 change. The session refreshes its snapshot after a commit and continues the same dialogue with current evidence. The replay shows selected
-evidence and never executes the recorded actions.
+evidence and never executes the recorded actions. Its three adaptive turns
+use the bounded local repository specialist and record the validated logical
+source capability version.
 
 Use the A2C checkout at the commit listed in
-`data/recordings/engineering_aidlc.json`. In an environment with that v1.8.1 checkout's
-interactive extra, pytest, and managed providers v0.2.4 with the Gemini extra,
+`data/recordings/engineering_aidlc.json`. In an environment with that v1.9.0 checkout's
+interactive extra, pytest, and managed providers v0.2.5 with the Gemini extra,
 run `python tools/record_engineering.py /path/to/a2c-framework`. The recorder
 requires a clean checkout and uses offline Gemini replay. It omits local paths,
 change IDs, developer identifiers, raw source and provider request data.

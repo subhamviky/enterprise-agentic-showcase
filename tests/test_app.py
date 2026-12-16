@@ -196,11 +196,17 @@ def test_engineering_replay_is_sanitized_and_read_only():
     assert set(recording) == {"mode", "a2c_commit", "steps"}
     assert recording["mode"] == "recorded offline simulation"
     fields = {"label", "mode", "model_calls", "current_fee", "verified", "draft_version",
-              "stale_context_rejected", "corrections", "checks", "committed", "conversation_version"}
+              "stale_context_rejected", "corrections", "checks", "committed", "conversation_version",
+              "capability_id", "capability_version"}
     assert all(set(row) <= fields for row in recording["steps"])
     assert not re.search(r"chg-[a-f0-9]{8}|/tmp/|@|BEGIN PRIVATE KEY", raw)
     assert {row["mode"] for row in recording["steps"]} == {
         "deterministic", "adaptive", "operator", "governed workflow"}
+    assert len(recording["steps"]) == 9
+    for row in recording["steps"]:
+        if row["mode"] == "adaptive":
+            assert (row["capability_id"], row["capability_version"], row["model_calls"]) == (
+                "engineering.read_source", 1, 2)
     assert recording["steps"][5]["corrections"] == 1
     assert recording["steps"][6]["committed"] is True
     at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
