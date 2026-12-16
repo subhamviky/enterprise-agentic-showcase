@@ -98,5 +98,7 @@ with tab_engineering:
         st.success("A fresh session recovered the committed verification record.")
     if evidence.get("verified"):
         st.success("The answer passed its offline evidence check.")
+    if "conversation_version" in evidence:
+        st.write(f"Conversation version {evidence['conversation_version']} after refreshing repository evidence.")
     if "draft_version" in evidence:
         st.write(f"Draft version {evidence['draft_version']}. The committed specification has not changed.")

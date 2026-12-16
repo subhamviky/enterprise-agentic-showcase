@@ -1,6 +1,6 @@
 {
   "mode": "recorded offline simulation",
-  "a2c_commit": "3b5b125baddbaf53bdefef7ac5ca061d88cae75d",
+  "a2c_commit": "8888c1f64d9e406c5cd02847bad3a80034a7fe76",
   "steps": [
     {
       "label": "Inspect the committed fee rule",
@@ -44,6 +44,13 @@
       "model_calls": 0,
       "committed": true,
       "checks": 5
+    },
+    {
+      "label": "Continue the same conversation with current evidence",
+      "mode": "adaptive",
+      "model_calls": 3,
+      "verified": true,
+      "conversation_version": 3
     },
     {
       "label": "Review and verify a subsequent fee change",

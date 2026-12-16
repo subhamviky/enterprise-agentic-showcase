@@ -92,7 +92,7 @@ The **Engineering AI-DLC** tab plays an offline recording from a disposable
 synthetic repository. It covers direct source inspection, adaptive investigation
 and follow-up, a scoped requirement refinement, operator review, governed
 execution with a test failure and correction, status recovery, and a subsequent
-change. A changed commit requires a fresh snapshot. The replay shows selected
+change. The session refreshes its snapshot after a commit and continues the same dialogue with current evidence. The replay shows selected
 evidence and never executes the recorded actions.
 
 Use the A2C checkout at the commit listed in

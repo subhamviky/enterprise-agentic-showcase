@@ -11,7 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-SOURCE_COMMIT = "3b5b125baddbaf53bdefef7ac5ca061d88cae75d"
+SOURCE_COMMIT = "8888c1f64d9e406c5cd02847bad3a80034a7fe76"
 
 
 def capture(a2c_root):
@@ -24,6 +24,7 @@ def capture(a2c_root):
     import a2c_change as change
     from a2c_interactive import EngineeringSession, RepositorySnapshot
     from e2a import Identity
+    from e2a_managed.offline import offline_llm_service
     from e2a_orchestration.adaptive.middleware import Prices
     from evaluate_conversational_aidlc import EDIT, PLAN, SOURCE, SPEC, fixture, git, service
 
@@ -94,12 +95,14 @@ def capture(a2c_root):
         try:
             active.read(owner, source)
         except ValueError:
+            refreshed = active.refresh(owner)
+            assert not refreshed["retained_context"] and refreshed["changed_evidence_count"] == 1
             add("Commit the reviewed specification and refresh the snapshot", "operator", stale_context_rejected=True)
         else:
             raise AssertionError("The previous repository snapshot was still accepted")
 
         wrong = {"edits": [{**EDIT["edits"][0], "code": "def fee():\n    return 4"}, EDIT["edits"][1]]}
-        first, calls = apply(session(), prompt, PLAN, [wrong, EDIT])
+        first, calls = apply(active, prompt, PLAN, [wrong, EDIT])
         assert first["attempts"] == 2 and "return 3" in (root / source).read_text()
         add("Execute the reviewed plan and correct a failed test", "governed workflow",
             model_calls=calls, corrections=first["attempts"] - 1, checks=len(first["checks"]))
@@ -108,9 +111,25 @@ def capture(a2c_root):
         add("Recover verification from a fresh session", "deterministic",
             model_calls=0, committed=True, checks=recovered["checks_passed"])
 
-        active = session()
+        refreshed = active.refresh(owner)
+        assert not refreshed["retained_context"]
+        updated_answer = "The committed fee now returns three units."
+        replies = iter([{"text": "", "tool_calls": [{"id": "current", "name": "read_source",
+                         "arguments": {"query": source}}]}, updated_answer, updated_answer])
+        native, replay = offline_llm_service("gemini_api", lambda _: next(replies))
+        continued = active.investigate(
+            owner, "synthetic-engineering", 2, "turn-2", "Inspect the updated fixed fee.",
+            config={"llm_service": native, "adaptive_tokens": 20000}, prices=Prices(0),
+            evaluate=lambda text, evidence: text == updated_answer and len(evidence) == 1,
+        )
+        requests = str(replay.requests)
+        assert continued.verified and continued.version == 3
+        assert "return 3" in requests and "Explain the current fee." not in requests
+        add("Continue the same conversation with current evidence", "adaptive",
+            model_calls=len(replay.requests), verified=True, conversation_version=continued.version)
+
         next_prompt = "Use a fixed fee of 5 units and update its acceptance test."
-        draft = active.refine_specification(owner, spec, 0, "R1", next_prompt)
+        draft = active.refine_specification(owner, spec, active.specification(owner, spec)["version"], "R1", next_prompt)
         (root / spec).write_text(json.dumps(draft["specification"], indent=2) + "\n")
         git(root, "add", spec)
         git(root, "commit", "-qm", "Approve the subsequent synthetic requirement")
@@ -123,7 +142,8 @@ def capture(a2c_root):
             {"op": "replace", "file": test_path, "region": "test_approved_amount",
              "code": "def test_approved_amount():\n    assert fee() == 5"},
         ]}
-        second, calls = apply(session(), next_prompt, plan, [edits])
+        active.refresh(owner)
+        second, calls = apply(active, next_prompt, plan, [edits])
         assert second["commit"] != first["commit"] and "return 5" in (root / source).read_text()
         add("Review and verify a subsequent fee change", "governed workflow",
             model_calls=calls, checks=len(second["checks"]), current_fee=5)
