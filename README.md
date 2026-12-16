@@ -96,8 +96,8 @@ change. The session refreshes its snapshot after a commit and continues the same
 evidence and never executes the recorded actions.
 
 Use the A2C checkout at the commit listed in
-`data/recordings/engineering_aidlc.json`. In an environment with that checkout's
-interactive extra, pytest, and managed providers v0.2.3 with the Gemini extra,
+`data/recordings/engineering_aidlc.json`. In an environment with that v1.8.1 checkout's
+interactive extra, pytest, and managed providers v0.2.4 with the Gemini extra,
 run `python tools/record_engineering.py /path/to/a2c-framework`. The recorder
 requires a clean checkout and uses offline Gemini replay. It omits local paths,
 change IDs, developer identifiers, raw source and provider request data.
