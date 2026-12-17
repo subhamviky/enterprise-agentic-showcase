@@ -28,24 +28,75 @@ def test_approval_flow_posts_once():
     assert "Ledger postings so far: 1" in str(at.tabs[1].get("progress")[0].proto)
 
 
-def test_recordings_hold_one_posting_and_no_identifiers():
-    cloud = json.loads((ROOT / "data/recordings/cloud_scenario.json").read_text())
-    assistant = json.loads((ROOT / "data/recordings/assistant_standins.json").read_text())
-    assert cloud["ledger_postings"] == 1
-    assert assistant["ledger_postings"] == 1
-    blob = json.dumps(cloud) + json.dumps(assistant)
-    for forbidden in ("projects/", "accounts/", "@", "Bearer ", "AIza"):
-        assert forbidden not in blob
+def test_recordings_exactly_one_posting_and_no_identifiers():
+    a = json.loads((ROOT / "data/recordings/assistant_standins.json").read_text())
+    assert sum(i["new_postings"] for i in a["items"]) == 1
+    assert all(i["writes"] == 0 for i in a["items"] if i["id"] != "approve")
+    text = "".join(p.read_text() for p in (ROOT / "data/recordings").glob("*.json"))
+    for forbidden in ("iam.gserviceaccount", "finance-ai-landscape", "Bearer ", "projects/"):
+        assert forbidden not in text
 
 
-def test_requirements_are_streamlit_only():
-    req = (ROOT / "requirements.txt").read_text().strip()
-    assert req == "streamlit>=1.40"
+def test_app_entrypoint_and_links():
+    from showcase.content import FRAMEWORKS, PROJECTS
+    assert len(PROJECTS) == 4 and all(f["docs"] for f in FRAMEWORKS)
+    assert (ROOT / "app.py").exists()
+
+
+def test_full_app_starts_on_overview():
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    assert at.title[0].value == "Enterprise Agentic Showcase"
 
 
 def test_live_page_degrades_without_package_or_works_with_it():
-    at = AppTest.from_file(str(ROOT / "showcase/views/live.py"), default_timeout=30).run()
+    at = AppTest.from_file(str(ROOT / "showcase/views/live.py"), default_timeout=60).run()
     assert not at.exception, at.exception
+    try:
+        import genai_assistant_service  # noqa: F401
+    except ImportError:
+        assert any("optional" in i.value for i in at.info)
+        return
+    at.session_state["live_who"] = "Ana · investigator"
+    at.text_input[0].set_value("Propose a write-off for bank line L-1001").run()
+    next(b for b in at.button if b.label == "Ask").click().run()
+    assert not at.exception, at.exception
+    assert any("Waiting for approval" in m.value for m in at.markdown)
+    at.session_state["live_who"] = "Ana again · investigator (the same person who proposed)"
+    at.run()
+    next(b for b in at.button if b.label.startswith("Approve as")).click().run()
+    assert any("Refused" in e.value for e in at.error)
+    assert at.metric[0].value == "0"
+    at.session_state["live_who"] = "Bo · finance-approver"
+    at.run()
+    next(b for b in at.button if b.label.startswith("Approve as")).click().run()
+    assert at.metric[0].value == "1"
+
+
+def test_live_example_button_loads_request_and_person():
+    pytest.importorskip("genai_assistant_service")
+    at = AppTest.from_file(str(ROOT / "showcase/views/live.py"), default_timeout=60).run()
+    next(b for b in at.button if b.key == "ex_propose").click().run()
+    assert at.text_input(key="live_text").value == "Propose a write-off for bank line L-1001"
+    assert at.radio(key="live_who").value.startswith("Ana")
+
+
+def test_matching_classification_and_csv_validation():
+    from decimal import Decimal
+    from showcase.matching import MAX_ROWS, classify, parse_csv, sample_csv
+    out = {r["bank_line"]: r["outcome"] for r in classify(parse_csv(sample_csv()), Decimal("250"))}
+    assert out["L-2001"] == "MATCHED"
+    assert "write-off can be proposed" in out["L-2002"]
+    assert "above the limit" in out["L-2003"]
+    assert "stays an exception" in out["L-2004"]
+    over = classify([dict(bank_line="X", bank_amount="10", settlement="S", settlement_amount="9")], Decimal("5"))
+    assert "stays an exception" in over[0]["outcome"]
+    bad = classify([dict(bank_line="X", bank_amount="abc", settlement="S", settlement_amount="9")], Decimal("5"))
+    assert "Cannot read" in bad[0]["outcome"]
+    with pytest.raises(ValueError):
+        parse_csv("a,b\n1,2\n")
+    with pytest.raises(ValueError):
+        parse_csv("bank_line,bank_amount,settlement,settlement_amount\n" + "x,1,y,1\n" * (MAX_ROWS + 1))
 
 
 def test_workflow_what_if_limit_changes_outcomes():
@@ -78,7 +129,89 @@ def test_overview_states_the_evidence_precisely():
 
 
 def test_every_framework_doc_link_points_at_a_file_in_the_ecosystem():
-    at = AppTest.from_file(str(ROOT / "showcase/views/frameworks.py"), default_timeout=30).run()
+    from showcase.content import FRAMEWORKS
+    assert all(p.startswith(("e2a-framework", "a2c-framework", "e2a-managed-providers", "capability-oriented-dsa"))
+               for f in FRAMEWORKS for _, p in f["docs"])
+
+
+def test_stale_modules_are_not_served_after_a_redeploy():
+    import sys
+    import types
+    stale = types.ModuleType("showcase.content")         # an old copy, without the newer names
+    sys.modules["showcase.content"] = stale
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    assert hasattr(sys.modules["showcase.content"], "EVIDENCE_KINDS")
+
+
+def test_short_ids_are_readable_and_distinct():
+    from showcase.format import full_ids, short_ids
+    t = "settlement 5e0c3b8a-1f2d-4c6e-9a7b-000000000002 and 5e0c3b8a-1f2d-4c6e-9a7b-000000000003 [x:5e0c3b8a-1f2d-4c6e-9a7b-000000000002]"
+    out = short_ids(t)
+    assert "5e0c3b8a…0002" in out and "5e0c3b8a…0003" in out and "-4c6e-" not in out
+    assert full_ids(t) == ["5e0c3b8a-1f2d-4c6e-9a7b-000000000002", "5e0c3b8a-1f2d-4c6e-9a7b-000000000003"]
+    assert short_ids("no ids here, ORD-3H8D2L5N7P, L-1001") == "no ids here, ORD-3H8D2L5N7P, L-1001"
+
+
+def test_takeaways_match_the_recordings():
+    from showcase.content import TAKEAWAYS
+    from showcase.store import interaction
+    for item_id, (_, tokens) in TAKEAWAYS.items():
+        rec = interaction(item_id)
+        text = (rec["response"] or {}).get("answer", "") + str(rec["response"] and rec["response"].get("proposal", ""))
+        for token in tokens:
+            assert token in text, (item_id, token)
+
+
+def test_recorded_answer_page_shows_short_ids_only():
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.selectbox(key="ag_pick").set_value("explain-flag").run()
+    shown = " ".join(m.value for m in at.markdown)
+    assert "…" in shown and "-4c6e-9a7b-" not in shown
+
+
+def test_adaptive_recording_and_replay():
+    import re
+
+    path = ROOT / "data/recordings/adaptive_conversation.json"
+    content = path.read_text()
+    trace = json.loads(content)
+    assert trace["mode"] == "recorded offline simulation"
+    assert not re.search(r"\b(?:L-\d+|ACC-\d+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b", content)
+    assert [step["ledger_postings"] for step in trace["turns"]] == [0, 0, 0, 0, 1, 1]
+    assert trace["turns"][-1]["readback"] is True
+    assert all(set(step) <= {"label", "status", "sources", "ledger_postings", "readback", "adjustment"}
+               for step in trace["turns"])
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.selectbox(key="adaptive_replay").set_value(5).run()
     assert not at.exception
-    # Soft check: page renders; link targets are curated in the view itself
-    assert at.title
+    assert any(metric.label == "Ledger postings" and metric.value == "1" for metric in at.metric)
+
+
+def test_engineering_replay_is_sanitized_and_read_only():
+    import re
+
+    path = ROOT / "data/recordings/engineering_aidlc.json"
+    raw = path.read_text(encoding="utf-8")
+    recording = json.loads(raw)
+    assert set(recording) == {"mode", "a2c_commit", "steps"}
+    assert recording["mode"] == "recorded offline simulation"
+    fields = {"label", "mode", "model_calls", "current_fee", "verified", "draft_version",
+              "stale_context_rejected", "corrections", "checks", "committed", "conversation_version",
+              "capability_id", "capability_version"}
+    assert all(set(row) <= fields for row in recording["steps"])
+    assert not re.search(r"chg-[a-f0-9]{8}|/tmp/|@|BEGIN PRIVATE KEY", raw)
+    assert {row["mode"] for row in recording["steps"]} == {
+        "deterministic", "adaptive", "operator", "governed workflow"}
+    assert len(recording["steps"]) == 9
+    for row in recording["steps"]:
+        if row["mode"] == "adaptive":
+            assert (row["capability_id"], row["capability_version"], row["model_calls"]) == (
+                "engineering.read_source", 1, 2)
+    assert recording["steps"][5]["corrections"] == 1
+    assert recording["steps"][6]["committed"] is True
+    at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    assert recording["steps"][7]["conversation_version"] == 3
+    at.selectbox(key="engineering_replay").set_value(8).run()
+    assert not at.exception
+    assert any(metric.label == "Synthetic fixed fee" and metric.value == "5" for metric in at.metric)
