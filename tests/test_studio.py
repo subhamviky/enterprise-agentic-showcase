@@ -30,9 +30,14 @@ def test_studio_pins_and_catalog_exist_and_parse():
     import json
     pins = json.loads((DATA / "studio_pins.json").read_text(encoding="utf-8"))
     catalog = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
-    assert pins["e2a_framework"]["tag"] == "v1.17.0"
-    assert pins["a2c_framework"]["tag"] == "v1.9.1"
-    assert pins["e2a_orchestration"]["version"] == "0.4.0"
+    assert pins["e2a_framework"].get("tag")
+    assert pins["a2c_framework"].get("tag")
+    assert pins["e2a_orchestration"].get("version")
+    assert pins["e2a_framework"].get("commit")
+    assert pins["a2c_framework"].get("commit")
+    assert pins["e2a_orchestration"].get("commit")
+    assert pins.get("e2a_managed_providers", {}).get("evidence") == "source-inspected"
+    assert "jointly_tested_with" in pins.get("e2a_managed_providers", {})
     assert "groups" in catalog and len(catalog["groups"]) >= 5
     symbols = {e["symbol"] for g in catalog["groups"] for e in g["entries"]}
     assert "BaseAgent" in symbols

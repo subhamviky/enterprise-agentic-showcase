@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-17",
+  "generated_at": "2026-12-18",
   "compatibility_group": "studio-s2-baseline",
-  "notes": "Pins recorded at S0; showcase commit refreshed at S3 publication. Refresh framework pins only on relevant release changes; never silently advance. Source links use commit SHAs.",
+  "notes": "Source links use commit SHAs. source-inspected means the symbol or package was verified at that commit. jointly_tested_with names a pairwise combination from package READMEs; it is not a single product matrix.",
   "showcase": {
     "repo": "subhamviky/enterprise-agentic-showcase",
     "ref": "main",
-    "commit": "a93cbb2",
-    "evidence": "source-inspected + offline-test (39 passed, 1 skipped on main after closure)"
+    "commit": "d35d8dbee4ab352fa911fffeeaba0932f573accb",
+    "evidence": "source-inspected + offline-test (39 passed, 1 skipped; maintenance review 2026-12-18)"
   },
   "e2a_framework": {
     "repo": "subhamviky/e2a-framework",
@@ -41,9 +41,10 @@
   "e2a_managed_providers": {
     "repo": "subhamviky/e2a-managed-providers",
     "version": "v0.2.6",
-    "commit": "source-inspected separately; not a joint matrix with studio pins",
+    "commit": "1369ed68a9310a2501d4cfa7df4fddaef1c3a867",
     "evidence": "source-inspected",
-    "jointly_tested_with": "orchestration v0.3.1 + E2A v1.16.0 (not the studio pins E2A v1.17.0 + orchestration v0.4.0)"
+    "jointly_tested_with": "orchestration v0.3.1 + E2A v1.16.0 (not studio pins E2A v1.17.0 + orchestration v0.4.0)",
+    "note": "v0.2.6 is the released tag. Later README-only commits on main do not change the package."
   },
   "compatibility_note": "Studio pins are source-inspected at the commits above. Jointly tested combinations are pairwise and named in each package README. Managed providers v0.2.6 is verified with orchestration v0.3.1 and E2A v1.16.0, not with the current studio pins."
 }
