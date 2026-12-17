@@ -1,6 +1,7 @@
 # Enterprise Agentic Showcase
 
 **Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
+**E2A & A2C Developer Studio (deep link):** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
 No installation, account or key is needed. The hosted app replays recordings. It does not run live cloud transactions, and the live page needs a local install.
 
 ![The Financial workflows page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
