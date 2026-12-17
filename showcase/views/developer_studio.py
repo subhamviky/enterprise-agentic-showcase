@@ -1,8 +1,7 @@
 """E2A & A2C Developer Studio — read-only guided tour.
 
-One page, four views (tour / capabilities / patterns / build).
-Bound to an allowlisted `view` query parameter. No runtime framework imports,
-no network calls at render, no credentials or visitor state.
+Four views (tour / capabilities / patterns / build). Data-driven fixtures only.
+No runtime framework imports, no network calls at render, no generation UI.
 """
 from __future__ import annotations
 
@@ -36,12 +35,15 @@ def _catalog() -> dict:
     return _load_json("catalog.json")
 
 
-def _a2c_request_fixture() -> dict:
-    return _load_json("a2c_offline_request.json")
+def _patterns() -> dict:
+    return _load_json("patterns.json")
+
+
+def _build_fixture() -> dict:
+    return _load_json("build_fixture.json")
 
 
 def _sync_view() -> str:
-    """Keep widget state and URL in agreement; unknown values fall back to tour."""
     params = st.query_params
     raw = (params.get("view") or "tour").strip().lower()
     view = raw if raw in VIEWS else "tour"
@@ -60,13 +62,17 @@ def _release_strip(pins: dict) -> None:
     e2a = pins.get("e2a_framework", {})
     a2c = pins.get("a2c_framework", {})
     orch = pins.get("e2a_orchestration", {})
-    st.caption(
-        f"Verified release set · E2A `{e2a.get('tag', '?')}` "
-        f"(`{e2a.get('commit', '')[:12]}…`) · "
-        f"A2C `{a2c.get('tag', '?')}` · "
-        f"orchestration `{orch.get('version', '?')}` · "
-        f"pins dated {pins.get('generated_at', '?')}"
-    )
+    with st.expander("Verified release pins (secondary)", expanded=False):
+        st.caption(
+            f"E2A `{e2a.get('tag', '?')}` (`{e2a.get('commit', '')[:12]}…`) · "
+            f"orchestration `{orch.get('version', '?')}` (`{orch.get('commit', '')[:12]}…`) · "
+            f"A2C `{a2c.get('tag', '?')}` (`{a2c.get('commit', '')[:12]}…`) · "
+            f"pins dated {pins.get('generated_at', '?')}"
+        )
+        st.caption(
+            "Dependency combinations are verified pairwise where noted in each package README. "
+            "Studio does not claim a single joint product matrix for every symbol shown."
+        )
 
 
 def _gh(repo: str, path: str = "", ref: str = "main") -> str:
@@ -78,162 +84,220 @@ def _gh(repo: str, path: str = "", ref: str = "main") -> str:
 
 def render_tour(pins: dict) -> None:
     st.markdown(
-        "This page is a **read-only guided tour** of how applications consume "
-        "the E2A runtime and A2C generation contracts. It explains consumption, "
-        "not execution. Nothing here imports the frameworks or calls a model."
+        "### The enterprise problem\n"
+        "Organizations need **agentic and generative features** that reuse the same controls as the rest of the "
+        "platform: identity, tenancy, budgets, approvals, idempotency and audit. Ad-hoc scripts and unbounded "
+        "tool loops do not meet that bar."
     )
     st.markdown(
-        "Primary visitor: a recruiter or hiring leader skimming for two minutes. "
-        "Secondary: an architect or engineer following one business need through "
-        "contracts, extension points, tests and evidence."
+        "### What the framework family is for\n"
+        "- **E2A** — runtime contracts for governed agents, workflows, capabilities, context and budgets.\n"
+        "- **e2a-orchestration** — optional adaptive evidence loop, governed model bridge, retrieval tool, "
+        "logical capability tools and a **Dispatcher** for material proposals.\n"
+        "- **Managed providers** — configuration-based model provider selection behind `BaseLLMAgentService`.\n"
+        "- **P0 / G2C / A2C** — build-time bootstrap and governed generation of E2A-compatible application shells.\n"
+        "- **AI-DLC** — multi-step engineering assistance under the same style of gates (replayed offline here)."
     )
-
-    st.subheader("What this studio is")
+    st.markdown("### Build-time vs runtime")
+    st.code(
+        "Build-time:  P0 bootstrap → G2C / A2C generators → application code & tests\n"
+        "Runtime:     RequestContext → agents / adaptive evidence → (optional) Dispatcher + BaseWorkflow\n"
+        "Controls:    identity, tenant, budget, approval digests, idempotency, readback",
+        language="text",
+    )
+    st.markdown("### Three visitor paths")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("**Hiring leader (~2 min)**")
+        st.markdown("Stay on **Tour**, open one **Pattern**, note evidence labels—not product marketing claims.")
+    with c2:
+        st.markdown("**Architect (~5 min)**")
+        st.markdown("**Patterns** → governed workflow vs adaptive; **Capabilities** filter; pin strip below.")
+    with c3:
+        st.markdown("**Engineer**")
+        st.markdown("**Build** fixture + CLI; expand capability source links; Engineering AI-DLC replay in Agentic scenarios.")
     st.markdown(
-        "- One page, four views (Tour · Capabilities · Patterns · Build)\n"
-        "- Data-driven catalog of verified symbols only\n"
-        "- Pinned to concrete release tags and commits\n"
-        "- No runtime imports of E2A or A2C, no generation UI, no credentials"
+        "### Where to go next\n"
+        "- Sidebar views: Capabilities, Patterns, Build (use the control above)\n"
+        "- Sidebar pages: **Agentic AI scenarios** (adaptive + Engineering AI-DLC), **Financial workflows**, "
+        "**Governance**, **Frameworks and docs**."
     )
-
-    st.subheader("How to use it")
-    st.markdown(
-        "1. Stay on **Tour** for the 2-minute recruiter skim.\n"
-        "2. Switch to **Capabilities** for the curated symbol catalog.\n"
-        "3. Use **Patterns** for how the showcase itself consumes the frameworks.\n"
-        "4. Use **Build** for offline A2C request shape and evidence pointers."
-    )
-
-    st.subheader("Evidence policy")
-    st.markdown(
-        "Every claim on this page is either **source-inspected** at the pinned commit "
-        "or backed by an **offline-test** already present in the showcase. "
-        "Symbols that could not be verified are listed under intentionally omitted."
-    )
+    with st.expander("Implementation constraints (Studio)", expanded=False):
+        st.markdown(
+            "This page is read-only. It does not import E2A/A2C at runtime, does not call models, "
+            "and does not run generators. Catalog entries are curated and source-inspected at the pins above."
+        )
     _release_strip(pins)
 
 
 def render_capabilities(catalog: dict, pins: dict) -> None:
     st.markdown(
-        "Curated, allowlisted symbols only. Each entry is verified against the pinned "
-        "release. Nothing here is imported at runtime by this page."
+        "Curated symbols only, grouped by purpose. Each entry is verified in its **owning** repository at the pin."
     )
     if catalog.get("evidence_note"):
         st.caption(catalog["evidence_note"])
 
-    groups = catalog.get("groups", [])
-    for group in groups:
+    categories = sorted(
+        {
+            e.get("category") or g.get("id") or "other"
+            for g in catalog.get("groups", [])
+            for e in g.get("entries", [])
+        }
+    )
+    selected = st.multiselect(
+        "Filter by category",
+        options=categories,
+        default=categories,
+        key="studio_cap_filter",
+    )
+    if not selected:
+        st.info("Select at least one category.")
+        _release_strip(pins)
+        return
+
+    for group in catalog.get("groups", []):
+        entries = [
+            e
+            for e in group.get("entries", [])
+            if (e.get("category") or group.get("id")) in selected
+        ]
+        if not entries:
+            continue
         st.subheader(group.get("title", group.get("id", "Group")))
-        for item in group.get("entries", []):
-            title = item.get("title") or item.get("symbol") or "?"
-            symbol = item.get("symbol") or title
-            with st.expander(f"{symbol} — {item.get('plain_purpose', '')[:120]}", expanded=False):
-                if item.get("plain_purpose"):
-                    st.markdown(item["plain_purpose"])
-                cols = st.columns(3)
+        for item in entries:
+            symbol = item.get("symbol") or item.get("title") or "?"
+            purpose = item.get("plain_purpose", "")
+            with st.expander(f"{symbol} — {purpose[:100]}", expanded=False):
+                if purpose:
+                    st.markdown(purpose)
+                cols = st.columns(4)
                 cols[0].markdown(f"**Family:** `{item.get('family', '?')}`")
                 cols[1].markdown(f"**Package:** `{item.get('package', '?')}`")
-                cols[2].markdown(f"**Evidence:** `{item.get('evidence_kind', '?')}`")
+                cols[2].markdown(f"**Category:** `{item.get('category', '?')}`")
+                cols[3].markdown(f"**Evidence:** `{item.get('evidence_kind', '?')}`")
                 if item.get("use_when"):
                     st.markdown(f"**Use when:** {item['use_when']}")
                 if item.get("avoid_when"):
                     st.markdown(f"**Avoid when:** {item['avoid_when']}")
                 if item.get("relationship"):
-                    st.caption(f"Relationship: {item['relationship']}")
+                    st.caption(f"Extension / relationship: {item['relationship']}")
                 if item.get("limitations"):
                     st.caption(f"Limitations: {item['limitations']}")
                 src = item.get("source") or {}
                 if src.get("path"):
-                    repo = src.get("repo") or (
-                        "e2a-framework" if "e2a" in (item.get("package") or "").lower() else "a2c-framework"
-                    )
-                    ref = src.get("ref") or pins.get("e2a_framework", {}).get("commit") or pins.get("a2c_framework", {}).get("commit") or "main"
+                    repo = src.get("repo") or "e2a-framework"
+                    ref = src.get("ref") or "main"
                     st.markdown(f"[Source at pin]({_gh(repo, src['path'], ref)})")
+                if item.get("docs"):
+                    st.caption(f"Docs: {item['docs']}")
 
-    omitted = catalog.get("intentionally_omitted", [])
+    omitted = catalog.get("intentionally_omitted") or []
     if omitted:
         st.subheader("Intentionally omitted")
-        st.caption(
-            "These names appeared in earlier drafts or external docs but were not "
-            "verified at the pinned commits. They are excluded so the catalog does not overclaim."
-        )
         for row in omitted:
-            candidate = row.get("candidate") or row.get("symbol") or "?"
-            st.markdown(f"- `{candidate}` — {row.get('reason', '')}")
+            st.markdown(f"- `{row.get('candidate', '?')}` — {row.get('reason', '')}")
     _release_strip(pins)
 
 
 def render_patterns(pins: dict) -> None:
+    data = _patterns()
     st.markdown(
-        "How **this showcase** consumes E2A and A2C contracts. Patterns are drawn from "
-        "existing pages and the engineering recording; they are not new execution paths."
+        "Five **predefined** execution patterns. Select one to see the business need, framework entry point, "
+        "what you inherit vs implement, and evidence. This is not a configurable agent generator."
     )
+    if data.get("evidence_note"):
+        st.caption(data["evidence_note"])
 
-    st.subheader("Request context and turn budget")
-    st.markdown(
-        "Live and recorded flows construct a `RequestContext` and respect a `TurnBudget`. "
-        "Approval gates use `verify_approval` before side-effecting steps."
+    items = data.get("patterns", [])
+    labels = {p["id"]: p["title"] for p in items}
+    ids = [p["id"] for p in items]
+    qp = (st.query_params.get("pattern") or "").strip().lower()
+    default_idx = ids.index(qp) if qp in ids else 0
+    choice = st.selectbox(
+        "Execution pattern",
+        options=ids,
+        format_func=lambda i: labels.get(i, i),
+        index=default_idx,
+        key="studio_pattern_select",
     )
+    if st.query_params.get("pattern") != choice:
+        st.query_params["pattern"] = choice
 
-    st.subheader("Capability registry and delegates")
-    st.markdown(
-        "Agents register capabilities; `LocalAgentDelegate` and routing stay inside the "
-        "existing live/recorded paths. This studio only describes the contracts."
-    )
-
-    st.subheader("A2C generation contract (offline)")
-    st.markdown(
-        "A2C offline template mode produces deterministic scaffolding from a structured "
-        "request. The showcase does not run generation on this page; see Build for the "
-        "request shape and links to pinned examples."
-    )
-
-    st.subheader("Where to look next")
-    st.markdown(
-        "- **Agentic AI scenarios** → Engineering AI-DLC tab (replay)\n"
-        "- **Frameworks and docs** page for package pins and links\n"
-        "- Repository tests under `tests/` for offline assertions"
+    pattern = next(p for p in items if p["id"] == choice)
+    st.subheader(pattern["title"])
+    st.markdown(f"**Business requirement.** {pattern['business_requirement']}")
+    st.markdown(f"**Why this pattern.** {pattern['why_pattern']}")
+    st.markdown(f"**Framework entry point.** `{pattern['entry_point']}`")
+    st.markdown("**Reusable capabilities**")
+    for cap in pattern.get("reusable_capabilities", []):
+        st.markdown(f"- {cap}")
+    st.markdown(f"**Inheritance / composition.** {pattern['relationships']}")
+    st.markdown(f"**Application owns.** {pattern['application_owns']}")
+    st.markdown(f"**Enterprise controls.** {pattern['controls']}")
+    st.markdown("**Deliberately not used**")
+    for x in pattern.get("not_used", []):
+        st.markdown(f"- {x}")
+    st.markdown("**Source and evidence**")
+    for ref in pattern.get("source_refs", []):
+        st.markdown(
+            f"- [{ref.get('label', 'source')}]({_gh(ref['repo'], ref.get('path', ''), ref.get('ref', 'main'))})"
+        )
+    st.caption(
+        f"Docs: {pattern.get('docs', '—')} · Tests/evidence: {pattern.get('tests_evidence', '—')} · "
+        f"Evidence kind: `{pattern.get('evidence_kind', '?')}`"
     )
     _release_strip(pins)
 
 
 def render_build(pins: dict) -> None:
+    fixture = _build_fixture()
     st.markdown(
-        "Build-time consumption of A2C. This view shows a static request shape loaded from "
-        "an offline fixture and pointers to existing evidence. No generation runs here."
+        "Build-time consumption of **P0 → G2C → A2C → AI-DLC**. Studio loads a **static** fixture aligned with "
+        "the pinned A2C request example. Generation is not executed in this app."
     )
+    for stage in fixture.get("stages", []):
+        st.markdown(f"**{stage['title']}.** {stage['summary']}")
 
-    st.subheader("Existing engineering recording")
-    st.markdown(
-        "Open the **Engineering AI-DLC** tab under **Agentic AI scenarios** in the sidebar "
-        "(replay only). That recording is the primary offline evidence for the AI-DLC path."
-    )
+    st.subheader(fixture.get("title", "Fixture"))
+    prov = fixture.get("provenance") or {}
+    st.caption(prov.get("scaffold_note", ""))
+    st.markdown(f"**Business requirement.** {fixture.get('business_requirement', '')}")
 
-    fixture = _a2c_request_fixture()
-    st.subheader("Offline request fixture")
-    st.markdown(
-        "A2C accepts structured requests (see `examples/requests/` in a2c-framework). "
-        "The shape below is loaded from `data/studio/a2c_offline_request.json`. "
-        "Fields must match the schema at the pinned tag; do not invent flags."
-    )
-    if fixture.get("description"):
-        st.caption(fixture["description"])
+    st.markdown("**Validated request** (from pinned A2C example path)")
     st.code(json.dumps(fixture.get("request", {}), indent=2), language="json")
-    for note in fixture.get("notes", []):
-        st.markdown(f"- {note}")
-    st.caption(
-        f"A2C pin: `{pins.get('a2c_framework', {}).get('tag')}` "
-        f"(`{pins.get('a2c_framework', {}).get('commit', '')[:12]}…`) · "
-        f"fixture evidence: {fixture.get('evidence', 'n/a')}"
+    st.markdown("**Local CLI (documentation only)**")
+    st.code(fixture.get("cli", ""), language="bash")
+    st.caption(fixture.get("cli_note", ""))
+
+    st.markdown("**Representative project tree**")
+    st.code("\n".join(fixture.get("project_tree") or []), language="text")
+    st.markdown("**Representative generated class shell**")
+    st.code(fixture.get("representative_class", ""), language="python")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("**Framework-owned**")
+        for x in fixture.get("framework_owns", []):
+            st.markdown(f"- {x}")
+    with c2:
+        st.markdown("**Application-owned**")
+        for x in fixture.get("application_owns", []):
+            st.markdown(f"- {x}")
+
+    st.markdown(
+        f"Provenance: A2C `{prov.get('a2c_tag')}` (`{str(prov.get('a2c_commit', ''))[:12]}…`) · "
+        f"request source: `{prov.get('request_source')}` · evidence: `{prov.get('evidence_kind')}`"
     )
+    st.markdown(
+        "Separate offline AI-DLC evidence: open **Engineering AI-DLC** under **Agentic AI scenarios** "
+        f"(recording `{prov.get('engineering_recording', '')}`)."
+    )
+    a2c = pins.get("a2c_framework", {})
     st.link_button(
-        "A2C examples at pinned commit",
-        _gh("a2c-framework", "examples/requests", pins["a2c_framework"]["commit"]),
+        "A2C examples/requests at pin",
+        _gh("a2c-framework", "examples/requests", a2c.get("commit", "main")),
     )
-    st.link_button(
-        "A2C README",
-        _gh("a2c-framework", "", pins["a2c_framework"]["commit"]),
-    )
+    st.link_button("A2C README at pin", _gh("a2c-framework", "", a2c.get("commit", "main")))
     _release_strip(pins)
 
 
@@ -241,7 +305,7 @@ def main() -> None:
     header(
         "E2A & A2C Developer Studio",
         "explore",
-        intro="Read-only guided tour of framework contracts, patterns and build-time consumption. "
+        intro="Business-oriented tour of how applications consume E2A, orchestration and A2C. "
         "No execution, no generation UI, no credentials.",
     )
     pins = _pins()
