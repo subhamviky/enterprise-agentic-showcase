@@ -105,7 +105,8 @@ def test_workflow_what_if_limit_changes_outcomes():
     assert not at.exception, at.exception
 
 
-NAV_PAGES = ["showcase/views/overview.py", "showcase/views/workflows.py", "showcase/views/agentic.py",
+NAV_PAGES = ["showcase/views/overview.py", "showcase/views/developer_studio.py",
+             "showcase/views/workflows.py", "showcase/views/agentic.py",
              "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py"]
 
 

@@ -1,12 +1,12 @@
 {
   "generated_at": "2026-12-17",
-  "compatibility_group": "studio-s1-baseline",
-  "notes": "Pins recorded during S0 inspection. Refresh only on relevant framework changes; never silently advance. Source links use commit SHAs. Latest docs may link main with explicit label.",
+  "compatibility_group": "studio-s2-baseline",
+  "notes": "Pins recorded at S0; showcase commit refreshed at S3 publication. Refresh framework pins only on relevant release changes; never silently advance. Source links use commit SHAs.",
   "showcase": {
     "repo": "subhamviky/enterprise-agentic-showcase",
     "ref": "main",
-    "commit": "24d8e17be2e8de8b30c6ecd3045650428e756207",
-    "evidence": "source-inspected + offline-test (26 passed, 1 skipped)"
+    "commit": "d4a132beab41f62c79da09a2d132eb9731e7e4eb",
+    "evidence": "source-inspected + offline-test (36 passed, 1 skipped; studio S1+S2 on main)"
   },
   "e2a_framework": {
     "repo": "subhamviky/e2a-framework",
