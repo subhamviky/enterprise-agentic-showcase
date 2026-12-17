@@ -114,25 +114,37 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
         "Curated, allowlisted symbols only. Each entry is verified against the pinned "
         "release. Nothing here is imported at runtime by this page."
     )
+    if catalog.get("evidence_note"):
+        st.caption(catalog["evidence_note"])
+
     groups = catalog.get("groups", [])
     for group in groups:
         st.subheader(group.get("title", group.get("id", "Group")))
-        if group.get("description"):
-            st.caption(group["description"])
-        for item in group.get("items", []):
-            with st.expander(f"{item.get('symbol', '?')} — {item.get('summary', '')}", expanded=False):
-                st.markdown(item.get("detail", ""))
+        for item in group.get("entries", []):
+            title = item.get("title") or item.get("symbol") or "?"
+            symbol = item.get("symbol") or title
+            with st.expander(f"{symbol} — {item.get('plain_purpose', '')[:120]}", expanded=False):
+                if item.get("plain_purpose"):
+                    st.markdown(item["plain_purpose"])
                 cols = st.columns(3)
-                cols[0].markdown(f"**Kind:** `{item.get('kind', '?')}`")
+                cols[0].markdown(f"**Family:** `{item.get('family', '?')}`")
                 cols[1].markdown(f"**Package:** `{item.get('package', '?')}`")
-                if item.get("source_path"):
-                    ref = pins.get("e2a_framework", {}).get("commit") or pins.get("a2c_framework", {}).get("commit") or "main"
-                    repo = "e2a-framework" if "e2a" in (item.get("package") or "").lower() else "a2c-framework"
-                    cols[2].markdown(
-                        f"[Source]({_gh(repo, item['source_path'], ref)})"
+                cols[2].markdown(f"**Evidence:** `{item.get('evidence_kind', '?')}`")
+                if item.get("use_when"):
+                    st.markdown(f"**Use when:** {item['use_when']}")
+                if item.get("avoid_when"):
+                    st.markdown(f"**Avoid when:** {item['avoid_when']}")
+                if item.get("relationship"):
+                    st.caption(f"Relationship: {item['relationship']}")
+                if item.get("limitations"):
+                    st.caption(f"Limitations: {item['limitations']}")
+                src = item.get("source") or {}
+                if src.get("path"):
+                    repo = src.get("repo") or (
+                        "e2a-framework" if "e2a" in (item.get("package") or "").lower() else "a2c-framework"
                     )
-                if item.get("evidence"):
-                    st.caption(f"Evidence: {item['evidence']}")
+                    ref = src.get("ref") or pins.get("e2a_framework", {}).get("commit") or pins.get("a2c_framework", {}).get("commit") or "main"
+                    st.markdown(f"[Source at pin]({_gh(repo, src['path'], ref)})")
 
     omitted = catalog.get("intentionally_omitted", [])
     if omitted:
@@ -142,7 +154,8 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
             "verified at the pinned commits. They are excluded so the catalog does not overclaim."
         )
         for row in omitted:
-            st.markdown(f"- `{row.get('symbol', '?')}` — {row.get('reason', '')}")
+            candidate = row.get("candidate") or row.get("symbol") or "?"
+            st.markdown(f"- `{candidate}` — {row.get('reason', '')}")
     _release_strip(pins)
 
 
