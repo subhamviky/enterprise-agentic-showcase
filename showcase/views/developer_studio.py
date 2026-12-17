@@ -151,6 +151,15 @@ def render_tour(pins: dict) -> None:
     st.graphviz_chart(TOUR_DOT, width="stretch")
     st.caption("Build-time produces the shell. Runtime executes it. Controls stay outside the model.")
 
+    st.markdown("### One use case across the tour")
+    st.info(
+        "Finance exception investigation: Adaptive evidence gathers records, then a governed workflow "
+        "proposes a write-off that a second person approves. See Adaptive and Governed workflow under Patterns, "
+        "AdaptiveEvidenceAgent and Dispatcher under Capabilities, and the Finance GenAI Assistant — Interactive Replay "
+        "under Agentic AI scenarios. The Build fixture is a different, verified scaffold (image-py-service); "
+        "it shows how a shell is generated, not the assistant implementation."
+    )
+
     st.markdown("### When to use which pattern")
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -366,8 +375,14 @@ def render_build(pins: dict) -> None:
 
     st.markdown("**Representative project tree**")
     st.code("\n".join(fixture.get("project_tree") or []), language="text")
-    st.markdown("**Representative generated class shell**")
+    st.markdown("**Generated class shell (framework extension points)**")
     st.code(fixture.get("representative_class", ""), language="python")
+    st.warning(
+        "The generated `_evaluate_output` that returns `1.0` is a placeholder. "
+        "It is a framework extension point, not completed business logic. "
+        "The application must supply acceptance criteria (valid JSON, required fields, citations) "
+        "before a real deployment. Returning 1.0 accepts any parseable output."
+    )
 
     c1, c2 = st.columns(2)
     with c1:
@@ -398,7 +413,7 @@ def render_build(pins: dict) -> None:
 
 def main() -> None:
     header(
-        "E2A & A2C Developer Studio — Interactive Framework Tour",
+        "E2A & A2C Developer Studio",
         "explore",
         intro="How applications consume E2A, orchestration and A2C: patterns, contracts and a static build walkthrough. "
         "No execution, no generation UI, no credentials.",

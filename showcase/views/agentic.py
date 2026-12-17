@@ -5,9 +5,15 @@ from showcase.format import full_ids, short_ids
 from showcase.store import interaction, recording
 from showcase.ui import header
 
-header("Agentic AI scenarios", "replay", "assistant_standins",
-       "The finance assistant answers from records and proposes changes. These are the real responses from its own "
-       "code, run on synthetic data with a simulated model, so they are the same every time.")
+raw_tab = (st.query_params.get("tab") or "ask").strip().lower()
+if raw_tab == "adaptive":
+    header("Finance GenAI Assistant — Interactive Replay", "replay", "assistant_standins",
+           "Recorded offline simulation of the finance assistant: grounded evidence, a proposed adjustment, "
+           "four-eyes approval and verified ledger readback. Synthetic data; simulated model.")
+else:
+    header("Agentic AI scenarios", "replay", "assistant_standins",
+           "The finance assistant answers from records and proposes changes. These are the real responses from its own "
+           "code, run on synthetic data with a simulated model, so they are the same every time.")
 
 TABS = ("ask", "approval", "adaptive", "engineering")
 TAB_LABELS = {

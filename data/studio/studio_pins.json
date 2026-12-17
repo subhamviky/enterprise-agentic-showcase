@@ -5,8 +5,8 @@
   "showcase": {
     "repo": "subhamviky/enterprise-agentic-showcase",
     "ref": "main",
-    "commit": "d4a132beab41f62c79da09a2d132eb9731e7e4eb",
-    "evidence": "source-inspected + offline-test (36 passed, 1 skipped; studio S1+S2 on main)"
+    "commit": "a93cbb2",
+    "evidence": "source-inspected + offline-test (39 passed, 1 skipped on main after closure)"
   },
   "e2a_framework": {
     "repo": "subhamviky/e2a-framework",
@@ -37,5 +37,13 @@
     "verified": "1.68.0",
     "url_path_supported": true,
     "query_params_supported": true
-  }
+  },
+  "e2a_managed_providers": {
+    "repo": "subhamviky/e2a-managed-providers",
+    "version": "v0.2.6",
+    "commit": "source-inspected separately; not a joint matrix with studio pins",
+    "evidence": "source-inspected",
+    "jointly_tested_with": "orchestration v0.3.1 + E2A v1.16.0 (not the studio pins E2A v1.17.0 + orchestration v0.4.0)"
+  },
+  "compatibility_note": "Studio pins are source-inspected at the commits above. Jointly tested combinations are pairwise and named in each package README. Managed providers v0.2.6 is verified with orchestration v0.3.1 and E2A v1.16.0, not with the current studio pins."
 }

@@ -50,6 +50,7 @@ st.link_button("Read the architecture journey (4 documents)",
 st.subheader("Where to go next")
 st.page_link("showcase/views/workflows.py", label="Financial workflows: follow one order to a closed exception")
 st.page_link("showcase/views/agentic.py", label="Agentic AI scenarios: what the assistant does and refuses")
-st.page_link("showcase/views/developer_studio.py", label="Framework-family tour: contracts, patterns and build")
+st.page_link("showcase/views/developer_studio.py", label="E2A & A2C Developer Studio")
+st.page_link("showcase/views/agentic.py", label="Finance GenAI Assistant — Interactive Replay")
 st.page_link("showcase/views/governance.py", label="Governance and reliability: why it can be trusted")
 st.page_link("showcase/views/frameworks.py", label="Frameworks and documentation")
