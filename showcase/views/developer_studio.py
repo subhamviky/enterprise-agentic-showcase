@@ -340,7 +340,7 @@ def render_build(pins: dict) -> None:
 
 def main() -> None:
     header(
-        "Framework tour",
+        "Framework-family tour",
         "explore",
         intro="How applications consume E2A, orchestration and A2C: patterns, contracts and a static build walkthrough. "
         "No execution, no generation UI, no credentials.",

@@ -14,7 +14,7 @@ pages = [
     st.Page("showcase/views/overview.py", title="Overview", icon=":material/home:", default=True),
     st.Page(
         "showcase/views/developer_studio.py",
-        title="Framework tour",
+        title="Framework-family tour",
         icon=":material/architecture:",
         url_path="developer-studio",
     ),
