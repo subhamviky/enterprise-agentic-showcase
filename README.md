@@ -1,7 +1,7 @@
 # Enterprise Agentic Showcase
 
 **Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
-**E2A & A2C Developer Studio (deep link):** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
+**Framework tour (deep link):** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
 No installation, account or key is needed. The hosted app replays recordings. It does not run live cloud transactions, and the live page needs a local install.
 
 ![The Financial workflows page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
@@ -37,7 +37,7 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 | Page | What it shows | Mode |
 |---|---|---|
 | Overview | How the services fit together, in one diagram | Explore |
-| E2A & A2C Developer Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/developer-studio`) | Explore |
+| Framework tour | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/developer-studio`) | Explore |
 | Financial workflows | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
 | Agentic AI scenarios | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
 | Try it live (local) | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
