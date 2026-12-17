@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "description": "Minimal illustrative A2C offline-template request shape. Fields must match the schema at the pinned A2C tag. Not a live generation input; for studio documentation and offline tests only.",
+  "evidence": "illustrative + aligned with a2c-framework examples/requests at pinned commit",
+  "request": {
+    "tenant_id": "ci",
+    "context": {
+      "source": "inline",
+      "project_name": "example-agent-service",
+      "runtime": "python",
+      "platform": "gcp"
+    },
+    "harness": {
+      "generator_type": "e2a_inherited",
+      "agent_name": "ExampleAgent",
+      "output_path": "generated/"
+    },
+    "a2c_sdlc": {
+      "enabled": true,
+      "project_type": "FastAPI Microservice",
+      "mandatory_nfrs": ["Idempotency", "Observability"]
+    }
+  },
+  "notes": [
+    "Offline template mode is deterministic and does not require model credentials.",
+    "A full byte-identical scaffold export is not shipped; use pinned A2C examples and the existing engineering recording for evidence.",
+    "Do not invent flags beyond the pinned schema."
+  ]
+}
