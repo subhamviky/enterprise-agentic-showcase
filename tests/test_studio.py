@@ -23,7 +23,7 @@ ORCH_SYMBOLS = {
 def test_studio_page_renders_without_error():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     assert not at.exception, at.exception
-    assert at.title[0].value == "E2A & A2C Developer Studio"
+    assert at.title[0].value == "Framework tour"
 
 
 def test_studio_pins_and_catalog_exist_and_parse():
@@ -94,7 +94,7 @@ def test_studio_navigation_from_app():
     assert not at.exception, at.exception
     at.switch_page("showcase/views/developer_studio.py").run()
     assert not at.exception, at.exception
-    assert any("Developer Studio" in t.value for t in at.title)
+    assert any("Framework tour" in t.value for t in at.title)
 
 
 def test_studio_view_radio_defaults_to_tour():
