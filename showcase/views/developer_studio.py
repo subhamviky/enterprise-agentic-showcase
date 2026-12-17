@@ -82,6 +82,16 @@ def _gh(repo: str, path: str = "", ref: str = "main") -> str:
     return base
 
 
+def _evidence_label(kind: str | None) -> str:
+    labels = {
+        "source-inspected": "source-inspected",
+        "offline-test": "offline-test",
+        "illustrative": "illustrative",
+        "recording": "recording",
+    }
+    return labels.get(kind or "", kind or "unlabeled")
+
+
 def render_tour(pins: dict) -> None:
     st.markdown(
         "### The enterprise problem\n"
@@ -105,27 +115,51 @@ def render_tour(pins: dict) -> None:
         "Controls:    identity, tenant, budget, approval digests, idempotency, readback",
         language="text",
     )
+    st.markdown("### When to use which pattern")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("**LLM-only**")
+        st.caption("One model call, no tools. Use for classification or a single answer when evidence is already in the prompt.")
+    with c2:
+        st.markdown("**Adaptive evidence**")
+        st.caption("The model may request scoped reads, then propose. Use when the answer depends on live or recorded data.")
+    with c3:
+        st.markdown("**Governed workflow**")
+        st.caption("Material change goes through Dispatcher + BaseWorkflow. Use when money, approvals or idempotency matter.")
+    st.caption("Deterministic and specialist-delegation patterns sit between these; open Patterns for the full five.")
+
     st.markdown("### Three visitor paths")
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown("**Hiring leader (~2 min)**")
         st.markdown("Stay on **Tour**, open one **Pattern**, note evidence labels—not product marketing claims.")
+        if st.button("Open Patterns", key="jump_patterns_lead"):
+            _set_view("patterns")
+            st.rerun()
     with c2:
         st.markdown("**Architect (~5 min)**")
         st.markdown("**Patterns** → governed workflow vs adaptive; **Capabilities** filter; pin strip below.")
+        if st.button("Open Capabilities", key="jump_caps_arch"):
+            _set_view("capabilities")
+            st.rerun()
     with c3:
         st.markdown("**Engineer**")
         st.markdown("**Build** fixture + CLI; expand capability source links; Engineering AI-DLC replay in Agentic scenarios.")
+        if st.button("Open Build", key="jump_build_eng"):
+            _set_view("build")
+            st.rerun()
     st.markdown(
         "### Where to go next\n"
-        "- Sidebar views: Capabilities, Patterns, Build (use the control above)\n"
+        "- Sidebar views: Capabilities, Patterns, Build (use the control above or the buttons)\n"
         "- Sidebar pages: **Agentic AI scenarios** (adaptive + Engineering AI-DLC), **Financial workflows**, "
         "**Governance**, **Frameworks and docs**."
     )
-    with st.expander("Implementation constraints (Studio)", expanded=False):
+    with st.expander("What this page does not claim", expanded=False):
         st.markdown(
-            "This page is read-only. It does not import E2A/A2C at runtime, does not call models, "
-            "and does not run generators. Catalog entries are curated and source-inspected at the pins above."
+            "- Not a production load or joint product matrix for every symbol shown.\n"
+            "- Not a generation UI; the Build view loads a static fixture only.\n"
+            "- Not live framework execution; no E2A/A2C imports, model calls or network at render.\n"
+            "- Catalog entries are curated and source-inspected at the pins below; omitted symbols stay omitted."
         )
     _release_strip(pins)
 
@@ -167,14 +201,15 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
         for item in entries:
             symbol = item.get("symbol") or item.get("title") or "?"
             purpose = item.get("plain_purpose", "")
-            with st.expander(f"{symbol} — {purpose[:100]}", expanded=False):
+            kind = _evidence_label(item.get("evidence_kind"))
+            with st.expander(f"{symbol} · {kind} — {purpose[:80]}", expanded=False):
+                st.caption(f"Evidence: `{kind}`")
                 if purpose:
                     st.markdown(purpose)
-                cols = st.columns(4)
+                cols = st.columns(3)
                 cols[0].markdown(f"**Family:** `{item.get('family', '?')}`")
                 cols[1].markdown(f"**Package:** `{item.get('package', '?')}`")
                 cols[2].markdown(f"**Category:** `{item.get('category', '?')}`")
-                cols[3].markdown(f"**Evidence:** `{item.get('evidence_kind', '?')}`")
                 if item.get("use_when"):
                     st.markdown(f"**Use when:** {item['use_when']}")
                 if item.get("avoid_when"):
@@ -225,6 +260,7 @@ def render_patterns(pins: dict) -> None:
 
     pattern = next(p for p in items if p["id"] == choice)
     st.subheader(pattern["title"])
+    st.caption(f"Evidence: `{_evidence_label(pattern.get('evidence_kind'))}`")
     st.markdown(f"**Business requirement.** {pattern['business_requirement']}")
     st.markdown(f"**Why this pattern.** {pattern['why_pattern']}")
     st.markdown(f"**Framework entry point.** `{pattern['entry_point']}`")
@@ -251,15 +287,16 @@ def render_patterns(pins: dict) -> None:
 
 def render_build(pins: dict) -> None:
     fixture = _build_fixture()
+    prov = fixture.get("provenance") or {}
     st.markdown(
         "Build-time consumption of **P0 → G2C → A2C → AI-DLC**. Studio loads a **static** fixture aligned with "
         "the pinned A2C request example. Generation is not executed in this app."
     )
+    st.caption(f"Evidence: `{_evidence_label(prov.get('evidence_kind'))}` · not a live generation run")
     for stage in fixture.get("stages", []):
         st.markdown(f"**{stage['title']}.** {stage['summary']}")
 
     st.subheader(fixture.get("title", "Fixture"))
-    prov = fixture.get("provenance") or {}
     st.caption(prov.get("scaffold_note", ""))
     st.markdown(f"**Business requirement.** {fixture.get('business_requirement', '')}")
 
