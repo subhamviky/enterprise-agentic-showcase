@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "evidence_note": "Patterns describe how applications consume pinned E2A/A2C/orchestration contracts. They are not a live generator.",
+  "patterns": [
+    {
+      "id": "llm-only",
+      "title": "LLM-only application",
+      "business_requirement": "Explain or classify a bounded business fact under existing policy without tools, retrieval or writes.",
+      "why_pattern": "A single governed model call is enough when the answer does not depend on dynamic evidence or side effects.",
+      "entry_point": "e2a.LLMOnlyAgent (or BaseAgent specialized for pure inference)",
+      "reusable_capabilities": ["BaseLLMAgentService", "RequestContext", "TurnBudget (optional)", "managed-provider binding"],
+      "relationships": "Application subclasses or configures LLMOnlyAgent; injects BaseLLMAgentService from managed providers; no tool graph.",
+      "application_owns": "Prompts, domain schemas, acceptance tests, provider route configuration.",
+      "controls": "Tenancy on RequestContext, DLP and admission on the LLM service, no material steps.",
+      "not_used": ["AdaptiveEvidenceAgent", "Dispatcher", "BaseWorkflow", "RetrievalTool"],
+      "source_refs": [{"label": "LLMOnlyAgent", "repo": "e2a-framework", "path": "reference/e2a/agents.py", "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"}],
+      "docs": "e2a-framework agents",
+      "tests_evidence": "Showcase agentic replay (explain path); framework offline tests at pin",
+      "evidence_kind": "source-inspected + offline-test"
+    },
+    {
+      "id": "deterministic",
+      "title": "Deterministic operation",
+      "business_requirement": "Compute or enforce a fixed rule (limits, matching, policy gate) with no model in the decision path.",
+      "why_pattern": "Regulated outcomes must not depend on generative variance when inputs and rules are known.",
+      "entry_point": "Application services and E2A governance checks without adaptive agents",
+      "reusable_capabilities": ["RequestContext", "verify_approval (when a human gate exists)", "CapabilityRegistry for fixed ops"],
+      "relationships": "Pure functions or services called from workflows; models may explain after the fact but do not decide.",
+      "application_owns": "Rule tables, matching logic, unit tests, audit fields.",
+      "controls": "Deterministic tests, no unbounded tool loops.",
+      "not_used": ["AdaptiveEvidenceAgent", "GovernedChatModel"],
+      "source_refs": [{"label": "Showcase matching", "repo": "enterprise-agentic-showcase", "path": "showcase/matching.py", "ref": "main"}],
+      "docs": "Financial workflows what-if classification",
+      "tests_evidence": "test_matching_classification_and_csv_validation; workflow recording",
+      "evidence_kind": "offline-test + recorded cloud execution (workflow scenario)"
+    },
+    {
+      "id": "adaptive",
+      "title": "Conversational adaptive investigation",
+      "business_requirement": "Answer a follow-up question using authorized reads and conversation history without writing to systems of record.",
+      "why_pattern": "Evidence must be collected under budget and tenancy; material actions remain a separate governed step.",
+      "entry_point": "e2a_orchestration.adaptive.agents.AdaptiveEvidenceAgent",
+      "reusable_capabilities": ["GovernedChatModel", "LogicalRead / Read", "TurnBudget", "ConversationStore / converse", "BaseLLMAgentService"],
+      "relationships": "AdaptiveEvidenceAgent subclasses BaseAgent; composes GovernedChatModel and projected tools; optional converse helper for history.",
+      "application_owns": "Identity resolution, authorize/redact/evaluate callables, registered reads, prices.",
+      "controls": "Per-turn budgets, redaction, evaluator, tenant-scoped tools, no effect keys on the read path.",
+      "not_used": ["Dispatcher.submit for the investigation itself"],
+      "source_refs": [
+        {"label": "AdaptiveEvidenceAgent", "repo": "e2a-orchestration", "path": "e2a_orchestration/adaptive/agents.py", "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"},
+        {"label": "Runtime tests", "repo": "e2a-orchestration", "path": "tests/test_runtime.py", "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"}
+      ],
+      "docs": "e2a-orchestration README — Read-only integration",
+      "tests_evidence": "orchestration offline runtime tests; showcase adaptive conversation recording",
+      "evidence_kind": "source-inspected + offline-test + recorded offline simulation"
+    },
+    {
+      "id": "specialist",
+      "title": "Specialist agent delegation",
+      "business_requirement": "Delegate a sub-question to a bounded specialist that shares caller identity and budget rather than opening a new unbounded agent loop.",
+      "why_pattern": "CapabilityRegistry + LocalAgentDelegate keep selection policy-driven and ledgered.",
+      "entry_point": "e2a.LocalAgentDelegate with CapabilityRegistry / IntentRouter; LogicalRead for logical capability tools",
+      "reusable_capabilities": ["CapabilityRegistry", "LocalAgentDelegate", "IntentRouter", "LogicalRead", "TurnBudget"],
+      "relationships": "Parent adaptive or agentic flow registers capabilities; specialists execute under the same request ledger.",
+      "application_owns": "Capability declarations, implementation grants, specialist handlers.",
+      "controls": "Granted implementations only; material risk capabilities excluded from LogicalRead.",
+      "not_used": ["Free-form remote tool calling without registry"],
+      "source_refs": [
+        {"label": "LocalAgentDelegate", "repo": "e2a-framework", "path": "reference/e2a/agent_invocation.py", "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"},
+        {"label": "LogicalRead", "repo": "e2a-orchestration", "path": "e2a_orchestration/tools/governed_tools.py", "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"}
+      ],
+      "docs": "e2a-framework capability resolution; orchestration logical tools",
+      "tests_evidence": "orchestration test_logical_capabilities; showcase engineering AI-DLC adaptive turns",
+      "evidence_kind": "source-inspected + recorded offline simulation"
+    },
+    {
+      "id": "governed-workflow",
+      "title": "Governed material business workflow",
+      "business_requirement": "Execute a side-effecting operation once, with approval, idempotency and independent confirmation.",
+      "why_pattern": "Material writes must not live inside an adaptive read loop; Dispatcher + BaseWorkflow own claims and checkpoints.",
+      "entry_point": "e2a_orchestration.dispatch.Dispatcher with application Binding to BaseWorkflow",
+      "reusable_capabilities": ["BaseWorkflow", "verify_approval", "Dispatcher", "ApprovalStage", "checkpoint and idempotency stores"],
+      "relationships": "Trusted code builds Proposal facts; Dispatcher.submit/decide; workflow execute/resume; application readback.",
+      "application_owns": "Operation schema, authorize, effect_key, readback, domain handlers inside workflow steps.",
+      "controls": "Four-eyes, digest binding, max_age, no self-approval, readback before CONFIRMED.",
+      "not_used": ["Model output as trusted proposal", "AdaptiveEvidenceAgent for the write itself"],
+      "source_refs": [
+        {"label": "Dispatcher", "repo": "e2a-orchestration", "path": "e2a_orchestration/dispatch.py", "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"},
+        {"label": "BaseWorkflow", "repo": "e2a-framework", "path": "reference/e2a/workflows.py", "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"}
+      ],
+      "docs": "e2a-orchestration proposal boundary; showcase governance and live approval flows",
+      "tests_evidence": "orchestration test_dispatch; showcase assistant_standins and live approval tests",
+      "evidence_kind": "source-inspected + offline-test + recorded offline simulation"
+    }
+  ]
+}
