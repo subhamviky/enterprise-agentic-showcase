@@ -92,6 +92,38 @@ def _evidence_label(kind: str | None) -> str:
     return labels.get(kind or "", kind or "unlabeled")
 
 
+def _evidence_legend() -> None:
+    st.caption(
+        "Evidence: `source-inspected` (symbol verified in pinned source) · "
+        "`offline-test` (fixture or generated tests run offline) · "
+        "`recording` (replayed capture) · `illustrative` (shape only, not a verified run)."
+    )
+
+
+TOUR_DOT = """
+digraph family {
+  rankdir=LR;
+  node [shape=box, style=rounded];
+  subgraph cluster_build { label="Build-time"; P0; G2C; A2C; }
+  subgraph cluster_run { label="Runtime"; E2A; Orch; }
+  subgraph cluster_ctrl { label="Controls"; Identity; Approval; Idempotency; }
+  P0 -> G2C -> A2C -> E2A;
+  E2A -> Orch;
+  E2A -> Identity;
+  E2A -> Approval;
+  E2A -> Idempotency;
+}
+"""
+
+PATTERN_DOT = {
+    "llm-only": "digraph { rankdir=LR; Request -> Model -> Answer; }",
+    "deterministic": "digraph { rankdir=LR; Request -> Capability -> Result; }",
+    "adaptive": "digraph { rankdir=LR; Question -> AdaptiveEvidenceAgent -> ScopedRead -> Propose; }",
+    "specialist": "digraph { rankdir=LR; Parent -> LogicalRead -> Specialist -> Evidence; }",
+    "governed-workflow": "digraph { rankdir=LR; Propose -> Dispatcher -> Approval -> BaseWorkflow -> Readback; }",
+}
+
+
 def render_tour(pins: dict) -> None:
     st.markdown(
         "### The enterprise problem\n"
@@ -115,6 +147,10 @@ def render_tour(pins: dict) -> None:
         "Controls:    identity, tenant, budget, approval digests, idempotency, readback",
         language="text",
     )
+    st.markdown("### Framework family")
+    st.graphviz_chart(TOUR_DOT, width="stretch")
+    st.caption("Build-time produces the shell. Runtime executes it. Controls stay outside the model.")
+
     st.markdown("### When to use which pattern")
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -170,6 +206,7 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
     )
     if catalog.get("evidence_note"):
         st.caption(catalog["evidence_note"])
+    _evidence_legend()
 
     categories = sorted(
         {
@@ -242,6 +279,17 @@ def render_patterns(pins: dict) -> None:
     )
     if data.get("evidence_note"):
         st.caption(data["evidence_note"])
+    _evidence_legend()
+    rows = [
+        {
+            "Pattern": item["title"],
+            "When": item["why_pattern"][:80],
+            "Entry": item["entry_point"],
+            "Material write": "yes" if item["id"] == "governed-workflow" else "no",
+        }
+        for item in data.get("patterns", [])
+    ]
+    st.dataframe(rows, hide_index=True, width="stretch")
 
     items = data.get("patterns", [])
     labels = {p["id"]: p["title"] for p in items}
@@ -261,6 +309,10 @@ def render_patterns(pins: dict) -> None:
     pattern = next(p for p in items if p["id"] == choice)
     st.subheader(pattern["title"])
     st.caption(f"Evidence: `{_evidence_label(pattern.get('evidence_kind'))}`")
+    if pattern.get("where_seen"):
+        st.info(pattern["where_seen"])
+    with st.expander("Execution lifecycle", expanded=False):
+        st.graphviz_chart(PATTERN_DOT.get(pattern["id"], "digraph { A -> B; }"), width="stretch")
     st.markdown(f"**Business requirement.** {pattern['business_requirement']}")
     st.markdown(f"**Why this pattern.** {pattern['why_pattern']}")
     st.markdown(f"**Framework entry point.** `{pattern['entry_point']}`")
@@ -268,7 +320,13 @@ def render_patterns(pins: dict) -> None:
     for cap in pattern.get("reusable_capabilities", []):
         st.markdown(f"- {cap}")
     st.markdown(f"**Inheritance / composition.** {pattern['relationships']}")
-    st.markdown(f"**Application owns.** {pattern['application_owns']}")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("**Framework owns**")
+        st.markdown(pattern["relationships"])
+    with c2:
+        st.markdown("**Application owns**")
+        st.markdown(pattern["application_owns"])
     st.markdown(f"**Enterprise controls.** {pattern['controls']}")
     st.markdown("**Deliberately not used**")
     for x in pattern.get("not_used", []):
@@ -340,7 +398,7 @@ def render_build(pins: dict) -> None:
 
 def main() -> None:
     header(
-        "Framework-family tour",
+        "E2A & A2C Developer Studio — Interactive Framework Tour",
         "explore",
         intro="How applications consume E2A, orchestration and A2C: patterns, contracts and a static build walkthrough. "
         "No execution, no generation UI, no credentials.",

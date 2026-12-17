@@ -23,7 +23,7 @@ ORCH_SYMBOLS = {
 def test_studio_page_renders_without_error():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     assert not at.exception, at.exception
-    assert at.title[0].value == "Framework-family tour"
+    assert at.title[0].value == "E2A & A2C Developer Studio — Interactive Framework Tour"
 
 
 def test_studio_pins_and_catalog_exist_and_parse():
@@ -86,7 +86,7 @@ def test_build_fixture_provenance():
     assert "python-gcp-service.json" in fixture["provenance"]["request_source"]
     assert fixture["project_tree"]
     assert "class ImageAgent" in fixture["representative_class"]
-    assert "byte-identical" in fixture["provenance"]["scaffold_note"]
+    assert "Verified offline template run" in fixture["provenance"]["scaffold_note"]
 
 
 def test_studio_navigation_from_app():
@@ -94,7 +94,7 @@ def test_studio_navigation_from_app():
     assert not at.exception, at.exception
     at.switch_page("showcase/views/developer_studio.py").run()
     assert not at.exception, at.exception
-    assert any("Framework-family tour" in t.value for t in at.title)
+    assert any("Interactive Framework Tour" in t.value for t in at.title)
 
 
 def test_studio_view_radio_defaults_to_tour():

@@ -19,7 +19,12 @@ pages = [
         url_path="developer-studio",
     ),
     st.Page("showcase/views/workflows.py", title="Financial workflows", icon=":material/payments:"),
-    st.Page("showcase/views/agentic.py", title="Agentic AI scenarios", icon=":material/smart_toy:"),
+    st.Page(
+        "showcase/views/agentic.py",
+        title="Agentic AI scenarios",
+        icon=":material/smart_toy:",
+        url_path="agentic-ai-scenarios",
+    ),
     st.Page("showcase/views/live.py", title="Try it live (local)", icon=":material/play_circle:"),
     st.Page("showcase/views/governance.py", title="Governance and reliability", icon=":material/verified_user:"),
     st.Page("showcase/views/frameworks.py", title="Frameworks and docs", icon=":material/menu_book:"),

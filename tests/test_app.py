@@ -22,10 +22,14 @@ def test_workflow_step_slider_moves():
 
 def test_approval_flow_posts_once():
     at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.radio(key="agentic_tab_radio").set_value("approval").run()
     for step in range(4):
-        at.tabs[1].radio(key="ag_flow").set_value(step).run()
+        at.radio(key="ag_flow").set_value(step).run()
         assert not at.exception
-    assert "Ledger postings so far: 1" in str(at.tabs[1].get("progress")[0].proto)
+    at.radio(key="ag_flow").set_value(2).run()
+    assert any(m.label == "Ledger postings" and m.value == "1" for m in at.metric)
+    at.radio(key="ag_flow").set_value(3).run()
+    assert any(m.label == "Ledger postings" and m.value == "0" for m in at.metric)
 
 
 def test_recordings_exactly_one_posting_and_no_identifiers():
@@ -183,6 +187,7 @@ def test_adaptive_recording_and_replay():
     assert all(set(step) <= {"label", "status", "sources", "ledger_postings", "readback", "adjustment"}
                for step in trace["turns"])
     at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
+    at.radio(key="agentic_tab_radio").set_value("adaptive").run()
     at.selectbox(key="adaptive_replay").set_value(5).run()
     assert not at.exception
     assert any(metric.label == "Ledger postings" and metric.value == "1" for metric in at.metric)
@@ -212,6 +217,7 @@ def test_engineering_replay_is_sanitized_and_read_only():
     assert recording["steps"][6]["committed"] is True
     at = AppTest.from_file(str(ROOT / "showcase/views/agentic.py"), default_timeout=30).run()
     assert recording["steps"][7]["conversation_version"] == 3
+    at.radio(key="agentic_tab_radio").set_value("engineering").run()
     at.selectbox(key="engineering_replay").set_value(8).run()
     assert not at.exception
     assert any(metric.label == "Synthetic fixed fee" and metric.value == "5" for metric in at.metric)

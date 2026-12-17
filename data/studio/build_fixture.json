@@ -1,23 +1,42 @@
 {
   "version": 1,
-  "title": "Offline A2C scaffold walkthrough (verified request + representative template shape)",
+  "title": "Offline A2C scaffold (verified template run)",
   "provenance": {
     "a2c_tag": "v1.9.1",
     "a2c_commit": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2",
     "request_source": "a2c-framework/examples/requests/python-gcp-service.json at pinned commit",
-    "scaffold_note": "Project tree and class snippet are representative of offline e2a_inherited template output for a FastAPI microservice. They are static fixtures for Studio documentation. They are not a byte-identical export of a CI generator run and are not claimed to be the finance assistant or settlement services in this showcase.",
-    "evidence_kind": "illustrative + source-aligned request at pin",
-    "engineering_recording": "data/recordings/engineering_aidlc.json (separate offline AI-DLC evidence; different synthetic repo)"
+    "scaffold_note": "Verified offline template run of A2C v1.9.1 at commit 7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2. Request sha256 c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e. Generated NFR contract tests: 11 passed. Not a claim that this scaffold is any existing recorded application. Hosted Studio loads this static fixture only.",
+    "evidence_kind": "offline-test",
+    "engineering_recording": "data/recordings/engineering_aidlc.json (separate offline AI-DLC evidence; different synthetic repo)",
+    "generator_command": "python -m a2c_cli --request examples/requests/python-gcp-service.json --output .",
+    "request_sha256": "c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e",
+    "generated_tests": "tests/test_nfr_contract.py: 11 passed"
   },
   "business_requirement": "Stand up a governed Python FastAPI microservice agent that inherits E2A contracts, with audit as a mandatory NFR, targeting GCP.",
   "stages": [
-    {"id": "p0", "title": "P0 bootstrap", "summary": "One-shot project and workspace scaffolding: layout, build files, platform settings before domain generation."},
-    {"id": "g2c", "title": "G2C / e2a_inherited", "summary": "Governed generation of E2A-compatible agent classes from harness configuration and contracts."},
-    {"id": "a2c", "title": "A2C service generation", "summary": "Structured request drives service code, policies path and cloud-oriented assets under offline template or governed pipeline modes."},
-    {"id": "aidlc", "title": "AI-DLC", "summary": "Multi-step engineering loop (inspect, refine, review, correct) under E2A-style gates; showcase replays a sanitized recording rather than executing generation here."}
+    {
+      "id": "p0",
+      "title": "P0 bootstrap",
+      "summary": "One-shot project and workspace scaffolding: layout, build files, platform settings before domain generation."
+    },
+    {
+      "id": "g2c",
+      "title": "G2C / e2a_inherited",
+      "summary": "Governed generation of E2A-compatible agent classes from harness configuration and contracts."
+    },
+    {
+      "id": "a2c",
+      "title": "A2C service generation",
+      "summary": "Structured request drives service code, policies path and cloud-oriented assets under offline template or governed pipeline modes."
+    },
+    {
+      "id": "aidlc",
+      "title": "AI-DLC",
+      "summary": "Multi-step engineering loop (inspect, refine, review, correct) under E2A-style gates; showcase replays a sanitized recording rather than executing generation here."
+    }
   ],
-  "cli": "python -m a2c_cli --request examples/requests/python-gcp-service.json --offline-template",
-  "cli_note": "Exact flags must match the pinned a2c-framework CLI at v1.9.1. Hosted Studio does not run this command.",
+  "cli": "python -m a2c_cli --request examples/requests/python-gcp-service.json --output .",
+  "cli_note": "Template mode is the default (SimulatedLLMService). There is no --offline-template flag. Hosted Studio does not run this command.",
   "request": {
     "tenant_id": "ci",
     "context": {
@@ -29,7 +48,9 @@
       "build_tool": "poetry",
       "platform": "gcp",
       "project_type": "fastapi_microservice",
-      "include_paths": ["policies"]
+      "include_paths": [
+        "policies"
+      ]
     },
     "harness": {
       "generator_type": "e2a_inherited",
@@ -37,37 +58,45 @@
       "abstract_class_source": "package",
       "package_name": "e2a_base"
     },
-    "prompt": {"user_prompt": "Image check for the P0 Python Dockerfile."},
+    "prompt": {
+      "user_prompt": "Image check for the P0 Python Dockerfile."
+    },
     "a2c_sdlc": {
       "enabled": true,
       "project_type": "FastAPI Microservice",
       "target_cloud": "gcp",
-      "mandatory_nfrs": ["Audit"]
+      "mandatory_nfrs": [
+        "Audit"
+      ]
     }
   },
   "project_tree": [
-    "image_py_service/",
+    "image-py-service/",
     "  pyproject.toml",
     "  README.md",
-    "  image_py_service/",
-    "    __init__.py",
-    "    agent.py          # generated E2A-inherited agent shell",
-    "    api.py            # FastAPI routes (application fills handlers)",
-    "    config.py",
-    "  policies/",
+    "  Dockerfile",
+    "  .github/workflows/ci.yml",
+    "  infra/main.tf",
+    "  src/image_py_service/",
+    "    agents/image_agent.py",
+    "    generated/nfr.py",
+    "    services/bindings.py",
+    "    main.py",
     "  tests/",
-    "    test_agent_contract.py"
+    "    test_nfr_contract.py",
+    "    test_agents_contract.py"
   ],
-  "representative_class": "class ImageAgent(BaseAgent):\n    \"\"\"Generated shell: framework owns lifecycle; application owns domain checks.\"\"\"\n\n    def _prepare(self, state, ctx, io_read):\n        # Application: validate inputs, load tenant-scoped config\n        ...\n\n    def _build_messages(self, state, ctx):\n        # Application: bounded prompt from verified state only\n        ...\n\n    def _evaluate_output(self, response, state, ctx):\n        # Application: accept/reject policy before side effects\n        ...\n",
+  "representative_class": "\"\"\"ImageAgent: generated by G2C for E2A v1.2. Fill the TODOs; unused hooks keep framework defaults.\"\"\"\nfrom e2a import BaseAgent\n\nclass ImageAgent(BaseAgent):\n    agent_name = \"ImageAgent\"\n\n    def _build_messages(self, state, ctx):\n        return [{\"role\": \"system\", \"content\": \"You are ImageAgent. Answer as JSON.\"},\n                {\"role\": \"user\", \"content\": str(state.get(\"query\", \"\"))}]\n\n    def _evaluate_output(self, response, state, ctx):\n        # application fills acceptance; 0.0 routes to _fallback\n        return 1.0\n\n    def _fallback(self, state, ctx):\n        return {\"text\": \"\", \"degraded\": True}\n",
   "framework_owns": [
-    "BaseAgent lifecycle and evaluation hooks",
-    "RequestContext, budgets, DLP and admission when wired to E2A services",
-    "Generator contracts and offline template structure"
+    "BaseAgent lifecycle and hooks",
+    "NFR module (idempotency, retry rule)",
+    "Template-mode generation (no live model)",
+    "Generated contract tests"
   ],
   "application_owns": [
-    "Domain validation and prompts",
-    "Provider credentials and route tables",
-    "Business tests and deployment pipelines",
-    "Any Dispatcher/workflow bindings for material operations"
+    "Prompt and message content",
+    "Domain acceptance in _evaluate_output",
+    "Safe fallback text",
+    "Route handlers and business rules"
   ]
 }

@@ -9,8 +9,28 @@ header("Agentic AI scenarios", "replay", "assistant_standins",
        "The finance assistant answers from records and proposes changes. These are the real responses from its own "
        "code, run on synthetic data with a simulated model, so they are the same every time.")
 
-tab_ask, tab_flow, tab_adaptive, tab_engineering = st.tabs(
-    ["Ask the assistant", "A change that needs approval", "Adaptive conversation", "Engineering AI-DLC"])
+TABS = ("ask", "approval", "adaptive", "engineering")
+TAB_LABELS = {
+    "ask": "Ask the assistant",
+    "approval": "A change that needs approval",
+    "adaptive": "Adaptive conversation",
+    "engineering": "Engineering AI-DLC",
+}
+raw = (st.query_params.get("tab") or "ask").strip().lower()
+tab = raw if raw in TABS else "ask"
+if st.query_params.get("tab") != tab:
+    st.query_params["tab"] = tab
+choice = st.radio(
+    "Scenario group",
+    options=list(TABS),
+    format_func=lambda t: TAB_LABELS[t],
+    index=list(TABS).index(tab),
+    horizontal=True,
+    key="agentic_tab_radio",
+)
+if choice != tab:
+    st.query_params["tab"] = choice
+    st.rerun()
 
 
 def show(item: dict, key: str) -> None:
@@ -44,14 +64,14 @@ def show(item: dict, key: str) -> None:
         st.json(item, expanded=False)
 
 
-with tab_ask:
+if choice == "ask":
     ids = ["investigate", "explain-flag", "explain-order", "unsupported", "injection", "no-entitlement",
            "over-limit", "dependency-down"]
     items = {i: interaction(i) for i in ids}
     pick = st.selectbox("Scenario", ids, format_func=lambda i: items[i]["title"], key="ag_pick")
     show(items[pick], "ask")
 
-with tab_flow:
+elif choice == "approval":
     flow = ["propose", "self-approve", "approve", "approve-again"]
     labels = ["1 Propose", "2 Proposer tries to approve", "3 Second person approves", "4 Same approval replayed"]
     st.write("Follow one write-off through its life. The ledger changes at step 3 only, and only once.")
@@ -60,7 +80,7 @@ with tab_flow:
     done = sum(interaction(f)["new_postings"] for f in flow[: step + 1])
     st.progress(min(done, 1), text=f"Ledger postings so far: {done}")
 
-with tab_adaptive:
+elif choice == "adaptive":
     trace = recording("adaptive_conversation")
     st.caption("Recorded offline simulation with synthetic finance records.")
     turns = trace["turns"]
@@ -76,7 +96,7 @@ with tab_adaptive:
         st.success("Verified ledger readback")
     st.metric("Ledger postings", turn["ledger_postings"])
 
-with tab_engineering:
+elif choice == "engineering":
     engineering = recording("engineering_aidlc")
     st.caption("Recorded offline simulation in a disposable repository. The hosted view only replays the evidence.")
     steps = engineering["steps"]
