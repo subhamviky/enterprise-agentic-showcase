@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-17",
+  "compatibility_group": "studio-s1-baseline",
+  "notes": "Pins recorded during S0 inspection. Refresh only on relevant framework changes; never silently advance. Source links use commit SHAs. Latest docs may link main with explicit label.",
+  "showcase": {
+    "repo": "subhamviky/enterprise-agentic-showcase",
+    "ref": "main",
+    "commit": "24d8e17be2e8de8b30c6ecd3045650428e756207",
+    "evidence": "source-inspected + offline-test (26 passed, 1 skipped)"
+  },
+  "e2a_framework": {
+    "repo": "subhamviky/e2a-framework",
+    "tag": "v1.17.0",
+    "commit": "33be4bf9010f65e815c36956c308d0ecdebf4fa5",
+    "evidence": "source-inspected"
+  },
+  "e2a_orchestration": {
+    "repo": "subhamviky/e2a-orchestration",
+    "version": "0.4.0",
+    "commit": "28433248a14cc5f420cd480f2fa3adaf5ea46c31",
+    "depends_on": "e2a-framework@v1.17.0",
+    "evidence": "source-inspected"
+  },
+  "a2c_framework": {
+    "repo": "subhamviky/a2c-framework",
+    "tag": "v1.9.1",
+    "commit": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2",
+    "evidence": "source-inspected"
+  },
+  "engineering_recording_a2c": {
+    "commit": "ec3a36dee06586f70a7adfdcb12d9986db77bb13",
+    "source": "data/recordings/engineering_aidlc.json",
+    "evidence": "recorded offline simulation (existing showcase fixture)"
+  },
+  "streamlit": {
+    "requirement": ">=1.40",
+    "verified": "1.68.0",
+    "url_path_supported": true,
+    "query_params_supported": true
+  }
+}
