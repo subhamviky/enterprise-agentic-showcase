@@ -4,7 +4,8 @@ from showcase.content import FRAMEWORKS, GH, PROJECTS
 from showcase.ui import header
 
 header("Frameworks and documentation", "explore",
-       intro="The four services are built on shared frameworks. The links open the repositories on GitHub.")
+       intro="The four services are built on shared frameworks. The links open the repositories on GitHub. "
+             "For a guided tour of how applications consume E2A and A2C contracts, open **E2A & A2C Developer Studio** from the sidebar.")
 for f in FRAMEWORKS:
     with st.container(border=True):
         st.markdown(f"**{f['name']}**")
