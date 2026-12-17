@@ -36,6 +36,10 @@ def _catalog() -> dict:
     return _load_json("catalog.json")
 
 
+def _a2c_request_fixture() -> dict:
+    return _load_json("a2c_offline_request.json")
+
+
 def _sync_view() -> str:
     """Keep widget state and URL in agreement; unknown values fall back to tour."""
     params = st.query_params
@@ -195,49 +199,32 @@ def render_patterns(pins: dict) -> None:
 
 def render_build(pins: dict) -> None:
     st.markdown(
-        "Build-time consumption of A2C. This view shows a static request shape and "
-        "pointers to offline evidence. No generation runs here."
+        "Build-time consumption of A2C. This view shows a static request shape loaded from "
+        "an offline fixture and pointers to existing evidence. No generation runs here."
     )
 
     st.subheader("Existing engineering recording")
-    st.markdown("Open the **Engineering AI-DLC** tab under **Agentic AI scenarios** in the sidebar (replay only).")
+    st.markdown(
+        "Open the **Engineering AI-DLC** tab under **Agentic AI scenarios** in the sidebar "
+        "(replay only). That recording is the primary offline evidence for the AI-DLC path."
+    )
 
-    st.subheader("Static example of a minimal request shape")
+    fixture = _a2c_request_fixture()
+    st.subheader("Offline request fixture")
     st.markdown(
         "A2C accepts structured requests (see `examples/requests/` in a2c-framework). "
-        "A minimal illustrative shape (fields must match the schema at the pinned tag; "
-        "do not invent flags):"
+        "The shape below is loaded from `data/studio/a2c_offline_request.json`. "
+        "Fields must match the schema at the pinned tag; do not invent flags."
     )
-    st.code(
-        """
-{
-  "tenant_id": "ci",
-  "context": {
-    "source": "inline",
-    "project_name": "example-agent-service",
-    "runtime": "python",
-    "platform": "gcp"
-  },
-  "harness": {
-    "generator_type": "e2a_inherited",
-    "agent_name": "ExampleAgent",
-    "output_path": "generated/"
-  },
-  "a2c_sdlc": {
-    "enabled": true,
-    "project_type": "FastAPI Microservice",
-    "mandatory_nfrs": ["Idempotency", "Observability"]
-  }
-}
-""".strip(),
-        language="json",
-    )
+    if fixture.get("description"):
+        st.caption(fixture["description"])
+    st.code(json.dumps(fixture.get("request", {}), indent=2), language="json")
+    for note in fixture.get("notes", []):
+        st.markdown(f"- {note}")
     st.caption(
-        "Offline template mode in A2C is deterministic and does not require model credentials. "
-        "A full byte-identical fixture export is not shipped in this S1 page; use the pinned "
-        "A2C examples and the existing engineering recording instead. "
         f"A2C pin: `{pins.get('a2c_framework', {}).get('tag')}` "
-        f"(`{pins.get('a2c_framework', {}).get('commit', '')[:12]}…`)."
+        f"(`{pins.get('a2c_framework', {}).get('commit', '')[:12]}…`) · "
+        f"fixture evidence: {fixture.get('evidence', 'n/a')}"
     )
     st.link_button(
         "A2C examples at pinned commit",
