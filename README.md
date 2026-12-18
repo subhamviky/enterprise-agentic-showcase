@@ -107,3 +107,16 @@ interactive extra, pytest, and managed providers v0.2.5 with the Gemini extra,
 run `python tools/record_engineering.py /path/to/a2c-framework`. The recorder
 requires a clean checkout and uses offline Gemini replay. It omits local paths,
 change IDs, developer identifiers, raw source and provider request data.
+
+## Documentation and evidence authority
+
+Developer Studio links framework symbols to its immutable pins. Its release
+strip shows the runtime and generation sets separately. The Finance replay,
+Engineering AI-DLC replay and scaffold transcript retain the versions and
+conditions of the recorded runs. Treat Showcase links as reading paths
+into owning-repository documentation.
+
+Use the pinned-source verifier before updating catalog references. Verify
+anonymous access on the hosted destinations before publishing a new public
+link. The Streamlit-only runtime serves the recorded material and static
+guide. The optional local assistant uses its separately declared dependency.
