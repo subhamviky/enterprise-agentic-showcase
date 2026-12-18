@@ -357,14 +357,12 @@ def test_verifier_rejects_checkout_at_the_wrong_commit(monkeypatch):
         verifier.verify({repo: ROOT for repo in verifier.CHECKOUTS})
 
 
-def test_tour_diagram_defaults_to_compact_and_can_be_enlarged():
+def test_tour_diagram_defaults_to_large_and_can_be_resized():
     at = AppTest.from_file(str(STUDIO)).run()
-    size = at.radio(key="studio_diagram_size")
-    assert size.value == "Compact"
-    assert size.options == ["Compact", "Medium", "Large"]
-    chart = at.get("graphviz_chart")[0]
-    assert "Build time" in chart.proto.spec
-    size.set_value("Large").run()
+    slider = at.slider(key="studio_diagram_width")
+    assert slider.value == 1080
+    assert "Build time" in at.get("graphviz_chart")[0].proto.spec
+    slider.set_value(620).run()
     assert not at.exception, at.exception
-    assert at.radio(key="studio_diagram_size").value == "Large"
+    assert at.slider(key="studio_diagram_width").value == 620
     assert at.radio(key="studio_view_radio").value == "tour"
