@@ -10,7 +10,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from showcase.studio_evidence import EVIDENCE
+from showcase.studio_evidence import EVIDENCE, evidence_url, github_url as _gh
 from showcase.ui import header
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -70,11 +70,12 @@ def _evidence_key() -> None:
             st.markdown(f"`{key}` — {meaning}")
 
 
-def _gh(repo: str, path: str = "", ref: str = "main") -> str:
-    base = f"https://github.com/subhamviky/{repo}"
-    if path:
-        return f"{base}/blob/{ref}/{path}"
-    return base
+def _links(refs: list[dict]) -> None:
+    for ref in refs:
+        label = ref["label"]
+        if ref["repo"] == "enterprise-agentic-showcase" and not ref.get("ref") and "(main)" not in label:
+            label = f"{label} (Showcase main)"
+        st.markdown(f"- [{label}]({evidence_url(ref)}) · `{ref['evidence_kind']}`")
 
 
 def _release_strip(pins: dict) -> None:
@@ -90,13 +91,29 @@ def _release_strip(pins: dict) -> None:
             f"managed providers `{managed.get('version', '?')}` (`{str(managed.get('commit', ''))[:12]}…`)"
         )
         st.caption(pins.get("compatibility_note") or pins.get("notes", ""))
+        for pin in (e2a, orch, a2c, managed):
+            repo = pin["repo"].removeprefix("subhamviky/")
+            st.markdown(f"- [{repo} manifest at pin]({_gh(repo, 'pyproject.toml', pin['commit'])})")
 
 
 TOUR_DOT = """
 digraph family {
-  rankdir=LR;
-  node [shape=box, style=rounded, fontsize=10, height=0.35];
-  P0 -> G2C -> A2C -> E2A -> Orch;
+  rankdir=TB;
+  node [shape=box, style=rounded, fontsize=11];
+  build [label="Build time · P0 bootstrap | G2C class generation | A2C SDLC | AI-DLC coordination"];
+  app [label="Application · domain code, configuration, tests"];
+  core [label="Runtime · E2A core contracts and governance"];
+  adaptive [label="Optional · e2a-orchestration"];
+  bindings [label="Optional · managed-provider bindings"];
+  external [label="External integrations · models, APIs, stores"];
+  build -> app [label="scaffolds and verifies"];
+  app -> core [label="extends contracts and binds services"];
+  app -> adaptive [label="composes when needed"];
+  adaptive -> core [label="reuses BaseAgent, reads and workflows"];
+  app -> bindings [label="configures when needed"];
+  bindings -> core [label="implements model ports"];
+  app -> external [label="integrates through configured tools and adapters"];
+  bindings -> external [label="calls model providers"];
 }
 """
 
@@ -105,7 +122,7 @@ PATTERN_DOT = {
     "deterministic": "digraph { rankdir=LR; Request -> Capability -> Result; }",
     "adaptive": "digraph { rankdir=LR; Question -> AdaptiveEvidenceAgent -> ScopedRead -> Propose; }",
     "specialist": "digraph { rankdir=LR; Parent -> LogicalRead -> Specialist -> Evidence; }",
-    "governed-workflow": "digraph { rankdir=LR; Propose -> Dispatcher -> Approval -> BaseWorkflow -> Readback; }",
+    "governed-workflow": 'digraph { Proposal -> Authorize -> BaseWorkflow -> Confirm; Approval -> Authorize [label="when policy requires"]; }',
 }
 
 
@@ -148,8 +165,8 @@ def _open_view(view: str, *, q: str | None = None) -> None:
 
 
 def render_tour(pins: dict) -> None:
-    st.markdown("### Governed AI agents for the enterprise: E2A runs them, A2C builds them.")
-    st.markdown("Explore what each framework does, how the pieces fit, and where the evidence is. Read-only, no sign-in.")
+    st.markdown("### Governed AI agents for the enterprise")
+    st.markdown("Explore what each framework does, how the pieces fit, and where the evidence is. The Studio is read-only.")
 
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -169,13 +186,14 @@ def render_tour(pins: dict) -> None:
             _open_view("build")
 
     st.graphviz_chart(TOUR_DOT, width="stretch")
-    st.caption("Controls: identity, approval, idempotency.")
-    st.caption("Build-time produces the shell. Runtime executes it.")
+    st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
+    st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
 
     st.markdown("### What this demonstrates")
     for item in _demonstrates().get("items", []):
         st.markdown(item["claim"])
         _chips(item.get("evidence_kind"))
+        _links(item.get("evidence_refs", []))
         label = item.get("label") or "Open"
         if st.button(label, key=f"demo_{item['id']}"):
             _open_view(item.get("view") or "tour", q=item.get("catalog_ref") or None)
@@ -200,15 +218,15 @@ def render_tour(pins: dict) -> None:
         )
     with st.expander("How the pieces fit", expanded=False):
         st.code(
-            "Build-time:  P0 bootstrap → G2C / A2C generators → application code and tests\n"
+            "Build-time:  AI-DLC can coordinate P0, G2C and A2C to produce application scaffolds and tests\n"
             "Runtime:     RequestContext → agents / adaptive evidence → (optional) Dispatcher + BaseWorkflow\n"
-            "Controls:    identity, tenant, budget, approval digests, idempotency, readback",
+            "Controls:    hosts bind policy, identity, budgets and applicable outcome checks",
             language="text",
         )
     with st.expander("When to use which pattern", expanded=False):
         st.markdown("**LLM-only** — one model call, no tools.")
         st.markdown("**Adaptive evidence** — the model may request scoped reads, then propose.")
-        st.markdown("**Governed workflow** — a material change goes through Dispatcher and BaseWorkflow.")
+        st.markdown("**Governed workflow** — trusted code authorizes and executes the proposal. Where required, approval is bound to the exact action.")
         st.caption("Deterministic and specialist-delegation patterns sit between these. Open Patterns for all five.")
     with st.expander("What this page does not claim", expanded=False):
         st.markdown(
@@ -274,11 +292,13 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
                     st.caption(f"Extension / relationship: {item['relationship']}")
                 if item.get("limitations"):
                     st.caption(f"Limitations: {item['limitations']}")
-                src = item.get("source") or {}
-                if src.get("path"):
-                    st.markdown(f"[Source at pin]({_gh(src.get('repo') or 'e2a-framework', src['path'], src.get('ref') or 'main')})")
-                if item.get("docs_url"):
-                    st.markdown(f"[Docs]({item['docs_url']})")
+                src = item["source"]
+                source_url = _gh(src["repo"], src["path"], src["ref"])
+                st.markdown(f"[Source at pin]({source_url})")
+                docs_url = item.get("docs_url")
+                if docs_url and docs_url != source_url:
+                    st.markdown(f"[Docs at pin]({docs_url})")
+                _links([ref for ref in item.get("evidence_refs", []) if evidence_url(ref) != source_url])
     _release_strip(pins)
 
 
@@ -319,7 +339,7 @@ def render_patterns(pins: dict) -> None:
             f"See it in action: {replay.get('label', 'Open')}",
             f"{replay['page']}?tab={replay['tab']}",
         )
-    elif replay.get("page") == "/financial-workflows":
+    elif replay.get("page") == "/workflows":
         st.page_link("showcase/views/workflows.py", label=f"See it in action: {replay.get('label', 'Open')}")
     with st.expander("Execution lifecycle", expanded=False):
         st.graphviz_chart(PATTERN_DOT.get(pattern["id"], "digraph { A -> B; }"), width="stretch")
@@ -341,15 +361,14 @@ def render_patterns(pins: dict) -> None:
     for x in pattern.get("not_used", []):
         st.markdown(f"- {x}")
     st.markdown("**Source and evidence**")
-    for ref in pattern.get("source_refs", []):
-        st.markdown(f"- [{ref.get('label', 'source')}]({_gh(ref['repo'], ref.get('path', ''), ref.get('ref', 'main'))})")
+    _links(pattern.get("source_refs", []))
     _release_strip(pins)
 
 
 def render_build(pins: dict) -> None:
     fixture = _build_fixture()
     prov = fixture.get("provenance") or {}
-    st.markdown("Build-time consumption of **P0 → G2C → A2C → AI-DLC**. Studio loads a static fixture. Generation is not executed in this app.")
+    st.markdown("AI-DLC can coordinate **P0 bootstrap, G2C class generation and A2C verification**. Studio loads a static fixture. Generation is not executed in this app.")
     _chips(prov.get("evidence_kind"))
     for stage in fixture.get("stages", []):
         st.markdown(f"**{stage['title']}.** {stage['summary']}")
@@ -395,8 +414,9 @@ def render_build(pins: dict) -> None:
         "It is not the Finance GenAI Assistant. The assistant is a completed application that consumes the same contracts."
     )
     a2c = pins.get("a2c_framework", {})
-    st.link_button("A2C examples/requests at pin", _gh("a2c-framework", "examples/requests", a2c.get("commit", "main")))
-    st.link_button("A2C README at pin", _gh("a2c-framework", "", a2c.get("commit", "main")))
+    st.link_button("Exact request at pin", _gh("a2c-framework", "examples/requests/python-gcp-service.json", a2c["commit"]))
+    st.link_button("A2C examples/requests at pin", _gh("a2c-framework", "examples/requests", a2c["commit"], directory=True))
+    st.link_button("A2C README at pin", _gh("a2c-framework", "README.md", a2c["commit"]))
     _release_strip(pins)
 
 

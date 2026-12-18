@@ -27,10 +27,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/agents.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Does not itself call models or tools.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agents.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "llm-only-agent",
@@ -53,10 +59,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/agents.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "No tool or retrieval loop.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agents.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "base-llm-agent-service",
@@ -79,10 +91,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/llm.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Provider-specific behaviour is adapter-owned.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/llm.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         }
       ]
     },
@@ -95,7 +113,7 @@
           "title": "BaseWorkflow",
           "family": "E2A",
           "category": "workflows",
-          "plain_purpose": "Staged material operations with approvals and readback.",
+          "plain_purpose": "Runs registered steps for controlled operations. Hosts configure approval stages and authoritative confirmation as required.",
           "use_when": "Side effects need authorisation and confirmation.",
           "avoid_when": "Read-only investigation.",
           "package": "e2a",
@@ -111,10 +129,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/workflows.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Do not embed material actions in adaptive read loops.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/workflows.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "verify-approval",
@@ -137,10 +161,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/provenance.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
-          "limitations": "Self-approval refused.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/provenance.py"
+          "limitations": "Trusted callers supply freshness and authorization checks. The workflow or application enforces approver separation.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         }
       ]
     },
@@ -169,10 +199,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/capability_resolution.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Remote graphs out of scope unless pinned.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/capability_resolution.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/capability-declarations.md"
         },
         {
           "id": "local-agent-delegate",
@@ -192,13 +228,27 @@
           },
           "docs": "e2a-framework",
           "evidence_kind": [
-            "source-inspected"
+            "source-inspected",
+            "offline-test"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/agent_invocation.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            },
+            {
+              "repo": "e2a-framework",
+              "path": "tests/test_agent_invocation.py",
+              "label": "Offline tests",
+              "evidence_kind": "offline-test",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Local vs remote transport distinguished.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agent_invocation.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/capability-declarations.md"
         },
         {
           "id": "intent-router",
@@ -221,10 +271,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/routing.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Classifier rules are requirement-specific.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/routing.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/capability-declarations.md"
         },
         {
           "id": "capability-route",
@@ -243,14 +299,122 @@
             "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
           },
           "docs": "reference/e2a/routing.py",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/routing.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/capability-declarations.md",
           "evidence_kind": [
             "source-inspected"
           ],
           "evidence_refs": [
-            "reference/e2a/routing.py"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/routing.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Does not execute the capability."
+        }
+      ]
+    },
+    {
+      "id": "core-integration",
+      "title": "Core retrieval, tools and MCP (E2A)",
+      "entries": [
+        {
+          "id": "base-rag",
+          "title": "BaseRAGPipeline",
+          "family": "E2A",
+          "category": "Core integration",
+          "plain_purpose": "Vendor-neutral retrieval pipeline the application fills in.",
+          "use_when": "A grounded answer needs retrieved text behind a stable contract.",
+          "avoid_when": "The answer is already in the prompt.",
+          "package": "e2a",
+          "symbol": "BaseRAGPipeline",
+          "relationship": "Abstract base; application supplies the store.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/rag.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/rag.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/rag.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
+          ],
+          "limitations": "Does not choose a vector vendor."
+        },
+        {
+          "id": "base-tool",
+          "title": "BaseToolService",
+          "family": "E2A",
+          "category": "Core integration",
+          "plain_purpose": "Governed tool call with identity and tenancy already applied.",
+          "use_when": "A model or workflow must call a registered tool.",
+          "avoid_when": "The operation is a plain function with no identity.",
+          "package": "e2a",
+          "symbol": "BaseToolService",
+          "relationship": "Abstract base for REST and MCP tools.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/tools.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/tools.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/tools.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
+          ],
+          "limitations": "Does not invent tools; the application registers them."
+        },
+        {
+          "id": "base-mcp",
+          "title": "BaseMCPServer",
+          "family": "E2A",
+          "category": "Core integration",
+          "plain_purpose": "MCP server boundary for tools the application exposes.",
+          "use_when": "An external client must call a governed tool.",
+          "avoid_when": "The tool is only used inside this process.",
+          "package": "e2a",
+          "symbol": "BaseMCPServer",
+          "relationship": "Abstract base; application implements serve.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/tools.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/tools.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/tools.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
+          ],
+          "limitations": "Source-inspected; not a hosted MCP server."
         }
       ]
     },
@@ -276,14 +440,27 @@
           },
           "docs": "e2a-orchestration README",
           "evidence_kind": [
-            "source-inspected"
+            "source-inspected",
+            "offline-test"
           ],
           "evidence_refs": [
-            "e2a-orchestration@0.4.0",
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-orchestration",
+              "path": "e2a_orchestration/adaptive/agents.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            },
+            {
+              "repo": "e2a-orchestration",
+              "path": "tests/test_runtime.py",
+              "label": "Offline tests",
+              "evidence_kind": "offline-test",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            }
           ],
           "limitations": "One agent per turn; material effects via Dispatcher.",
-          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/adaptive/agents.py"
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/README.md"
         },
         {
           "id": "governed-chat-model",
@@ -306,10 +483,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-orchestration@0.4.0"
+            {
+              "repo": "e2a-orchestration",
+              "path": "e2a_orchestration/adaptive/chat_model.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            }
           ],
           "limitations": "Unary text; streaming disabled.",
-          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/adaptive/chat_model.py"
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/README.md"
         },
         {
           "id": "retrieval-tool",
@@ -332,10 +515,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-orchestration@0.4.0"
+            {
+              "repo": "e2a-orchestration",
+              "path": "e2a_orchestration/tools/retrieval.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            }
           ],
           "limitations": "material=False; tenant required.",
-          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/tools/retrieval.py"
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/README.md"
         },
         {
           "id": "logical-read",
@@ -355,21 +544,35 @@
           },
           "docs": "e2a-orchestration logical tools",
           "evidence_kind": [
-            "source-inspected"
+            "source-inspected",
+            "offline-test"
           ],
           "evidence_refs": [
-            "e2a-orchestration@0.4.0"
+            {
+              "repo": "e2a-orchestration",
+              "path": "e2a_orchestration/tools/governed_tools.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            },
+            {
+              "repo": "e2a-orchestration",
+              "path": "tests/test_logical_capabilities.py",
+              "label": "Offline tests",
+              "evidence_kind": "offline-test",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            }
           ],
           "limitations": "Read-only capabilities only.",
-          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/tools/governed_tools.py"
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/README.md"
         },
         {
           "id": "dispatcher",
           "title": "Dispatcher",
           "family": "E2A orchestration",
           "category": "workflows",
-          "plain_purpose": "Registry that submits digest-bound proposals to BaseWorkflow and resumes approvals.",
-          "use_when": "Material operation needs four-eyes, claims and readback.",
+          "plain_purpose": "Validates sourced proposals and delegates material execution to a configured BaseWorkflow.",
+          "use_when": "A host needs this dispatch contract for approval, stable claims and authoritative outcome confirmation.",
           "avoid_when": "Read-only investigation.",
           "package": "e2a_orchestration",
           "symbol": "Dispatcher",
@@ -381,91 +584,27 @@
           },
           "docs": "e2a-orchestration proposal boundary",
           "evidence_kind": [
-            "source-inspected"
+            "source-inspected",
+            "offline-test"
           ],
           "evidence_refs": [
-            "e2a-orchestration@0.4.0"
+            {
+              "repo": "e2a-orchestration",
+              "path": "e2a_orchestration/dispatch.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            },
+            {
+              "repo": "e2a-orchestration",
+              "path": "tests/test_dispatch.py",
+              "label": "Offline tests",
+              "evidence_kind": "offline-test",
+              "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+            }
           ],
           "limitations": "Never trust model output as a proposal.",
-          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/dispatch.py"
-        },
-        {
-          "id": "base-rag",
-          "title": "BaseRAGPipeline",
-          "family": "E2A",
-          "category": "tools",
-          "plain_purpose": "Vendor-neutral retrieval pipeline the application fills in.",
-          "use_when": "A grounded answer needs retrieved text behind a stable contract.",
-          "avoid_when": "The answer is already in the prompt.",
-          "package": "e2a",
-          "symbol": "BaseRAGPipeline",
-          "relationship": "Abstract base; application supplies the store.",
-          "source": {
-            "repo": "e2a-framework",
-            "path": "reference/e2a/rag.py",
-            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
-          },
-          "docs": "reference/e2a/rag.py",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/rag.py",
-          "evidence_kind": [
-            "source-inspected"
-          ],
-          "evidence_refs": [
-            "reference/e2a/rag.py"
-          ],
-          "limitations": "Does not choose a vector vendor."
-        },
-        {
-          "id": "base-tool",
-          "title": "BaseToolService",
-          "family": "E2A",
-          "category": "tools",
-          "plain_purpose": "Governed tool call with identity and tenancy already applied.",
-          "use_when": "A model or workflow must call a registered tool.",
-          "avoid_when": "The operation is a plain function with no identity.",
-          "package": "e2a",
-          "symbol": "BaseToolService",
-          "relationship": "Abstract base for REST and MCP tools.",
-          "source": {
-            "repo": "e2a-framework",
-            "path": "reference/e2a/tools.py",
-            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
-          },
-          "docs": "reference/e2a/tools.py",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/tools.py",
-          "evidence_kind": [
-            "source-inspected"
-          ],
-          "evidence_refs": [
-            "reference/e2a/tools.py"
-          ],
-          "limitations": "Does not invent tools; the application registers them."
-        },
-        {
-          "id": "base-mcp",
-          "title": "BaseMCPServer",
-          "family": "E2A",
-          "category": "tools",
-          "plain_purpose": "MCP server boundary for tools the application exposes.",
-          "use_when": "An external client must call a governed tool.",
-          "avoid_when": "The tool is only used inside this process.",
-          "package": "e2a",
-          "symbol": "BaseMCPServer",
-          "relationship": "Abstract base; application implements serve.",
-          "source": {
-            "repo": "e2a-framework",
-            "path": "reference/e2a/tools.py",
-            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
-          },
-          "docs": "reference/e2a/tools.py",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/tools.py",
-          "evidence_kind": [
-            "source-inspected"
-          ],
-          "evidence_refs": [
-            "reference/e2a/tools.py"
-          ],
-          "limitations": "Source-inspected; not a hosted MCP server."
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/README.md"
         }
       ]
     },
@@ -494,10 +633,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/context.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "No secrets or unbounded history on context.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/context.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "conversation-store",
@@ -520,10 +665,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/conversation.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Durable backends are environment-specific.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/conversation.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "turn-budget",
@@ -546,11 +697,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "e2a-framework@v1.17.0",
-            "e2a-orchestration@0.4.0"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/adaptive.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Must not be bypassed by application code.",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/adaptive.py"
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md"
         },
         {
           "id": "read-access",
@@ -569,12 +725,18 @@
             "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
           },
           "docs": "reference/e2a/context.py",
-          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/context.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/docs/adaptive-compatibility.md",
           "evidence_kind": [
             "source-inspected"
           ],
           "evidence_refs": [
-            "reference/e2a/context.py"
+            {
+              "repo": "e2a-framework",
+              "path": "reference/e2a/context.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            }
           ],
           "limitations": "Does not authorize a write."
         }
@@ -594,7 +756,7 @@
           "avoid_when": "Regenerating one component in an existing workspace.",
           "package": "a2c",
           "symbol": "ProjectBootstrapper / bootstrap()",
-          "relationship": "Build-time only.",
+          "relationship": "Concrete bootstrappers inherit BaseProjectBootstrapper. Its bootstrap method applies the scaffold lifecycle.",
           "source": {
             "repo": "a2c-framework",
             "path": "base_project_bootstrapper.py",
@@ -605,10 +767,24 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "a2c-framework@v1.9.1"
+            {
+              "repo": "a2c-framework",
+              "path": "base_project_bootstrapper.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+            }
           ],
           "limitations": "Does not generate domain business logic.",
-          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/base_project_bootstrapper.py"
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/docs/A2C_FRAMEWORK_REFERENCE.md",
+          "declarations": [
+            {
+              "symbol": "BaseProjectBootstrapper"
+            },
+            {
+              "symbol": "BaseProjectBootstrapper.bootstrap"
+            }
+          ]
         },
         {
           "id": "g2c-generation",
@@ -631,10 +807,16 @@
             "source-inspected"
           ],
           "evidence_refs": [
-            "a2c-framework@v1.9.1"
+            {
+              "repo": "a2c-framework",
+              "path": "e2a_inherited_class_generator.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+            }
           ],
           "limitations": "Application still owns domain logic and tests.",
-          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/e2a_inherited_class_generator.py"
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/docs/A2C_FRAMEWORK_REFERENCE.md"
         },
         {
           "id": "a2c-sdlc",
@@ -658,11 +840,59 @@
             "recording"
           ],
           "evidence_refs": [
-            "a2c-framework@v1.9.1",
-            "showcase engineering_aidlc.json"
+            {
+              "repo": "a2c-framework",
+              "path": "a2c_cli.py",
+              "label": "Pinned declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+            },
+            {
+              "repo": "e2a-framework",
+              "path": "reference/ai_dlc_pipeline.py",
+              "label": "Core orchestrator declaration at Studio pin",
+              "evidence_kind": "source-inspected",
+              "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+            },
+            {
+              "repo": "a2c-framework",
+              "path": "a2c_base.py",
+              "label": "A2C workflow declaration",
+              "evidence_kind": "source-inspected",
+              "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+            },
+            {
+              "repo": "enterprise-agentic-showcase",
+              "path": "data/recordings/engineering_aidlc.json",
+              "label": "Engineering aidlc recording",
+              "evidence_kind": "recording"
+            }
           ],
           "limitations": "Template mode offline; live model generation optional.",
-          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/a2c_cli.py"
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/docs/A2C_FRAMEWORK_REFERENCE.md",
+          "declarations": [
+            {
+              "symbol": "AIDLCPipelineOrchestrator",
+              "imported_from": "ai_dlc_pipeline",
+              "target": {
+                "repo": "e2a-framework",
+                "path": "reference/ai_dlc_pipeline.py",
+                "label": "Core orchestrator declaration at Studio pin",
+                "evidence_kind": "source-inspected",
+                "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+              }
+            },
+            {
+              "symbol": "SDLCWorkflow",
+              "source": {
+                "repo": "a2c-framework",
+                "path": "a2c_base.py",
+                "label": "A2C workflow declaration",
+                "evidence_kind": "source-inspected",
+                "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+              }
+            }
+          ]
         }
       ]
     }
