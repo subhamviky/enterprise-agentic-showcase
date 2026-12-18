@@ -134,7 +134,7 @@ digraph family {
 }
 """
 
-DIAGRAM_WIDTHS = {"Compact": 620, "Medium": 800, "Large": 1080}
+DIAGRAM_DEFAULT_WIDTH = 1080
 
 PATTERN_DOT = {
     "llm-only": "digraph { rankdir=LR; Request -> Model -> Answer; }",
@@ -186,10 +186,12 @@ def _open_view(view: str, *, q: str | None = None) -> None:
 def render_tour(pins: dict) -> None:
     with st.container(border=True):
         st.subheader("How the frameworks fit")
-        size = st.radio(
-            "Diagram size", tuple(DIAGRAM_WIDTHS), horizontal=True, key="studio_diagram_size"
+        width = st.slider(
+            "Diagram width", min_value=280, max_value=DIAGRAM_DEFAULT_WIDTH,
+            value=DIAGRAM_DEFAULT_WIDTH, step=20, format="%d px", key="studio_diagram_width",
+            help="The diagram scales down when the screen is narrower than the selected width.",
         )
-        st.graphviz_chart(TOUR_DOT, width=DIAGRAM_WIDTHS[size])
+        st.graphviz_chart(TOUR_DOT, width=width)
         st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
         st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
 
