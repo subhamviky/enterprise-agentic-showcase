@@ -1,13 +1,7 @@
 {
   "generated_at": "2026-12-18",
   "compatibility_group": "studio-s2-baseline",
-  "notes": "Source links use commit SHAs. source-inspected means the symbol or package was verified at that commit. jointly_tested_with names a pairwise combination from package READMEs; it is not a single product matrix.",
-  "showcase": {
-    "repo": "subhamviky/enterprise-agentic-showcase",
-    "ref": "main",
-    "commit": "d35d8dbee4ab352fa911fffeeaba0932f573accb",
-    "evidence": "source-inspected + offline-test (39 passed, 1 skipped; maintenance review 2026-12-18)"
-  },
+  "notes": "Source links use commit SHAs. This file pins frameworks only; the showcase does not pin itself.",
   "e2a_framework": {
     "repo": "subhamviky/e2a-framework",
     "tag": "v1.17.0",

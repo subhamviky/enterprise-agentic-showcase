@@ -1,0 +1,36 @@
+name: verify-sources
+on:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read pins
+        id: pins
+        run: |
+          python - << 'PY'
+          import json
+          pins = json.load(open("data/studio/studio_pins.json"))
+          print(f"e2a={pins['e2a_framework']['commit']}")
+          print(f"orch={pins['e2a_orchestration']['commit']}")
+          print(f"a2c={pins['a2c_framework']['commit']}")
+          PY
+      - name: Clone pins
+        run: |
+          python - << 'PY'
+          import json, subprocess
+          pins = json.load(open("data/studio/studio_pins.json"))
+          jobs = [
+              ("e2a", "https://github.com/subhamviky/e2a-framework.git", pins["e2a_framework"]["commit"]),
+              ("orch", "https://github.com/subhamviky/e2a-orchestration.git", pins["e2a_orchestration"]["commit"]),
+              ("a2c", "https://github.com/subhamviky/a2c-framework.git", pins["a2c_framework"]["commit"]),
+          ]
+          for name, url, sha in jobs:
+              subprocess.check_call(["git", "clone", "--filter=blob:none", url, name])
+              subprocess.check_call(["git", "-C", name, "checkout", sha])
+          PY
+      - run: python tools/verify_studio_sources.py --e2a e2a --orchestration orch --a2c a2c

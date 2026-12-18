@@ -6,7 +6,9 @@
     "a2c_commit": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2",
     "request_source": "a2c-framework/examples/requests/python-gcp-service.json at pinned commit",
     "scaffold_note": "Verified offline template run of A2C v1.9.1 at commit 7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2. Request sha256 c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e. Generated NFR contract tests: 11 passed. Not a claim that this scaffold is any existing recorded application. Hosted Studio loads this static fixture only.",
-    "evidence_kind": "offline-test",
+    "evidence_kind": [
+      "offline-test"
+    ],
     "engineering_recording": "data/recordings/engineering_aidlc.json (separate offline AI-DLC evidence; different synthetic repo)",
     "generator_command": "python -m a2c_cli --request examples/requests/python-gcp-service.json --output .",
     "request_sha256": "c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e",

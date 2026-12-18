@@ -1,1 +1,671 @@
-{"version":1,"evidence_note":"Every entry is labelled with the strongest evidence available at pin time. source-inspected = declaration found at pinned commit; offline-test = exercised by showcase or framework tests; illustrative = explanatory only. Never imply source presence proves production readiness.","groups":[{"id":"agents","title":"Agents and inference","entries":[{"id":"base-agent","title":"BaseAgent","family":"E2A","category":"agents","plain_purpose":"Single public lifecycle entry point for governed agents.","use_when":"Governed agent under explicit controls.","avoid_when":"Pure deterministic function suffices.","package":"e2a","symbol":"BaseAgent","relationship":"Framework-owned base; application subclasses.","source":{"repo":"e2a-framework","path":"reference/e2a/agents.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Does not itself call models or tools."},{"id":"llm-only-agent","title":"LLMOnlyAgent","family":"E2A","category":"agents","plain_purpose":"Governed inference without tools or multi-step workflow.","use_when":"Single governed model call with fixed context.","avoid_when":"Need retrieval, tools or material writes.","package":"e2a","symbol":"LLMOnlyAgent","relationship":"Specialisation of BaseAgent.","source":{"repo":"e2a-framework","path":"reference/e2a/agents.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"No tool or retrieval loop."},{"id":"base-llm-agent-service","title":"BaseLLMAgentService","family":"E2A","category":"agents","plain_purpose":"Vendor-neutral model call boundary with admission and DLP.","use_when":"Any agent needs a model under E2A controls.","avoid_when":"Calling provider SDK from domain code.","package":"e2a","symbol":"BaseLLMAgentService","relationship":"Injected service; managed-providers bind implementations.","source":{"repo":"e2a-framework","path":"reference/e2a/llm.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework + managed-providers","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Provider-specific behaviour is adapter-owned."}]},{"id":"workflows","title":"Workflows and material change","entries":[{"id":"base-workflow","title":"BaseWorkflow","family":"E2A","category":"workflows","plain_purpose":"Staged material operations with approvals and readback.","use_when":"Side effects need authorisation and confirmation.","avoid_when":"Read-only investigation.","package":"e2a","symbol":"BaseWorkflow","relationship":"Application supplies steps and handlers.","source":{"repo":"e2a-framework","path":"reference/e2a/workflows.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Do not embed material actions in adaptive read loops."},{"id":"verify-approval","title":"verify_approval","family":"E2A","category":"workflows","plain_purpose":"Digest-bound approval checks so proposals cannot mutate after authorisation.","use_when":"Second person must approve a specific action.","avoid_when":"No material write.","package":"e2a","symbol":"verify_approval","relationship":"Used by workflows and Dispatcher.","source":{"repo":"e2a-framework","path":"reference/e2a/provenance.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Self-approval refused."}]},{"id":"capabilities","title":"Capability registry and delegation","entries":[{"id":"capability-registry","title":"CapabilityRegistry","family":"E2A","category":"capability-routing","plain_purpose":"Typed registry of allowed operations; policy-driven selection.","use_when":"Governed selection among known operations.","avoid_when":"Single fixed operation.","package":"e2a","symbol":"CapabilityRegistry","relationship":"Application registers specs.","source":{"repo":"e2a-framework","path":"reference/e2a/capability_resolution.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Remote graphs out of scope unless pinned."},{"id":"local-agent-delegate","title":"LocalAgentDelegate","family":"E2A","category":"capability-routing","plain_purpose":"In-process specialist sharing caller controls and budget.","use_when":"Specialist under same identity and limits.","avoid_when":"Separate material workflow required.","package":"e2a","symbol":"LocalAgentDelegate","relationship":"Works with CapabilityRegistry.","source":{"repo":"e2a-framework","path":"reference/e2a/agent_invocation.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Local vs remote transport distinguished."},{"id":"intent-router","title":"IntentRouter","family":"E2A","category":"capability-routing","plain_purpose":"Routes requests to declared capabilities with confidence rules where applicable.","use_when":"Multiple capabilities must stay inside the registry.","avoid_when":"Only one capability.","package":"e2a","symbol":"IntentRouter","relationship":"Application supplies route tables.","source":{"repo":"e2a-framework","path":"reference/e2a/routing.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Classifier rules are requirement-specific."}]},{"id":"orchestration","title":"Adaptive orchestration (e2a-orchestration)","entries":[{"id":"adaptive-evidence-agent","title":"AdaptiveEvidenceAgent","family":"E2A orchestration","category":"adaptive","plain_purpose":"Single-use adaptive evidence collection inside the E2A agent lifecycle.","use_when":"Bounded investigation over authorized reads before material action.","avoid_when":"Single deterministic classification or immediate write.","package":"e2a_orchestration","symbol":"AdaptiveEvidenceAgent","relationship":"Subclasses BaseAgent; composes GovernedChatModel and governed reads.","source":{"repo":"e2a-orchestration","path":"e2a_orchestration/adaptive/agents.py","ref":"28433248a14cc5f420cd480f2fa3adaf5ea46c31"},"docs":"e2a-orchestration README","evidence_kind":"source-inspected","evidence_refs":["e2a-orchestration@0.4.0","e2a-framework@v1.17.0"],"limitations":"One agent per turn; material effects via Dispatcher."},{"id":"governed-chat-model","title":"GovernedChatModel","family":"E2A orchestration","category":"adaptive","plain_purpose":"Chat-model facade routing inference through BaseLLMAgentService with turn accounting.","use_when":"Adaptive agents need E2A admission and budget on the model bridge.","avoid_when":"Direct provider SDK or DelegatedRuntime as service.","package":"e2a_orchestration","symbol":"GovernedChatModel","relationship":"Requires BaseLLMAgentService.","source":{"repo":"e2a-orchestration","path":"e2a_orchestration/adaptive/chat_model.py","ref":"28433248a14cc5f420cd480f2fa3adaf5ea46c31"},"docs":"e2a-orchestration README","evidence_kind":"source-inspected","evidence_refs":["e2a-orchestration@0.4.0"],"limitations":"Unary text; streaming disabled."},{"id":"retrieval-tool","title":"RetrievalTool","family":"E2A orchestration","category":"tools","plain_purpose":"Read-only adapter over tenant-filtered BaseRAGPipeline.","use_when":"Evidence from governed retrieval under tenant and budget.","avoid_when":"Unfiltered search or writes.","package":"e2a_orchestration","symbol":"RetrievalTool","relationship":"BaseToolService + BaseRAGPipeline.","source":{"repo":"e2a-orchestration","path":"e2a_orchestration/tools/retrieval.py","ref":"28433248a14cc5f420cd480f2fa3adaf5ea46c31"},"docs":"e2a-orchestration README","evidence_kind":"source-inspected","evidence_refs":["e2a-orchestration@0.4.0"],"limitations":"material=False; tenant required."},{"id":"logical-read","title":"LogicalRead","family":"E2A orchestration","category":"tools","plain_purpose":"Expose a versioned capability as a model-safe tool with grants and projection.","use_when":"Model selects among registered implementations without transport details.","avoid_when":"Ad-hoc tools without CapabilityRegistry.","package":"e2a_orchestration","symbol":"LogicalRead","relationship":"Binds CapabilityReadTool; used in AdaptiveEvidenceAgent reads.","source":{"repo":"e2a-orchestration","path":"e2a_orchestration/tools/governed_tools.py","ref":"28433248a14cc5f420cd480f2fa3adaf5ea46c31"},"docs":"e2a-orchestration logical tools","evidence_kind":"source-inspected","evidence_refs":["e2a-orchestration@0.4.0"],"limitations":"Read-only capabilities only."},{"id":"dispatcher","title":"Dispatcher","family":"E2A orchestration","category":"workflows","plain_purpose":"Registry that submits digest-bound proposals to BaseWorkflow and resumes approvals.","use_when":"Material operation needs four-eyes, claims and readback.","avoid_when":"Read-only investigation.","package":"e2a_orchestration","symbol":"Dispatcher","relationship":"Composes BaseWorkflow and verify_approval.","source":{"repo":"e2a-orchestration","path":"e2a_orchestration/dispatch.py","ref":"28433248a14cc5f420cd480f2fa3adaf5ea46c31"},"docs":"e2a-orchestration proposal boundary","evidence_kind":"source-inspected","evidence_refs":["e2a-orchestration@0.4.0"],"limitations":"Never trust model output as a proposal."}]},{"id":"context-budget","title":"Context, conversation and budgets","entries":[{"id":"request-context","title":"RequestContext","family":"E2A","category":"context-budget","plain_purpose":"Request-scoped identity, tenant, correlation and policy metadata.","use_when":"Any governed call needs causality and tenancy.","avoid_when":"Never omit on governed paths.","package":"e2a","symbol":"RequestContext","relationship":"Passed through the lifecycle.","source":{"repo":"e2a-framework","path":"reference/e2a/context.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"No secrets or unbounded history on context."},{"id":"conversation-store","title":"ConversationStore","family":"E2A","category":"context-budget","plain_purpose":"Versioned conversation history with recovery semantics.","use_when":"Follow-up turns need prior context under controls.","avoid_when":"Stateless single-shot inference.","package":"e2a","symbol":"ConversationStore","relationship":"Adapter-backed store.","source":{"repo":"e2a-framework","path":"reference/e2a/conversation.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0"],"limitations":"Durable backends are environment-specific."},{"id":"turn-budget","title":"TurnBudget","family":"E2A","category":"context-budget","plain_purpose":"Bounds model calls, tool use and specialist delegation per turn.","use_when":"Adaptive or multi-step investigation must not run unbounded.","avoid_when":"Single deterministic step.","package":"e2a","symbol":"TurnBudget","relationship":"Framework adaptive control.","source":{"repo":"e2a-framework","path":"reference/e2a/adaptive.py","ref":"33be4bf9010f65e815c36956c308d0ecdebf4fa5"},"docs":"e2a-framework + orchestration","evidence_kind":"source-inspected","evidence_refs":["e2a-framework@v1.17.0","e2a-orchestration@0.4.0"],"limitations":"Must not be bypassed by application code."}]},{"id":"build-time","title":"Build-time generation (A2C / P0 / G2C)","entries":[{"id":"p0-bootstrap","title":"P0 Project Bootstrap","family":"A2C","category":"build-time","plain_purpose":"One-shot project and workspace scaffolding before domain generation.","use_when":"Starting a new governed service project.","avoid_when":"Regenerating one component in an existing workspace.","package":"a2c","symbol":"ProjectBootstrapper / bootstrap()","relationship":"Build-time only.","source":{"repo":"a2c-framework","path":"base_project_bootstrapper.py","ref":"7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"},"docs":"a2c-framework README","evidence_kind":"source-inspected","evidence_refs":["a2c-framework@v1.9.1"],"limitations":"Does not generate domain business logic."},{"id":"g2c-generation","title":"G2C / inherited class generation","family":"A2C","category":"build-time","plain_purpose":"Governed generation of E2A-compatible agent and workflow classes.","use_when":"Type-safe subclasses of E2A bases are required.","avoid_when":"One-off scripts never regenerated.","package":"a2c","symbol":"E2AInheritedClassGenerator / G2C entry points","relationship":"Build-time generator; output is runtime E2A code.","source":{"repo":"a2c-framework","path":"e2a_inherited_class_generator.py","ref":"7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"},"docs":"a2c-framework","evidence_kind":"source-inspected","evidence_refs":["a2c-framework@v1.9.1"],"limitations":"Application still owns domain logic and tests."},{"id":"a2c-sdlc","title":"A2C SDLC / AI-DLC pipeline","family":"A2C","category":"build-time","plain_purpose":"Multi-agent generation of service code under E2A-style gates.","use_when":"Reproducible path from request to verified scaffold.","avoid_when":"Ad-hoc experiments with no NFR needs.","package":"a2c","symbol":"AIDLCPipelineOrchestrator / SDLCWorkflow","relationship":"Build-time; consumes E2A contracts.","source":{"repo":"a2c-framework","path":"a2c_cli.py","ref":"7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"},"docs":"a2c-framework examples/requests","evidence_kind":"source-inspected + recorded offline simulation","evidence_refs":["a2c-framework@v1.9.1","showcase engineering_aidlc.json"],"limitations":"Template mode offline; live model generation optional."}]}],"intentionally_omitted":[]}
+{
+  "version": 1,
+  "evidence_note": "Every entry is labelled with the strongest evidence available at pin time. source-inspected = declaration found at pinned commit; offline-test = exercised by showcase or framework tests; illustrative = explanatory only. Never imply source presence proves production readiness.",
+  "groups": [
+    {
+      "id": "agents",
+      "title": "Agents and inference",
+      "entries": [
+        {
+          "id": "base-agent",
+          "title": "BaseAgent",
+          "family": "E2A",
+          "category": "agents",
+          "plain_purpose": "Single public lifecycle entry point for governed agents.",
+          "use_when": "Governed agent under explicit controls.",
+          "avoid_when": "Pure deterministic function suffices.",
+          "package": "e2a",
+          "symbol": "BaseAgent",
+          "relationship": "Framework-owned base; application subclasses.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/agents.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Does not itself call models or tools.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agents.py"
+        },
+        {
+          "id": "llm-only-agent",
+          "title": "LLMOnlyAgent",
+          "family": "E2A",
+          "category": "agents",
+          "plain_purpose": "Governed inference without tools or multi-step workflow.",
+          "use_when": "Single governed model call with fixed context.",
+          "avoid_when": "Need retrieval, tools or material writes.",
+          "package": "e2a",
+          "symbol": "LLMOnlyAgent",
+          "relationship": "Specialisation of BaseAgent.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/agents.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "No tool or retrieval loop.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agents.py"
+        },
+        {
+          "id": "base-llm-agent-service",
+          "title": "BaseLLMAgentService",
+          "family": "E2A",
+          "category": "agents",
+          "plain_purpose": "Vendor-neutral model call boundary with admission and DLP.",
+          "use_when": "Any agent needs a model under E2A controls.",
+          "avoid_when": "Calling provider SDK from domain code.",
+          "package": "e2a",
+          "symbol": "BaseLLMAgentService",
+          "relationship": "Injected service; managed-providers bind implementations.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/llm.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework + managed-providers",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Provider-specific behaviour is adapter-owned.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/llm.py"
+        }
+      ]
+    },
+    {
+      "id": "workflows",
+      "title": "Workflows and material change",
+      "entries": [
+        {
+          "id": "base-workflow",
+          "title": "BaseWorkflow",
+          "family": "E2A",
+          "category": "workflows",
+          "plain_purpose": "Staged material operations with approvals and readback.",
+          "use_when": "Side effects need authorisation and confirmation.",
+          "avoid_when": "Read-only investigation.",
+          "package": "e2a",
+          "symbol": "BaseWorkflow",
+          "relationship": "Application supplies steps and handlers.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/workflows.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Do not embed material actions in adaptive read loops.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/workflows.py"
+        },
+        {
+          "id": "verify-approval",
+          "title": "verify_approval",
+          "family": "E2A",
+          "category": "workflows",
+          "plain_purpose": "Digest-bound approval checks so proposals cannot mutate after authorisation.",
+          "use_when": "Second person must approve a specific action.",
+          "avoid_when": "No material write.",
+          "package": "e2a",
+          "symbol": "verify_approval",
+          "relationship": "Used by workflows and Dispatcher.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/provenance.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Self-approval refused.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/provenance.py"
+        }
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capability registry and delegation",
+      "entries": [
+        {
+          "id": "capability-registry",
+          "title": "CapabilityRegistry",
+          "family": "E2A",
+          "category": "capability-routing",
+          "plain_purpose": "Typed registry of allowed operations; policy-driven selection.",
+          "use_when": "Governed selection among known operations.",
+          "avoid_when": "Single fixed operation.",
+          "package": "e2a",
+          "symbol": "CapabilityRegistry",
+          "relationship": "Application registers specs.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/capability_resolution.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Remote graphs out of scope unless pinned.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/capability_resolution.py"
+        },
+        {
+          "id": "local-agent-delegate",
+          "title": "LocalAgentDelegate",
+          "family": "E2A",
+          "category": "capability-routing",
+          "plain_purpose": "In-process specialist sharing caller controls and budget.",
+          "use_when": "Specialist under same identity and limits.",
+          "avoid_when": "Separate material workflow required.",
+          "package": "e2a",
+          "symbol": "LocalAgentDelegate",
+          "relationship": "Works with CapabilityRegistry.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/agent_invocation.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Local vs remote transport distinguished.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/agent_invocation.py"
+        },
+        {
+          "id": "intent-router",
+          "title": "IntentRouter",
+          "family": "E2A",
+          "category": "capability-routing",
+          "plain_purpose": "Routes requests to declared capabilities with confidence rules where applicable.",
+          "use_when": "Multiple capabilities must stay inside the registry.",
+          "avoid_when": "Only one capability.",
+          "package": "e2a",
+          "symbol": "IntentRouter",
+          "relationship": "Application supplies route tables.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/routing.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Classifier rules are requirement-specific.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/routing.py"
+        },
+        {
+          "id": "capability-route",
+          "title": "CapabilityRoute",
+          "family": "E2A",
+          "category": "capability-routing",
+          "plain_purpose": "A versioned route from an intent to an authorized capability.",
+          "use_when": "Several implementations exist and selection must be explicit.",
+          "avoid_when": "There is one obvious function to call.",
+          "package": "e2a",
+          "symbol": "CapabilityRoute",
+          "relationship": "Used by IntentRouter.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/routing.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/routing.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/routing.py",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "reference/e2a/routing.py"
+          ],
+          "limitations": "Does not execute the capability."
+        }
+      ]
+    },
+    {
+      "id": "orchestration",
+      "title": "Adaptive orchestration (e2a-orchestration)",
+      "entries": [
+        {
+          "id": "adaptive-evidence-agent",
+          "title": "AdaptiveEvidenceAgent",
+          "family": "E2A orchestration",
+          "category": "adaptive",
+          "plain_purpose": "Single-use adaptive evidence collection inside the E2A agent lifecycle.",
+          "use_when": "Bounded investigation over authorized reads before material action.",
+          "avoid_when": "Single deterministic classification or immediate write.",
+          "package": "e2a_orchestration",
+          "symbol": "AdaptiveEvidenceAgent",
+          "relationship": "Subclasses BaseAgent; composes GovernedChatModel and governed reads.",
+          "source": {
+            "repo": "e2a-orchestration",
+            "path": "e2a_orchestration/adaptive/agents.py",
+            "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          },
+          "docs": "e2a-orchestration README",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-orchestration@0.4.0",
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "One agent per turn; material effects via Dispatcher.",
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/adaptive/agents.py"
+        },
+        {
+          "id": "governed-chat-model",
+          "title": "GovernedChatModel",
+          "family": "E2A orchestration",
+          "category": "adaptive",
+          "plain_purpose": "Chat-model facade routing inference through BaseLLMAgentService with turn accounting.",
+          "use_when": "Adaptive agents need E2A admission and budget on the model bridge.",
+          "avoid_when": "Direct provider SDK or DelegatedRuntime as service.",
+          "package": "e2a_orchestration",
+          "symbol": "GovernedChatModel",
+          "relationship": "Requires BaseLLMAgentService.",
+          "source": {
+            "repo": "e2a-orchestration",
+            "path": "e2a_orchestration/adaptive/chat_model.py",
+            "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          },
+          "docs": "e2a-orchestration README",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-orchestration@0.4.0"
+          ],
+          "limitations": "Unary text; streaming disabled.",
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/adaptive/chat_model.py"
+        },
+        {
+          "id": "retrieval-tool",
+          "title": "RetrievalTool",
+          "family": "E2A orchestration",
+          "category": "tools",
+          "plain_purpose": "Read-only adapter over tenant-filtered BaseRAGPipeline.",
+          "use_when": "Evidence from governed retrieval under tenant and budget.",
+          "avoid_when": "Unfiltered search or writes.",
+          "package": "e2a_orchestration",
+          "symbol": "RetrievalTool",
+          "relationship": "BaseToolService + BaseRAGPipeline.",
+          "source": {
+            "repo": "e2a-orchestration",
+            "path": "e2a_orchestration/tools/retrieval.py",
+            "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          },
+          "docs": "e2a-orchestration README",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-orchestration@0.4.0"
+          ],
+          "limitations": "material=False; tenant required.",
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/tools/retrieval.py"
+        },
+        {
+          "id": "logical-read",
+          "title": "LogicalRead",
+          "family": "E2A orchestration",
+          "category": "tools",
+          "plain_purpose": "Expose a versioned capability as a model-safe tool with grants and projection.",
+          "use_when": "Model selects among registered implementations without transport details.",
+          "avoid_when": "Ad-hoc tools without CapabilityRegistry.",
+          "package": "e2a_orchestration",
+          "symbol": "LogicalRead",
+          "relationship": "Binds CapabilityReadTool; used in AdaptiveEvidenceAgent reads.",
+          "source": {
+            "repo": "e2a-orchestration",
+            "path": "e2a_orchestration/tools/governed_tools.py",
+            "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          },
+          "docs": "e2a-orchestration logical tools",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-orchestration@0.4.0"
+          ],
+          "limitations": "Read-only capabilities only.",
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/tools/governed_tools.py"
+        },
+        {
+          "id": "dispatcher",
+          "title": "Dispatcher",
+          "family": "E2A orchestration",
+          "category": "workflows",
+          "plain_purpose": "Registry that submits digest-bound proposals to BaseWorkflow and resumes approvals.",
+          "use_when": "Material operation needs four-eyes, claims and readback.",
+          "avoid_when": "Read-only investigation.",
+          "package": "e2a_orchestration",
+          "symbol": "Dispatcher",
+          "relationship": "Composes BaseWorkflow and verify_approval.",
+          "source": {
+            "repo": "e2a-orchestration",
+            "path": "e2a_orchestration/dispatch.py",
+            "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          },
+          "docs": "e2a-orchestration proposal boundary",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-orchestration@0.4.0"
+          ],
+          "limitations": "Never trust model output as a proposal.",
+          "docs_url": "https://github.com/subhamviky/e2a-orchestration/blob/28433248a14cc5f420cd480f2fa3adaf5ea46c31/e2a_orchestration/dispatch.py"
+        },
+        {
+          "id": "base-rag",
+          "title": "BaseRAGPipeline",
+          "family": "E2A",
+          "category": "tools",
+          "plain_purpose": "Vendor-neutral retrieval pipeline the application fills in.",
+          "use_when": "A grounded answer needs retrieved text behind a stable contract.",
+          "avoid_when": "The answer is already in the prompt.",
+          "package": "e2a",
+          "symbol": "BaseRAGPipeline",
+          "relationship": "Abstract base; application supplies the store.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/rag.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/rag.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/rag.py",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "reference/e2a/rag.py"
+          ],
+          "limitations": "Does not choose a vector vendor."
+        },
+        {
+          "id": "base-tool",
+          "title": "BaseToolService",
+          "family": "E2A",
+          "category": "tools",
+          "plain_purpose": "Governed tool call with identity and tenancy already applied.",
+          "use_when": "A model or workflow must call a registered tool.",
+          "avoid_when": "The operation is a plain function with no identity.",
+          "package": "e2a",
+          "symbol": "BaseToolService",
+          "relationship": "Abstract base for REST and MCP tools.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/tools.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/tools.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/tools.py",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "reference/e2a/tools.py"
+          ],
+          "limitations": "Does not invent tools; the application registers them."
+        },
+        {
+          "id": "base-mcp",
+          "title": "BaseMCPServer",
+          "family": "E2A",
+          "category": "tools",
+          "plain_purpose": "MCP server boundary for tools the application exposes.",
+          "use_when": "An external client must call a governed tool.",
+          "avoid_when": "The tool is only used inside this process.",
+          "package": "e2a",
+          "symbol": "BaseMCPServer",
+          "relationship": "Abstract base; application implements serve.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/tools.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/tools.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/tools.py",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "reference/e2a/tools.py"
+          ],
+          "limitations": "Source-inspected; not a hosted MCP server."
+        }
+      ]
+    },
+    {
+      "id": "context-budget",
+      "title": "Context, conversation and budgets",
+      "entries": [
+        {
+          "id": "request-context",
+          "title": "RequestContext",
+          "family": "E2A",
+          "category": "context-budget",
+          "plain_purpose": "Request-scoped identity, tenant, correlation and policy metadata.",
+          "use_when": "Any governed call needs causality and tenancy.",
+          "avoid_when": "Never omit on governed paths.",
+          "package": "e2a",
+          "symbol": "RequestContext",
+          "relationship": "Passed through the lifecycle.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/context.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "No secrets or unbounded history on context.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/context.py"
+        },
+        {
+          "id": "conversation-store",
+          "title": "ConversationStore",
+          "family": "E2A",
+          "category": "context-budget",
+          "plain_purpose": "Versioned conversation history with recovery semantics.",
+          "use_when": "Follow-up turns need prior context under controls.",
+          "avoid_when": "Stateless single-shot inference.",
+          "package": "e2a",
+          "symbol": "ConversationStore",
+          "relationship": "Adapter-backed store.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/conversation.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0"
+          ],
+          "limitations": "Durable backends are environment-specific.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/conversation.py"
+        },
+        {
+          "id": "turn-budget",
+          "title": "TurnBudget",
+          "family": "E2A",
+          "category": "context-budget",
+          "plain_purpose": "Bounds model calls, tool use and specialist delegation per turn.",
+          "use_when": "Adaptive or multi-step investigation must not run unbounded.",
+          "avoid_when": "Single deterministic step.",
+          "package": "e2a",
+          "symbol": "TurnBudget",
+          "relationship": "Framework adaptive control.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/adaptive.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "e2a-framework + orchestration",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "e2a-framework@v1.17.0",
+            "e2a-orchestration@0.4.0"
+          ],
+          "limitations": "Must not be bypassed by application code.",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/adaptive.py"
+        },
+        {
+          "id": "read-access",
+          "title": "ReadAccess",
+          "family": "E2A",
+          "category": "context-budget",
+          "plain_purpose": "Request-scoped read handle. Writes stay on a separate path.",
+          "use_when": "A step may read but must not change records.",
+          "avoid_when": "The step posts a material change.",
+          "package": "e2a",
+          "symbol": "ReadAccess",
+          "relationship": "Created per request from RequestContext.",
+          "source": {
+            "repo": "e2a-framework",
+            "path": "reference/e2a/context.py",
+            "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          },
+          "docs": "reference/e2a/context.py",
+          "docs_url": "https://github.com/subhamviky/e2a-framework/blob/33be4bf9010f65e815c36956c308d0ecdebf4fa5/reference/e2a/context.py",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "reference/e2a/context.py"
+          ],
+          "limitations": "Does not authorize a write."
+        }
+      ]
+    },
+    {
+      "id": "build-time",
+      "title": "Build-time generation (A2C / P0 / G2C)",
+      "entries": [
+        {
+          "id": "p0-bootstrap",
+          "title": "P0 Project Bootstrap",
+          "family": "A2C",
+          "category": "build-time",
+          "plain_purpose": "One-shot project and workspace scaffolding before domain generation.",
+          "use_when": "Starting a new governed service project.",
+          "avoid_when": "Regenerating one component in an existing workspace.",
+          "package": "a2c",
+          "symbol": "ProjectBootstrapper / bootstrap()",
+          "relationship": "Build-time only.",
+          "source": {
+            "repo": "a2c-framework",
+            "path": "base_project_bootstrapper.py",
+            "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+          },
+          "docs": "a2c-framework README",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "a2c-framework@v1.9.1"
+          ],
+          "limitations": "Does not generate domain business logic.",
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/base_project_bootstrapper.py"
+        },
+        {
+          "id": "g2c-generation",
+          "title": "E2AInheritedClassGenerator",
+          "family": "A2C",
+          "category": "build-time",
+          "plain_purpose": "Governed generation of E2A-compatible agent and workflow classes.",
+          "use_when": "Type-safe subclasses of E2A bases are required.",
+          "avoid_when": "One-off scripts never regenerated.",
+          "package": "a2c",
+          "symbol": "E2AInheritedClassGenerator",
+          "relationship": "Build-time generator; output is runtime E2A code.",
+          "source": {
+            "repo": "a2c-framework",
+            "path": "e2a_inherited_class_generator.py",
+            "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+          },
+          "docs": "a2c-framework",
+          "evidence_kind": [
+            "source-inspected"
+          ],
+          "evidence_refs": [
+            "a2c-framework@v1.9.1"
+          ],
+          "limitations": "Application still owns domain logic and tests.",
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/e2a_inherited_class_generator.py"
+        },
+        {
+          "id": "a2c-sdlc",
+          "title": "A2C SDLC / AI-DLC pipeline",
+          "family": "A2C",
+          "category": "build-time",
+          "plain_purpose": "Multi-agent generation of service code under E2A-style gates.",
+          "use_when": "Reproducible path from request to verified scaffold.",
+          "avoid_when": "Ad-hoc experiments with no NFR needs.",
+          "package": "a2c",
+          "symbol": "AIDLCPipelineOrchestrator / SDLCWorkflow",
+          "relationship": "Build-time; consumes E2A contracts.",
+          "source": {
+            "repo": "a2c-framework",
+            "path": "a2c_cli.py",
+            "ref": "7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2"
+          },
+          "docs": "a2c-framework examples/requests",
+          "evidence_kind": [
+            "source-inspected",
+            "recording"
+          ],
+          "evidence_refs": [
+            "a2c-framework@v1.9.1",
+            "showcase engineering_aidlc.json"
+          ],
+          "limitations": "Template mode offline; live model generation optional.",
+          "docs_url": "https://github.com/subhamviky/a2c-framework/blob/7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2/a2c_cli.py"
+        }
+      ]
+    }
+  ],
+  "intentionally_omitted": []
+}

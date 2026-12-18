@@ -107,7 +107,7 @@ def test_studio_view_radio_defaults_to_tour():
     assert not at.exception
     assert at.radio
     text = " ".join(m.value for m in at.markdown)
-    assert "enterprise problem" in text.lower() or "framework family" in text.lower()
+    assert "governed ai agents" in text.lower() or "e2a runs them" in text.lower()
 
 
 def test_studio_patterns_and_build_views():
@@ -136,3 +136,60 @@ def test_no_framework_imports_in_studio_module():
     src = STUDIO.read_text(encoding="utf-8")
     for forbidden in ("import e2a", "from e2a", "import a2c", "from a2c", "langchain", "openai"):
         assert forbidden not in src
+
+
+def test_demonstrates_refs_and_evidence():
+    import json
+    from showcase.studio_evidence import ALLOWED
+    catalog = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
+    symbols = {e["symbol"] for g in catalog["groups"] for e in g["entries"]}
+    demo = json.loads((DATA / "demonstrates.json").read_text(encoding="utf-8"))
+    assert 4 <= len(demo["items"]) <= 6
+    for item in demo["items"]:
+        assert set(item["evidence_kind"]) <= ALLOWED
+        if item.get("catalog_ref"):
+            assert item["catalog_ref"] in symbols
+
+
+def test_pattern_summaries_are_complete_sentences():
+    import json
+    data = json.loads((DATA / "patterns.json").read_text(encoding="utf-8"))
+    for item in data["patterns"]:
+        summary = item["summary"]
+        assert len(summary) <= 100
+        assert summary.endswith(".")
+
+
+def test_evidence_atoms_are_allowlisted():
+    import json
+    from showcase.studio_evidence import ALLOWED
+    for name in ("catalog.json", "patterns.json", "build_fixture.json", "demonstrates.json"):
+        data = json.loads((DATA / name).read_text(encoding="utf-8"))
+        blob = json.dumps(data)
+        # walk evidence_kind values
+        def walk(node):
+            if isinstance(node, dict):
+                if "evidence_kind" in node:
+                    kinds = node["evidence_kind"]
+                    kinds = kinds if isinstance(kinds, list) else [kinds]
+                    assert set(kinds) <= ALLOWED, (name, kinds)
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(data)
+
+
+def test_catalog_docs_urls():
+    import json
+    catalog = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
+    for group in catalog["groups"]:
+        for entry in group["entries"]:
+            assert entry["docs_url"].startswith("https://github.com/subhamviky/")
+
+
+def test_evidence_legend_once_per_view():
+    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
+    text = " ".join(e.label for e in at.expander)
+    assert text.count("How to read the evidence labels") == 1

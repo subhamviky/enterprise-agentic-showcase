@@ -33,8 +33,12 @@
       ],
       "docs": "e2a-framework agents",
       "tests_evidence": "Showcase agentic replay (explain path); framework offline tests at pin",
-      "evidence_kind": "source-inspected + offline-test",
-      "where_seen": "Not the primary finance demo. Use when the answer is already in the prompt."
+      "evidence_kind": [
+        "source-inspected",
+        "offline-test"
+      ],
+      "where_seen": "Not the primary finance demo. Use when the answer is already in the prompt.",
+      "summary": "One model call is enough when the facts are already in the prompt."
     },
     {
       "id": "deterministic",
@@ -64,8 +68,12 @@
       ],
       "docs": "Financial workflows what-if classification",
       "tests_evidence": "test_matching_classification_and_csv_validation; workflow recording",
-      "evidence_kind": "offline-test + recorded cloud execution (workflow scenario)",
-      "where_seen": "Financial workflows and Governance show deterministic checks without a model."
+      "evidence_kind": [
+        "offline-test",
+        "recorded-cloud"
+      ],
+      "where_seen": "Financial workflows and Governance show deterministic checks without a model.",
+      "summary": "Use a registered operation when the outcome must not depend on a model."
     },
     {
       "id": "adaptive",
@@ -102,8 +110,18 @@
       ],
       "docs": "e2a-orchestration README \u2014 Read-only integration",
       "tests_evidence": "orchestration offline runtime tests; showcase adaptive conversation recording",
-      "evidence_kind": "source-inspected + offline-test + recorded offline simulation",
-      "where_seen": "Agentic AI scenarios \u2192 Adaptive conversation (recorded offline simulation)."
+      "evidence_kind": [
+        "source-inspected",
+        "offline-test",
+        "recording"
+      ],
+      "where_seen": "Agentic AI scenarios \u2192 Adaptive conversation (recorded offline simulation).",
+      "summary": "Collect scoped evidence, then propose. Do not write from the loop.",
+      "replay": {
+        "page": "/agentic-ai-scenarios",
+        "tab": "adaptive",
+        "label": "Finance GenAI Assistant \u2014 Interactive Replay"
+      }
     },
     {
       "id": "specialist",
@@ -140,8 +158,17 @@
       ],
       "docs": "e2a-framework capability resolution; orchestration logical tools",
       "tests_evidence": "orchestration test_logical_capabilities; showcase engineering AI-DLC adaptive turns",
-      "evidence_kind": "source-inspected + recorded offline simulation",
-      "where_seen": "Engineering AI-DLC replay uses a bounded local repository specialist."
+      "evidence_kind": [
+        "source-inspected",
+        "recording"
+      ],
+      "where_seen": "Engineering AI-DLC replay uses a bounded local repository specialist.",
+      "summary": "Hand a bounded question to a local specialist and keep the parent in charge.",
+      "replay": {
+        "page": "/agentic-ai-scenarios",
+        "tab": "engineering",
+        "label": "Engineering AI-DLC replay"
+      }
     },
     {
       "id": "governed-workflow",
@@ -179,8 +206,18 @@
       ],
       "docs": "e2a-orchestration proposal boundary; showcase governance and live approval flows",
       "tests_evidence": "orchestration test_dispatch; showcase assistant_standins and live approval tests",
-      "evidence_kind": "source-inspected + offline-test + recorded offline simulation",
-      "where_seen": "Financial workflows and Governance: propose, second-person approval, one ledger posting."
+      "evidence_kind": [
+        "source-inspected",
+        "offline-test",
+        "recording"
+      ],
+      "where_seen": "Financial workflows and Governance: propose, second-person approval, one ledger posting.",
+      "summary": "A material change goes through approval, then a workflow, then a readback.",
+      "replay": {
+        "page": "/financial-workflows",
+        "tab": null,
+        "label": "Financial workflows"
+      }
     }
   ]
 }

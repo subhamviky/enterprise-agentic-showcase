@@ -1,0 +1,32 @@
+command: python -m a2c_cli --request examples/requests/python-gcp-service.json --output .
+a2c: v1.9.1
+commit: 7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2
+request_sha256: c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e
+mode: template (SimulatedLLMService, no live model)
+result: exit 0
+generated_tests: tests/test_nfr_contract.py previously 11 passed on the same command
+
+tail:
+{
+  "success": true,
+  "phase_reached": "E2A_VERIFIED",
+  "project_root": "/tmp/a2c-repro/image-py-service",
+  "critic_score": 1.0,
+  "findings": [],
+  "errors": [],
+  "llm_usage": {
+    "calls": 7,
+    "input_tokens": 4543,
+    "output_tokens": 4090,
+    "cost_usd": 0.025899,
+    "by_rule": {
+      "g2c:e2a_inherited": 1,
+      "a2c:requirements": 1,
+      "a2c:iac": 1,
+      "a2c:codegen": 2,
+      "a2c:cicd": 1,
+      "a2c:critic": 1
+    }
+  }
+}
+

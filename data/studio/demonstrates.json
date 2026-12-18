@@ -1,0 +1,50 @@
+{
+  "items": [
+    {
+      "id": "no-model-write",
+      "claim": "Writes are never made by the model: a human approval is bound to the exact action and the result is read back from the ledger.",
+      "view": "capabilities",
+      "catalog_ref": "Dispatcher",
+      "evidence_kind": [
+        "source-inspected",
+        "recording"
+      ]
+    },
+    {
+      "id": "bounded-loop",
+      "claim": "Agent loops are bounded by a per-turn budget for calls, tokens, cost and time.",
+      "view": "capabilities",
+      "catalog_ref": "TurnBudget",
+      "evidence_kind": [
+        "source-inspected"
+      ]
+    },
+    {
+      "id": "versioned-caps",
+      "claim": "Business capabilities are versioned contracts with explicit grants.",
+      "view": "capabilities",
+      "catalog_ref": "CapabilityRegistry",
+      "evidence_kind": [
+        "source-inspected"
+      ]
+    },
+    {
+      "id": "vendor-neutral",
+      "claim": "The framework stays vendor-neutral; LangChain lives in an optional extension.",
+      "view": "capabilities",
+      "catalog_ref": "GovernedChatModel",
+      "evidence_kind": [
+        "source-inspected"
+      ]
+    },
+    {
+      "id": "offline-scaffold",
+      "claim": "Application scaffolds are generated and tested offline.",
+      "view": "build",
+      "catalog_ref": null,
+      "evidence_kind": [
+        "offline-test"
+      ]
+    }
+  ]
+}
