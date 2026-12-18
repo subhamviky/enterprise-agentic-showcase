@@ -193,3 +193,82 @@ def test_evidence_legend_once_per_view():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     text = " ".join(e.label for e in at.expander)
     assert text.count("How to read the evidence labels") == 1
+
+
+def _button(at, label):
+    matches = [b for b in at.button if b.label == label]
+    assert matches, [b.label for b in at.button]
+    return matches[0]
+
+
+def test_tour_states_controls_under_the_diagram():
+    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
+    assert not at.exception, at.exception
+    captions = " ".join(c.value for c in at.caption)
+    assert "Controls: identity, approval, idempotency." in captions
+
+
+def test_studio_navigation_writes_query_once():
+    src = STUDIO.read_text(encoding="utf-8")
+    assert "st.query_params[" not in src
+    assert src.count("st.query_params.from_dict") == 1
+
+
+def test_dispatcher_search_reapplies_after_leaving_the_view():
+    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
+    _button(at, "Open Dispatcher").click().run()
+    assert not at.exception, at.exception
+    assert at.query_params["view"] == "capabilities"
+    assert at.query_params["q"] == "Dispatcher"
+    assert at.text_input[0].value == "Dispatcher"
+    at.text_input[0].set_value("budget").run()
+    assert at.text_input[0].value == "budget"
+    at.radio[0].set_value("tour").run()
+    assert not at.exception, at.exception
+    assert at.query_params.get("view") == "tour"
+    assert "q" not in at.query_params
+    _button(at, "Open Dispatcher").click().run()
+    assert not at.exception, at.exception
+    assert at.text_input[0].value == "Dispatcher"
+
+
+def test_build_transcript_shows_the_pytest_run_and_simulated_cost():
+    text = (DATA / "build_verification.txt").read_text(encoding="utf-8")
+    assert "previously 11 passed" not in text
+    assert "python -m pytest -q tests/test_nfr_contract.py" in text
+    assert "11 passed" in text
+    assert "No live model was called." in text
+    assert "not a provider charge" in text
+
+
+def test_replay_tabs_open_from_the_query_string():
+    page = ROOT / "showcase" / "views" / "agentic.py"
+    expected = {
+        "adaptive": "recorded offline simulation",
+        "engineering": "disposable repository",
+    }
+    for tab, needle in expected.items():
+        at = AppTest.from_file(str(page), default_timeout=30)
+        at.query_params["tab"] = tab
+        at.run()
+        assert not at.exception, (tab, at.exception)
+        assert at.radio[0].value == tab
+        blob = " ".join(
+            getattr(el, "value", "") or ""
+            for group in (at.caption, at.title, at.markdown, at.info)
+            for el in group
+        ).lower()
+        assert needle in blob, (tab, blob[:400])
+
+
+def test_pattern_replay_links_keep_the_tab_query():
+    import json
+    data = json.loads((DATA / "patterns.json").read_text(encoding="utf-8"))
+    by_id = {item["id"]: item for item in data["patterns"]}
+    adaptive = by_id["adaptive"]["replay"]
+    specialist = by_id["specialist"]["replay"]
+    assert f"{adaptive['page']}?tab={adaptive['tab']}" == "/agentic-ai-scenarios?tab=adaptive"
+    assert f"{specialist['page']}?tab={specialist['tab']}" == "/agentic-ai-scenarios?tab=engineering"
+    src = STUDIO.read_text(encoding="utf-8")
+    assert "{replay['page']}?tab={replay['tab']}" in src
+
