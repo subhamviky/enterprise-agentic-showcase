@@ -221,3 +221,12 @@ def test_engineering_replay_is_sanitized_and_read_only():
     at.selectbox(key="engineering_replay").set_value(8).run()
     assert not at.exception
     assert any(metric.label == "Synthetic fixed fee" and metric.value == "5" for metric in at.metric)
+
+
+def test_frameworks_page_links_to_distinct_studio_and_finance_destinations():
+    at = AppTest.from_file(str(ROOT / "showcase/views/frameworks.py")).run()
+    assert not at.exception, at.exception
+    links = {element.proto.label: element.proto.url for element in at.get("link_button")}
+    assert links["Open Developer Studio"] == "/developer-studio"
+    assert links["Open Finance Assistant replay"] == "/agentic-ai-scenarios?tab=adaptive"
+    assert links["Architecture journey"].endswith("/docs/architecture-journey/README.md")
