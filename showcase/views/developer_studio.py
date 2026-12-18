@@ -23,6 +23,15 @@ VIEW_LABELS = {
     "build": "Build",
 }
 FAMILIES = ("All", "E2A", "E2A orchestration", "A2C")
+FAMILY_COLORS = {"E2A": "blue", "E2A orchestration": "violet", "A2C": "green"}
+EVIDENCE_BADGES = {
+    "source-inspected": ("blue", "Source inspected"),
+    "offline-test": ("green", "Tested offline"),
+    "emulator": ("violet", "Emulator tested"),
+    "recorded-cloud": ("orange", "Cloud recording"),
+    "recording": ("orange", "Offline recording"),
+    "illustrative": ("gray", "Illustrative"),
+}
 
 
 def _load_json(name: str) -> dict:
@@ -61,13 +70,18 @@ def _atoms(value) -> list[str]:
 
 def _chips(value) -> None:
     atoms = _atoms(value)
-    st.markdown(" ".join(f"`{a}`" for a in atoms))
+    st.markdown(" ".join(_evidence_badge(atom) for atom in atoms))
+
+
+def _evidence_badge(atom: str) -> str:
+    color, label = EVIDENCE_BADGES[atom]
+    return f":{color}-badge[{label}]"
 
 
 def _evidence_key() -> None:
     with st.expander("How to read the evidence labels", expanded=False):
         for key, meaning in EVIDENCE.items():
-            st.markdown(f"`{key}` — {meaning}")
+            st.markdown(f"{_evidence_badge(key)} {meaning}")
 
 
 def _links(refs: list[dict]) -> None:
@@ -75,7 +89,7 @@ def _links(refs: list[dict]) -> None:
         label = ref["label"]
         if ref["repo"] == "enterprise-agentic-showcase" and not ref.get("ref") and "(main)" not in label:
             label = f"{label} (Showcase main)"
-        st.markdown(f"- [{label}]({evidence_url(ref)}) · `{ref['evidence_kind']}`")
+        st.markdown(f"[{label}]({evidence_url(ref)}) · {_evidence_badge(ref['evidence_kind'])}")
 
 
 def _release_strip(pins: dict) -> None:
@@ -100,13 +114,13 @@ TOUR_DOT = """
 digraph family {
   rankdir=TB;
   graph [nodesep=0.22, ranksep=0.32, pad=0.08];
-  node [shape=box, style=rounded, fontsize=12, margin="0.10,0.06"];
-  edge [fontsize=10, arrowsize=0.7];
-  build [label="Build time\nP0 · G2C · A2C · AI-DLC"];
+  node [shape=box, style="rounded,filled", fillcolor="#eef5ff", color="#6483ad", fontcolor="#162b48", fontsize=12, margin="0.10,0.06"];
+  edge [fontsize=10, arrowsize=0.7, color="#6f8199", fontcolor="#6f8199"];
+  build [label="Build time\nP0 · G2C · A2C · AI-DLC", fillcolor="#e1f5ef", color="#549583"];
   app [label="Application\nDomain code · configuration · tests"];
   core [label="E2A core\nRuntime contracts and governance"];
-  adaptive [label="Optional\ne2a-orchestration"];
-  bindings [label="Optional\nManaged-provider bindings"];
+  adaptive [label="Optional\ne2a-orchestration", fillcolor="#f0eafe", color="#8b73b6"];
+  bindings [label="Optional\nManaged-provider bindings", fillcolor="#f0eafe", color="#8b73b6"];
   external [label="External integrations\nModels · APIs · stores"];
   build -> app [label="scaffolds and verifies"];
   app -> core [label="extends contracts"];
@@ -170,48 +184,41 @@ def _open_view(view: str, *, q: str | None = None) -> None:
 
 
 def render_tour(pins: dict) -> None:
-    st.markdown("### Governed AI agents for the enterprise")
-    st.markdown("Explore what each framework does, how the pieces fit, and where the evidence is. The Studio is read-only.")
+    with st.container(border=True):
+        st.subheader("How the frameworks fit")
+        size = st.radio(
+            "Diagram size", tuple(DIAGRAM_WIDTHS), horizontal=True, key="studio_diagram_size"
+        )
+        st.graphviz_chart(TOUR_DOT, width=DIAGRAM_WIDTHS[size])
+        st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
+        st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
 
-    st.markdown("### How the frameworks fit")
-    size = st.radio(
-        "Diagram size", tuple(DIAGRAM_WIDTHS), horizontal=True, key="studio_diagram_size"
-    )
-    st.graphviz_chart(TOUR_DOT, width=DIAGRAM_WIDTHS[size])
-    st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
-    st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
+    st.subheader("Choose a starting point")
+    for column, (heading, detail, label, key, view) in zip(st.columns(3), (
+        ("Hiring and review", "Follow a business requirement through a governed execution pattern.",
+         "Open Patterns", "jump_patterns_lead", "patterns"),
+        ("Architecture", "Compare framework contracts, ownership and extension points.",
+         "Open Capabilities", "jump_caps_arch", "capabilities"),
+        ("Engineering", "Inspect a generated project and its verified request.",
+         "Open Build", "jump_build_eng", "build"),
+    )):
+        with column, st.container(border=True):
+            st.markdown(f"**{heading}**")
+            st.write(detail)
+            if st.button(label, key=key, type="primary"):
+                _open_view(view)
 
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown("**I'm hiring (2 min)**")
-        st.markdown("See what this demonstrates and follow one example end to end.")
-        if st.button("Open Patterns", key="jump_patterns_lead"):
-            _open_view("patterns")
-    with c2:
-        st.markdown("**I'm an architect (5 min)**")
-        st.markdown("Compare the five execution patterns and what each framework owns.")
-        if st.button("Open Capabilities", key="jump_caps_arch"):
-            _open_view("capabilities")
-    with c3:
-        st.markdown("**I'm an engineer**")
-        st.markdown("Browse exact symbols and source links, and the generated-project walkthrough.")
-        if st.button("Open Build", key="jump_build_eng"):
-            _open_view("build")
+    st.subheader("What this demonstrates")
+    for item in _demonstrates()["items"]:
+        with st.container(border=True):
+            st.write(item["claim"])
+            _links(item["evidence_refs"])
+            if st.button(item["label"], key=f"demo_{item['id']}"):
+                _open_view(item["view"], q=item.get("catalog_ref"))
 
-    st.markdown("### What this demonstrates")
-    for item in _demonstrates().get("items", []):
-        st.markdown(item["claim"])
-        _chips(item.get("evidence_kind"))
-        _links(item.get("evidence_refs", []))
-        label = item.get("label") or "Open"
-        if st.button(label, key=f"demo_{item['id']}"):
-            _open_view(item.get("view") or "tour", q=item.get("catalog_ref") or None)
-
-    st.markdown("### Follow one example")
-    st.markdown(
-        "Adaptive pattern → [Finance GenAI Assistant — Interactive Replay](/agentic-ai-scenarios?tab=adaptive) "
-        "→ Dispatcher under Capabilities."
-    )
+    st.info("Follow the adaptive pattern through the finance replay, then explore Dispatcher under Capabilities.",
+            icon=":material/route:")
+    st.link_button("Open Finance GenAI Assistant replay", "/agentic-ai-scenarios?tab=adaptive")
 
     with st.expander("Plain-English background", expanded=False):
         st.markdown(
@@ -247,16 +254,18 @@ def render_tour(pins: dict) -> None:
 
 
 def render_capabilities(catalog: dict, pins: dict) -> None:
-    st.markdown("Curated symbols, grouped by purpose. Each entry is verified in its owning repository at the pin.")
+    st.subheader("Capability catalog")
     entries = [e for g in catalog.get("groups", []) for e in g.get("entries", [])]
     q_param = (st.query_params.get("q") or "").strip()
     if q_param and st.session_state.get("_studio_q_applied") != q_param:
         st.session_state["studio_cap_search"] = q_param
         st.session_state["_studio_q_applied"] = q_param
-    query = st.text_input("Search", placeholder="Search symbols, e.g. Dispatcher, approval, budget", key="studio_cap_search")
     categories = ["All"] + sorted({e.get("category") or "other" for e in entries})
-    category = st.selectbox("Category", categories, index=0, key="studio_cap_category")
-    family = st.selectbox("Family", list(FAMILIES), index=0, key="studio_cap_family")
+    with st.container(border=True):
+        search, group_filter, owner = st.columns([2, 1, 1])
+        query = search.text_input("Search capabilities", placeholder="Dispatcher, approval, budget…", key="studio_cap_search")
+        category = group_filter.selectbox("Category", categories, key="studio_cap_category")
+        family = owner.selectbox("Framework", list(FAMILIES), key="studio_cap_family")
     needle = query.strip().lower()
 
     def matches(item: dict) -> bool:
@@ -289,10 +298,9 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
                 _chips(item.get("evidence_kind"))
                 if purpose:
                     st.markdown(purpose)
-                cols = st.columns(3)
-                cols[0].markdown(f"**Family:** `{item.get('family', '?')}`")
-                cols[1].markdown(f"**Package:** `{item.get('package', '?')}`")
-                cols[2].markdown(f"**Category:** `{item.get('category', '?')}`")
+                owner = item["family"]
+                color = FAMILY_COLORS.get(owner, "gray")
+                st.markdown(f":{color}-badge[{owner}] · Package `{item['package']}`")
                 if item.get("use_when"):
                     st.markdown(f"**Use when:** {item['use_when']}")
                 if item.get("avoid_when"):
@@ -313,7 +321,7 @@ def render_capabilities(catalog: dict, pins: dict) -> None:
 
 def render_patterns(pins: dict) -> None:
     data = _patterns()
-    st.markdown("Five predefined execution patterns. This is not a configurable agent generator.")
+    st.subheader("Choose an execution pattern")
     items = data.get("patterns", [])
     rows = [
         {
@@ -323,7 +331,6 @@ def render_patterns(pins: dict) -> None:
         }
         for item in items
     ]
-    st.table(rows)
     labels = {p["id"]: p["title"] for p in items}
     ids = [p["id"] for p in items]
     raw = (st.query_params.get("pattern") or "").strip().lower()
@@ -337,16 +344,19 @@ def render_patterns(pins: dict) -> None:
         key="studio_pattern_select",
         on_change=_on_pattern_change,
     )
+    with st.expander("Compare all five patterns"):
+        st.table(rows)
     pattern = next(p for p in items if p["id"] == choice)
     st.subheader(pattern["title"])
     _chips(pattern.get("evidence_kind"))
     if pattern.get("where_seen"):
-        st.info(pattern["where_seen"])
+        st.info(pattern["where_seen"], icon=":material/info:")
     replay = pattern.get("replay") or {}
     if replay.get("tab"):
         st.link_button(
             f"See it in action: {replay.get('label', 'Open')}",
             f"{replay['page']}?tab={replay['tab']}",
+            type="primary",
         )
     elif replay.get("page") == "/workflows":
         st.page_link("showcase/views/workflows.py", label=f"See it in action: {replay.get('label', 'Open')}")
@@ -359,13 +369,13 @@ def render_patterns(pins: dict) -> None:
     for cap in pattern.get("reusable_capabilities", []):
         st.markdown(f"- {cap}")
     c1, c2 = st.columns(2)
-    with c1:
-        st.markdown("**Framework owns**")
+    with c1, st.container(border=True):
+        st.markdown(":blue-badge[Framework owns]")
         st.markdown(pattern["relationships"])
-    with c2:
-        st.markdown("**Application owns**")
+    with c2, st.container(border=True):
+        st.markdown(":violet-badge[Application owns]")
         st.markdown(pattern["application_owns"])
-    st.markdown(f"**Enterprise controls.** {pattern['controls']}")
+    st.info(f"**Enterprise controls.** {pattern['controls']}", icon=":material/verified_user:")
     st.markdown("**Deliberately not used**")
     for x in pattern.get("not_used", []):
         st.markdown(f"- {x}")
@@ -377,11 +387,12 @@ def render_patterns(pins: dict) -> None:
 def render_build(pins: dict) -> None:
     fixture = _build_fixture()
     prov = fixture.get("provenance") or {}
-    st.markdown("AI-DLC can coordinate **P0 bootstrap, G2C class generation and A2C verification**. Studio loads a static fixture. Generation is not executed in this app.")
+    st.subheader(fixture["title"])
+    st.info("Explore an offline scaffold produced by P0, G2C and A2C. Commands are shown for local use.", icon=":material/terminal:")
     _chips(prov.get("evidence_kind"))
-    for stage in fixture.get("stages", []):
-        st.markdown(f"**{stage['title']}.** {stage['summary']}")
-    st.subheader(fixture.get("title", "Fixture"))
+    with st.expander("Build stages"):
+        for stage in fixture["stages"]:
+            st.markdown(f"**{stage['title']}.** {stage['summary']}")
     st.caption(prov.get("scaffold_note", ""))
     st.markdown(f"**Business requirement.** {fixture.get('business_requirement', '')}")
     with st.expander("How this fixture was produced", expanded=False):
@@ -395,27 +406,27 @@ def render_build(pins: dict) -> None:
             "Reproduction transcript",
             "https://github.com/subhamviky/enterprise-agentic-showcase/blob/main/data/studio/build_verification.txt",
         )
-    st.markdown("**Validated request** (from pinned A2C example path)")
-    st.code(json.dumps(fixture.get("request", {}), indent=2), language="json")
-    st.markdown("**Local CLI (documentation only)**")
-    st.code(fixture.get("cli", ""), language="bash")
-    st.caption(fixture.get("cli_note", ""))
-    st.markdown("**Representative project tree**")
-    st.code("\n".join(fixture.get("project_tree") or []), language="text")
-    st.markdown("**Generated class shell — framework extension points**")
-    st.code(fixture.get("representative_class", ""), language="python")
+    st.markdown("#### Inspect the scaffold")
+    with st.expander("Validated request and local CLI"):
+        st.code(json.dumps(fixture["request"], indent=2), language="json")
+        st.code(fixture["cli"], language="bash")
+        st.caption(fixture["cli_note"])
+    with st.expander("Representative project tree", expanded=True):
+        st.code("\n".join(fixture["project_tree"]), language="text")
+    with st.expander("Generated class and extension points"):
+        st.code(fixture["representative_class"], language="python")
     st.warning(
         "The generator provides the class shell, the hook names and a placeholder `_evaluate_output` that returns `1.0`. "
         "The application must add acceptance criteria (valid JSON, required fields, citations). "
         "Returning 1.0 accepts any parseable output. It is not completed business logic."
     )
     c1, c2 = st.columns(2)
-    with c1:
-        st.markdown("**Framework-owned**")
+    with c1, st.container(border=True):
+        st.markdown(":blue-badge[Framework-owned]")
         for x in fixture.get("framework_owns", []):
             st.markdown(f"- {x}")
-    with c2:
-        st.markdown("**Application-owned**")
+    with c2, st.container(border=True):
+        st.markdown(":violet-badge[Application-owned]")
         for x in fixture.get("application_owns", []):
             st.markdown(f"- {x}")
     st.markdown(
@@ -433,7 +444,7 @@ def main() -> None:
     header(
         "E2A & A2C Developer Studio",
         "explore",
-        intro="Pick a view to explore the frameworks. Static, read-only and based on pinned source.",
+        intro="Explore framework contracts, compare execution choices, and inspect a verified scaffold.",
     )
     pins = _pins()
     catalog = _catalog()
@@ -441,15 +452,15 @@ def main() -> None:
     view = raw if raw in VIEWS else "tour"
     if st.session_state.get("studio_view_radio") != view:
         st.session_state["studio_view_radio"] = view
-    st.radio(
-        "View",
-        options=list(VIEWS),
-        format_func=lambda v: VIEW_LABELS[v],
-        horizontal=True,
-        key="studio_view_radio",
-        label_visibility="collapsed",
-        on_change=_on_view_change,
-    )
+    with st.container(border=True):
+        st.radio(
+            "Explore Studio",
+            options=list(VIEWS),
+            format_func=lambda v: VIEW_LABELS[v],
+            horizontal=True,
+            key="studio_view_radio",
+            on_change=_on_view_change,
+        )
     view = st.session_state["studio_view_radio"]
     if view != "capabilities":
         _clear_applied_search()

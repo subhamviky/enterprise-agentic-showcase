@@ -105,9 +105,9 @@ def test_studio_navigation_from_app():
 def test_studio_view_radio_defaults_to_tour():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     assert not at.exception
-    assert at.radio
-    text = " ".join(m.value for m in at.markdown)
-    assert "governed ai agents" in text.lower() or "e2a runs them" in text.lower()
+    assert at.radio(key="studio_view_radio").value == "tour"
+    assert any(heading.value == "How the frameworks fit" for heading in at.subheader)
+    assert any(":blue-badge[Source inspected]" in item.value for item in at.markdown)
 
 
 def test_studio_patterns_and_build_views():
