@@ -99,23 +99,28 @@ def _release_strip(pins: dict) -> None:
 TOUR_DOT = """
 digraph family {
   rankdir=TB;
-  node [shape=box, style=rounded, fontsize=11];
-  build [label="Build time · P0 bootstrap | G2C class generation | A2C SDLC | AI-DLC coordination"];
-  app [label="Application · domain code, configuration, tests"];
-  core [label="Runtime · E2A core contracts and governance"];
-  adaptive [label="Optional · e2a-orchestration"];
-  bindings [label="Optional · managed-provider bindings"];
-  external [label="External integrations · models, APIs, stores"];
+  graph [nodesep=0.22, ranksep=0.32, pad=0.08];
+  node [shape=box, style=rounded, fontsize=12, margin="0.10,0.06"];
+  edge [fontsize=10, arrowsize=0.7];
+  build [label="Build time\nP0 · G2C · A2C · AI-DLC"];
+  app [label="Application\nDomain code · configuration · tests"];
+  core [label="E2A core\nRuntime contracts and governance"];
+  adaptive [label="Optional\ne2a-orchestration"];
+  bindings [label="Optional\nManaged-provider bindings"];
+  external [label="External integrations\nModels · APIs · stores"];
   build -> app [label="scaffolds and verifies"];
-  app -> core [label="extends contracts and binds services"];
-  app -> adaptive [label="composes when needed"];
-  adaptive -> core [label="reuses BaseAgent, reads and workflows"];
-  app -> bindings [label="configures when needed"];
-  bindings -> core [label="implements model ports"];
-  app -> external [label="integrates through configured tools and adapters"];
-  bindings -> external [label="calls model providers"];
+  app -> core [label="extends contracts"];
+  app -> adaptive [label="composes"];
+  app -> bindings [label="configures"];
+  {rank=same; adaptive; core; bindings;}
+  adaptive -> core [label="reuses core", constraint=false];
+  bindings -> core [label="implements ports", constraint=false];
+  bindings -> external [label="calls providers"];
+  app -> external [label="tools and adapters", style=dashed];
 }
 """
+
+DIAGRAM_WIDTHS = {"Compact": 620, "Medium": 800, "Large": 1080}
 
 PATTERN_DOT = {
     "llm-only": "digraph { rankdir=LR; Request -> Model -> Answer; }",
@@ -168,6 +173,14 @@ def render_tour(pins: dict) -> None:
     st.markdown("### Governed AI agents for the enterprise")
     st.markdown("Explore what each framework does, how the pieces fit, and where the evidence is. The Studio is read-only.")
 
+    st.markdown("### How the frameworks fit")
+    size = st.radio(
+        "Diagram size", tuple(DIAGRAM_WIDTHS), horizontal=True, key="studio_diagram_size"
+    )
+    st.graphviz_chart(TOUR_DOT, width=DIAGRAM_WIDTHS[size])
+    st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
+    st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
+
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown("**I'm hiring (2 min)**")
@@ -184,10 +197,6 @@ def render_tour(pins: dict) -> None:
         st.markdown("Browse exact symbols and source links, and the generated-project walkthrough.")
         if st.button("Open Build", key="jump_build_eng"):
             _open_view("build")
-
-    st.graphviz_chart(TOUR_DOT, width="stretch")
-    st.caption("E2A provides contracts for identity, approval and idempotency. Each application configures the controls its workload requires.")
-    st.caption("Build-time tools can generate scaffolds. Applications supply their own domain logic, configuration and tests.")
 
     st.markdown("### What this demonstrates")
     for item in _demonstrates().get("items", []):
@@ -216,7 +225,7 @@ def render_tour(pins: dict) -> None:
             "- **P0 / G2C / A2C** — build-time bootstrap and generation of E2A-compatible shells.\n"
             "- **AI-DLC** — multi-step engineering assistance under the same style of gates, replayed offline here."
         )
-    with st.expander("How the pieces fit", expanded=False):
+    with st.expander("Architecture in text", expanded=False):
         st.code(
             "Build-time:  AI-DLC can coordinate P0, G2C and A2C to produce application scaffolds and tests\n"
             "Runtime:     RequestContext → agents / adaptive evidence → (optional) Dispatcher + BaseWorkflow\n"

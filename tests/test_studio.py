@@ -355,3 +355,16 @@ def test_verifier_rejects_checkout_at_the_wrong_commit(monkeypatch):
     monkeypatch.setattr(verifier, "git", lambda *_: b"0000000000000000000000000000000000000000\n")
     with pytest.raises(ValueError, match="checkout is .* expected"):
         verifier.verify({repo: ROOT for repo in verifier.CHECKOUTS})
+
+
+def test_tour_diagram_defaults_to_compact_and_can_be_enlarged():
+    at = AppTest.from_file(str(STUDIO)).run()
+    size = at.radio(key="studio_diagram_size")
+    assert size.value == "Compact"
+    assert size.options == ["Compact", "Medium", "Large"]
+    chart = at.get("graphviz_chart")[0]
+    assert "Build time" in chart.proto.spec
+    size.set_value("Large").run()
+    assert not at.exception, at.exception
+    assert at.radio(key="studio_diagram_size").value == "Large"
+    assert at.radio(key="studio_view_radio").value == "tour"
