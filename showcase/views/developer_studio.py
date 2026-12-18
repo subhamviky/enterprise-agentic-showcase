@@ -109,12 +109,42 @@ PATTERN_DOT = {
 }
 
 
+def _studio_location(view: str, *, q: str | None = None, pattern: str | None = None) -> None:
+    """Write the studio URL in one history entry.
+
+    Assigning view and q separately each pushes a browser entry, so Back
+    stops on the view without the search.
+    """
+    params: dict[str, str] = {"view": view}
+    if view == "capabilities" and q:
+        params["q"] = q
+    if view == "patterns" and pattern:
+        params["pattern"] = pattern
+    st.query_params.from_dict(params)
+
+
+def _clear_applied_search() -> None:
+    st.session_state.pop("_studio_q_applied", None)
+
+
 def _on_view_change() -> None:
-    st.query_params["view"] = st.session_state["studio_view_radio"]
+    view = st.session_state["studio_view_radio"]
+    pattern = None
+    if view == "patterns":
+        pattern = st.session_state.get("studio_pattern_select") or st.query_params.get("pattern")
+    _studio_location(view, pattern=pattern or None)
+    if view != "capabilities":
+        _clear_applied_search()
 
 
 def _on_pattern_change() -> None:
-    st.query_params["pattern"] = st.session_state["studio_pattern_select"]
+    _studio_location("patterns", pattern=st.session_state["studio_pattern_select"])
+
+
+def _open_view(view: str, *, q: str | None = None) -> None:
+    _clear_applied_search()
+    _studio_location(view, q=q)
+    st.rerun()
 
 
 def render_tour(pins: dict) -> None:
@@ -126,22 +156,20 @@ def render_tour(pins: dict) -> None:
         st.markdown("**I'm hiring (2 min)**")
         st.markdown("See what this demonstrates and follow one example end to end.")
         if st.button("Open Patterns", key="jump_patterns_lead"):
-            st.query_params["view"] = "patterns"
-            st.rerun()
+            _open_view("patterns")
     with c2:
         st.markdown("**I'm an architect (5 min)**")
         st.markdown("Compare the five execution patterns and what each framework owns.")
         if st.button("Open Capabilities", key="jump_caps_arch"):
-            st.query_params["view"] = "capabilities"
-            st.rerun()
+            _open_view("capabilities")
     with c3:
         st.markdown("**I'm an engineer**")
         st.markdown("Browse exact symbols and source links, and the generated-project walkthrough.")
         if st.button("Open Build", key="jump_build_eng"):
-            st.query_params["view"] = "build"
-            st.rerun()
+            _open_view("build")
 
     st.graphviz_chart(TOUR_DOT, width="stretch")
+    st.caption("Controls: identity, approval, idempotency.")
     st.caption("Build-time produces the shell. Runtime executes it.")
 
     st.markdown("### What this demonstrates")
@@ -150,12 +178,7 @@ def render_tour(pins: dict) -> None:
         _chips(item.get("evidence_kind"))
         label = item.get("label") or "Open"
         if st.button(label, key=f"demo_{item['id']}"):
-            st.query_params["view"] = item.get("view") or "tour"
-            if item.get("catalog_ref"):
-                st.query_params["q"] = item["catalog_ref"]
-            else:
-                st.query_params.pop("q", None)
-            st.rerun()
+            _open_view(item.get("view") or "tour", q=item.get("catalog_ref") or None)
 
     st.markdown("### Follow one example")
     st.markdown(
@@ -399,6 +422,8 @@ def main() -> None:
         on_change=_on_view_change,
     )
     view = st.session_state["studio_view_radio"]
+    if view != "capabilities":
+        _clear_applied_search()
     if view == "tour":
         render_tour(pins)
     elif view == "capabilities":

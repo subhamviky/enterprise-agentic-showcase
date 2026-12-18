@@ -2,15 +2,21 @@ command: python -m a2c_cli --request examples/requests/python-gcp-service.json -
 a2c: v1.9.1
 commit: 7d6bc84ab9e9baec5dde1e6d2e63e7c0ece131e2
 request_sha256: c22dfbf8aa2437a471fb5b6ef088d7dbebea89f9fc10d83e1685b4648db8821e
-mode: template (SimulatedLLMService, no live model)
+mode: template (SimulatedLLMService). No live model was called.
+cost: llm_usage.cost_usd in the tail is the simulator's token price, not a provider charge.
 result: exit 0
-generated_tests: tests/test_nfr_contract.py previously 11 passed on the same command
+
+The generator command does not run pytest. The generated tests were run separately:
+
+command: python -m pytest -q tests/test_nfr_contract.py
+...........                                                              [100%]
+11 passed in 0.13s
 
 tail:
 {
   "success": true,
   "phase_reached": "E2A_VERIFIED",
-  "project_root": "/tmp/a2c-repro/image-py-service",
+  "project_root": "/tmp/a2c-out/image-py-service",
   "critic_score": 1.0,
   "findings": [],
   "errors": [],
@@ -29,4 +35,3 @@ tail:
     }
   }
 }
-
