@@ -205,7 +205,7 @@ def test_tour_states_controls_under_the_diagram():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     assert not at.exception, at.exception
     captions = " ".join(c.value for c in at.caption)
-    assert "Controls: identity, approval, idempotency." in captions
+    assert "Each application configures the controls its workload requires." in captions
 
 
 def test_studio_navigation_writes_query_once():
@@ -272,3 +272,86 @@ def test_pattern_replay_links_keep_the_tab_query():
     src = STUDIO.read_text(encoding="utf-8")
     assert "{replay['page']}?tab={replay['tab']}" in src
 
+
+
+@pytest.mark.parametrize("view", ["tour", "capabilities", "patterns", "build", "invalid"])
+def test_starting_view_from_query(view):
+    at = AppTest.from_file(str(STUDIO))
+    at.query_params["view"] = view
+    at.run()
+    assert not at.exception, at.exception
+    assert at.radio(key="studio_view_radio").value == (view if view != "invalid" else "tour")
+
+
+@pytest.mark.parametrize("pattern", ["llm-only", "deterministic", "adaptive", "specialist", "governed-workflow"])
+def test_pattern_from_query_renders_clickable_evidence(pattern):
+    at = AppTest.from_file(str(ROOT / "app.py")).run().switch_page("showcase/views/developer_studio.py")
+    at.query_params.update(view="patterns", pattern=pattern)
+    at.run()
+    assert not at.exception, at.exception
+    assert at.selectbox(key="studio_pattern_select").value == pattern
+    assert any("https://github.com/subhamviky/" in item.value for item in at.markdown)
+
+
+@pytest.mark.parametrize("key,view", [
+    ("jump_patterns_lead", "patterns"),
+    ("jump_caps_arch", "capabilities"),
+    ("jump_build_eng", "build"),
+])
+def test_audience_shortcuts(key, view):
+    at = AppTest.from_file(str(STUDIO)).run()
+    at.button(key=key).click().run()
+    assert not at.exception, at.exception
+    assert at.query_params["view"] == view
+
+
+def test_core_integration_category_also_respects_search():
+    at = AppTest.from_file(str(STUDIO))
+    at.query_params.update(view="capabilities", q="MCP")
+    at.run()
+    at.selectbox(key="studio_cap_category").set_value("Core integration").run()
+    assert not at.exception, at.exception
+    assert any("BaseMCPServer" in item.label for item in at.expander)
+    assert not any("AdaptiveEvidenceAgent" in item.label for item in at.expander)
+    assert any("Core retrieval, tools and MCP (E2A)" == item.value for item in at.subheader)
+
+
+def test_immutable_github_links():
+    from showcase.studio_evidence import github_url
+
+    sha = "a" * 40
+    base = "https://github.com/subhamviky/a2c-framework"
+    assert github_url("a2c-framework") == base
+    assert github_url("a2c-framework", "README.md", sha) == f"{base}/blob/{sha}/README.md"
+    assert github_url("a2c-framework", "examples/requests", sha, directory=True) == f"{base}/tree/{sha}/examples/requests"
+    for path, ref in [("", sha), ("README.md", "main"), ("README.md", None)]:
+        with pytest.raises(ValueError):
+            github_url("a2c-framework", path, ref)
+
+
+def test_verifier_requires_ast_declarations_and_explicit_reexports():
+    import ast
+    from tools.verify_studio_sources import verify_declaration
+
+    tree = ast.parse('''
+from ai_dlc_pipeline import AIDLCPipelineOrchestrator
+from elsewhere import Other as Renamed
+class Bootstrap:
+    async def execute(self): pass
+# class Missing
+def execute(): pass
+''')
+    verify_declaration(tree, "Bootstrap.execute")
+    verify_declaration(tree, "AIDLCPipelineOrchestrator", imported_from="ai_dlc_pipeline")
+    for symbol, imported_from in [("Missing", None), ("Bootstrap.missing", None),
+                                  ("AIDLCPipelineOrchestrator", None), ("Other", "elsewhere")]:
+        with pytest.raises(ValueError, match="missing declaration"):
+            verify_declaration(tree, symbol, imported_from=imported_from)
+
+
+def test_verifier_rejects_checkout_at_the_wrong_commit(monkeypatch):
+    from tools import verify_studio_sources as verifier
+
+    monkeypatch.setattr(verifier, "git", lambda *_: b"0000000000000000000000000000000000000000\n")
+    with pytest.raises(ValueError, match="checkout is .* expected"):
+        verifier.verify({repo: ROOT for repo in verifier.CHECKOUTS})

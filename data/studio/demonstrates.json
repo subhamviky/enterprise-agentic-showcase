@@ -2,54 +2,104 @@
   "items": [
     {
       "id": "no-model-write",
-      "claim": "Writes are never made by the model: a human approval is bound to the exact action and the result is read back from the ledger.",
+      "claim": "Models propose material changes. Deterministic controls authorize and execute them. Where policy requires human approval, it is bound to the exact action.",
       "view": "capabilities",
       "catalog_ref": "Dispatcher",
       "evidence_kind": [
         "source-inspected",
         "recording"
       ],
-      "label": "Open Dispatcher"
+      "label": "Open Dispatcher",
+      "evidence_refs": [
+        {
+          "repo": "e2a-orchestration",
+          "path": "e2a_orchestration/dispatch.py",
+          "label": "Dispatcher contract",
+          "evidence_kind": "source-inspected",
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/recordings/assistant_standins.json",
+          "label": "Assistant standins recording",
+          "evidence_kind": "recording"
+        }
+      ]
     },
     {
       "id": "bounded-loop",
-      "claim": "Agent loops are bounded by a per-turn budget for calls, tokens, cost and time.",
+      "claim": "Adaptive evidence turns use a budget for calls, tokens, cost and time.",
       "view": "capabilities",
       "catalog_ref": "TurnBudget",
       "evidence_kind": [
         "source-inspected"
       ],
-      "label": "Open TurnBudget"
+      "label": "Open TurnBudget",
+      "evidence_refs": [
+        {
+          "repo": "e2a-framework",
+          "path": "reference/e2a/adaptive.py",
+          "label": "TurnBudget contract",
+          "evidence_kind": "source-inspected",
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+        }
+      ]
     },
     {
       "id": "versioned-caps",
-      "claim": "Business capabilities are versioned contracts with explicit grants.",
+      "claim": "Versioned capability contracts are resolved with explicit implementation grants.",
       "view": "capabilities",
       "catalog_ref": "CapabilityRegistry",
       "evidence_kind": [
         "source-inspected"
       ],
-      "label": "Open CapabilityRegistry"
+      "label": "Open CapabilityRegistry",
+      "evidence_refs": [
+        {
+          "repo": "e2a-framework",
+          "path": "reference/e2a/capability_resolution.py",
+          "label": "Capability registry and resolver",
+          "evidence_kind": "source-inspected",
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+        }
+      ]
     },
     {
       "id": "vendor-neutral",
-      "claim": "The framework stays vendor-neutral; LangChain lives in an optional extension.",
+      "claim": "E2A core stays vendor-neutral. The optional orchestration extension integrates LangChain.",
       "view": "capabilities",
       "catalog_ref": "GovernedChatModel",
       "evidence_kind": [
         "source-inspected"
       ],
-      "label": "Open GovernedChatModel"
+      "label": "Open GovernedChatModel",
+      "evidence_refs": [
+        {
+          "repo": "e2a-orchestration",
+          "path": "pyproject.toml",
+          "label": "Optional integration manifest",
+          "evidence_kind": "source-inspected",
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+        }
+      ]
     },
     {
       "id": "offline-scaffold",
-      "claim": "Application scaffolds are generated and tested offline.",
+      "claim": "This scaffold example was generated and tested offline.",
       "view": "build",
       "catalog_ref": null,
       "evidence_kind": [
         "offline-test"
       ],
-      "label": "Open Build walkthrough"
+      "label": "Open Build walkthrough",
+      "evidence_refs": [
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/studio/build_verification.txt",
+          "label": "Offline scaffold transcript (Showcase main)",
+          "evidence_kind": "offline-test"
+        }
+      ]
     }
   ]
 }

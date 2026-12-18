@@ -1,6 +1,11 @@
 name: verify-sources
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -9,28 +14,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Read pins
-        id: pins
+      - name: Check out immutable source pins and verify references
         run: |
           python - << 'PY'
-          import json
-          pins = json.load(open("data/studio/studio_pins.json"))
-          print(f"e2a={pins['e2a_framework']['commit']}")
-          print(f"orch={pins['e2a_orchestration']['commit']}")
-          print(f"a2c={pins['a2c_framework']['commit']}")
+          import json, subprocess, sys
+          from pathlib import Path
+          from tools.verify_studio_sources import CHECKOUTS
+
+          manifest = json.loads(Path("data/studio/studio_pins.json").read_text())
+          command = [sys.executable, "tools/verify_studio_sources.py"]
+          for entry in manifest.values():
+              if not isinstance(entry, dict) or "repo" not in entry:
+                  continue
+              repo = entry["repo"]
+              directory = CHECKOUTS[repo.removeprefix("subhamviky/")]
+              subprocess.check_call(["git", "init", directory])
+              subprocess.check_call(["git", "-C", directory, "fetch", "--depth=1",
+                                     f"https://github.com/{repo}.git", entry["commit"]])
+              subprocess.check_call(["git", "-C", directory, "checkout", "--detach", "FETCH_HEAD"])
+              command += ["--" + directory, directory]
+          subprocess.check_call(command)
           PY
-      - name: Clone pins
-        run: |
-          python - << 'PY'
-          import json, subprocess
-          pins = json.load(open("data/studio/studio_pins.json"))
-          jobs = [
-              ("e2a", "https://github.com/subhamviky/e2a-framework.git", pins["e2a_framework"]["commit"]),
-              ("orch", "https://github.com/subhamviky/e2a-orchestration.git", pins["e2a_orchestration"]["commit"]),
-              ("a2c", "https://github.com/subhamviky/a2c-framework.git", pins["a2c_framework"]["commit"]),
-          ]
-          for name, url, sha in jobs:
-              subprocess.check_call(["git", "clone", "--filter=blob:none", url, name])
-              subprocess.check_call(["git", "-C", name, "checkout", sha])
-          PY
-      - run: python tools/verify_studio_sources.py --e2a e2a --orchestration orch --a2c a2c

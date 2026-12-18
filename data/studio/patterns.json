@@ -28,14 +28,20 @@
           "label": "LLMOnlyAgent",
           "repo": "e2a-framework",
           "path": "reference/e2a/agents.py",
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5",
+          "evidence_kind": "source-inspected"
+        },
+        {
+          "repo": "e2a-framework",
+          "path": "reference/e2a/llm.py",
+          "label": "Governed model service",
+          "evidence_kind": "source-inspected",
           "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
         }
       ],
-      "docs": "e2a-framework agents",
-      "tests_evidence": "Showcase agentic replay (explain path); framework offline tests at pin",
       "evidence_kind": [
         "source-inspected",
-        "offline-test"
+        "illustrative"
       ],
       "where_seen": "Not the primary finance demo. Use when the answer is already in the prompt.",
       "summary": "One model call is enough when the facts are already in the prompt."
@@ -60,14 +66,24 @@
       ],
       "source_refs": [
         {
-          "label": "Showcase matching",
+          "label": "Showcase matching (Showcase main)",
           "repo": "enterprise-agentic-showcase",
           "path": "showcase/matching.py",
-          "ref": "main"
+          "evidence_kind": "source-inspected"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "tests/test_app.py",
+          "label": "Showcase matching tests (main)",
+          "evidence_kind": "offline-test"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/recordings/cloud_scenario.json",
+          "label": "Cloud scenario recording",
+          "evidence_kind": "recorded-cloud"
         }
       ],
-      "docs": "Financial workflows what-if classification",
-      "tests_evidence": "test_matching_classification_and_csv_validation; workflow recording",
       "evidence_kind": [
         "offline-test",
         "recorded-cloud"
@@ -99,17 +115,30 @@
           "label": "AdaptiveEvidenceAgent",
           "repo": "e2a-orchestration",
           "path": "e2a_orchestration/adaptive/agents.py",
-          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31",
+          "evidence_kind": "source-inspected"
         },
         {
           "label": "Runtime tests",
           "repo": "e2a-orchestration",
           "path": "tests/test_runtime.py",
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31",
+          "evidence_kind": "offline-test"
+        },
+        {
+          "repo": "e2a-orchestration",
+          "path": "README.md",
+          "label": "Read-only integration docs",
+          "evidence_kind": "source-inspected",
           "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/recordings/adaptive_conversation.json",
+          "label": "Adaptive conversation recording",
+          "evidence_kind": "recording"
         }
       ],
-      "docs": "e2a-orchestration README \u2014 Read-only integration",
-      "tests_evidence": "orchestration offline runtime tests; showcase adaptive conversation recording",
       "evidence_kind": [
         "source-inspected",
         "offline-test",
@@ -147,20 +176,34 @@
           "label": "LocalAgentDelegate",
           "repo": "e2a-framework",
           "path": "reference/e2a/agent_invocation.py",
-          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5",
+          "evidence_kind": "source-inspected"
         },
         {
           "label": "LogicalRead",
           "repo": "e2a-orchestration",
           "path": "e2a_orchestration/tools/governed_tools.py",
-          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31",
+          "evidence_kind": "source-inspected"
+        },
+        {
+          "repo": "e2a-framework",
+          "path": "tests/test_agent_invocation.py",
+          "label": "Specialist invocation tests",
+          "evidence_kind": "offline-test",
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/recordings/engineering_aidlc.json",
+          "label": "Engineering aidlc recording",
+          "evidence_kind": "recording"
         }
       ],
-      "docs": "e2a-framework capability resolution; orchestration logical tools",
-      "tests_evidence": "orchestration test_logical_capabilities; showcase engineering AI-DLC adaptive turns",
       "evidence_kind": [
         "source-inspected",
-        "recording"
+        "recording",
+        "offline-test"
       ],
       "where_seen": "Engineering AI-DLC replay uses a bounded local repository specialist.",
       "summary": "Hand a bounded question to a local specialist and keep the parent in charge.",
@@ -173,8 +216,8 @@
     {
       "id": "governed-workflow",
       "title": "Governed material business workflow",
-      "business_requirement": "Execute a side-effecting operation once, with approval, idempotency and independent confirmation.",
-      "why_pattern": "Material writes must not live inside an adaptive read loop; Dispatcher + BaseWorkflow own claims and checkpoints.",
+      "business_requirement": "Perform a material change under policy with idempotency and authoritative confirmation.",
+      "why_pattern": "Separate the model proposal from authorization and deterministic execution.",
       "entry_point": "e2a_orchestration.dispatch.Dispatcher with application Binding to BaseWorkflow",
       "reusable_capabilities": [
         "BaseWorkflow",
@@ -185,7 +228,7 @@
       ],
       "relationships": "Trusted code builds Proposal facts; Dispatcher.submit/decide; workflow execute/resume; application readback.",
       "application_owns": "Operation schema, authorize, effect_key, readback, domain handlers inside workflow steps.",
-      "controls": "Four-eyes, digest binding, max_age, no self-approval, readback before CONFIRMED.",
+      "controls": "The pinned Dispatcher requires an approval stage, checks the reviewed digest and prevents self-approval on resume. Its configured readback verifies the outcome before confirmation. Ledger readback is the finance example.",
       "not_used": [
         "Model output as trusted proposal",
         "AdaptiveEvidenceAgent for the write itself"
@@ -195,26 +238,46 @@
           "label": "Dispatcher",
           "repo": "e2a-orchestration",
           "path": "e2a_orchestration/dispatch.py",
-          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31",
+          "evidence_kind": "source-inspected"
         },
         {
           "label": "BaseWorkflow",
           "repo": "e2a-framework",
           "path": "reference/e2a/workflows.py",
-          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5"
+          "ref": "33be4bf9010f65e815c36956c308d0ecdebf4fa5",
+          "evidence_kind": "source-inspected"
+        },
+        {
+          "repo": "e2a-orchestration",
+          "path": "README.md",
+          "label": "Proposal and approval boundary docs",
+          "evidence_kind": "source-inspected",
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+        },
+        {
+          "repo": "e2a-orchestration",
+          "path": "tests/test_dispatch.py",
+          "label": "Governed dispatch tests",
+          "evidence_kind": "offline-test",
+          "ref": "28433248a14cc5f420cd480f2fa3adaf5ea46c31"
+        },
+        {
+          "repo": "enterprise-agentic-showcase",
+          "path": "data/recordings/assistant_standins.json",
+          "label": "Assistant standins recording",
+          "evidence_kind": "recording"
         }
       ],
-      "docs": "e2a-orchestration proposal boundary; showcase governance and live approval flows",
-      "tests_evidence": "orchestration test_dispatch; showcase assistant_standins and live approval tests",
       "evidence_kind": [
         "source-inspected",
         "offline-test",
         "recording"
       ],
-      "where_seen": "Financial workflows and Governance: propose, second-person approval, one ledger posting.",
-      "summary": "A material change goes through approval, then a workflow, then a readback.",
+      "where_seen": "The finance replay shows independent approval and one confirmed ledger posting.",
+      "summary": "Trusted code authorizes and executes the proposed action, then confirms the outcome.",
       "replay": {
-        "page": "/financial-workflows",
+        "page": "/workflows",
         "tab": null,
         "label": "Financial workflows"
       }
