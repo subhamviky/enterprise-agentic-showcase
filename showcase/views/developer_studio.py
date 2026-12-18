@@ -95,15 +95,8 @@ def _release_strip(pins: dict) -> None:
 TOUR_DOT = """
 digraph family {
   rankdir=LR;
-  node [shape=box, style=rounded];
-  subgraph cluster_build { label="Build-time"; P0; G2C; A2C; }
-  subgraph cluster_run { label="Runtime"; E2A; Orch; }
-  subgraph cluster_ctrl { label="Controls"; Identity; Approval; Idempotency; }
-  P0 -> G2C -> A2C -> E2A;
-  E2A -> Orch;
-  E2A -> Identity;
-  E2A -> Approval;
-  E2A -> Idempotency;
+  node [shape=box, style=rounded, fontsize=10, height=0.35];
+  P0 -> G2C -> A2C -> E2A -> Orch;
 }
 """
 
@@ -127,8 +120,6 @@ def _on_pattern_change() -> None:
 def render_tour(pins: dict) -> None:
     st.markdown("### Governed AI agents for the enterprise: E2A runs them, A2C builds them.")
     st.markdown("Explore what each framework does, how the pieces fit, and where the evidence is. Read-only, no sign-in.")
-    st.graphviz_chart(TOUR_DOT, width="stretch")
-    st.caption("Build-time produces the shell. Runtime executes it. Controls stay outside the model.")
 
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -150,12 +141,21 @@ def render_tour(pins: dict) -> None:
             st.query_params["view"] = "build"
             st.rerun()
 
+    st.graphviz_chart(TOUR_DOT, width="stretch")
+    st.caption("Build-time produces the shell. Runtime executes it.")
+
     st.markdown("### What this demonstrates")
     for item in _demonstrates().get("items", []):
-        target = item.get("view") or "tour"
-        href = f"/developer-studio?view={target}"
-        st.markdown(f"- {item['claim']} [Open]({href})")
+        st.markdown(item["claim"])
         _chips(item.get("evidence_kind"))
+        label = item.get("label") or "Open"
+        if st.button(label, key=f"demo_{item['id']}"):
+            st.query_params["view"] = item.get("view") or "tour"
+            if item.get("catalog_ref"):
+                st.query_params["q"] = item["catalog_ref"]
+            else:
+                st.query_params.pop("q", None)
+            st.rerun()
 
     st.markdown("### Follow one example")
     st.markdown(
@@ -199,6 +199,10 @@ def render_tour(pins: dict) -> None:
 def render_capabilities(catalog: dict, pins: dict) -> None:
     st.markdown("Curated symbols, grouped by purpose. Each entry is verified in its owning repository at the pin.")
     entries = [e for g in catalog.get("groups", []) for e in g.get("entries", [])]
+    q_param = (st.query_params.get("q") or "").strip()
+    if q_param and st.session_state.get("_studio_q_applied") != q_param:
+        st.session_state["studio_cap_search"] = q_param
+        st.session_state["_studio_q_applied"] = q_param
     query = st.text_input("Search", placeholder="Search symbols, e.g. Dispatcher, approval, budget", key="studio_cap_search")
     categories = ["All"] + sorted({e.get("category") or "other" for e in entries})
     category = st.selectbox("Category", categories, index=0, key="studio_cap_category")
@@ -336,11 +340,10 @@ def render_build(pins: dict) -> None:
             f"A2C `{prov.get('a2c_tag')}` at `{str(prov.get('a2c_commit', ''))[:12]}`. "
             f"Request sha256 `{prov.get('request_sha256', '—')}`. {prov.get('generated_tests', '')}"
         )
-        transcript = DATA / "build_verification.txt"
-        if transcript.exists():
-            st.markdown("[Reproduction transcript](data/studio/build_verification.txt)")
-        else:
-            st.caption("Reproduction transcript not committed.")
+        st.link_button(
+            "Reproduction transcript",
+            "https://github.com/subhamviky/enterprise-agentic-showcase/blob/main/data/studio/build_verification.txt",
+        )
     st.markdown("**Validated request** (from pinned A2C example path)")
     st.code(json.dumps(fixture.get("request", {}), indent=2), language="json")
     st.markdown("**Local CLI (documentation only)**")
@@ -396,7 +399,6 @@ def main() -> None:
         on_change=_on_view_change,
     )
     view = st.session_state["studio_view_radio"]
-    _evidence_key()
     if view == "tour":
         render_tour(pins)
     elif view == "capabilities":
@@ -405,6 +407,7 @@ def main() -> None:
         render_patterns(pins)
     else:
         render_build(pins)
+    _evidence_key()
 
 
 main()
