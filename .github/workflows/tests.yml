@@ -12,3 +12,18 @@ jobs:
           python-version: "3.12"
       - run: pip install "streamlit>=1.40" pytest
       - run: python -m pytest -q tests
+
+  live-offline:
+    runs-on: ubuntu-latest
+    env:
+      E2A_PROVIDER_PROFILE: simulated
+      GENAI_STATE_BACKEND: memory
+      GENAI_EXCEPTION_CAPABILITY: legacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-live.txt pytest
+      - run: python -c "from genai_assistant_service.services.assistant import AssistantService; from genai_assistant_service.standins.landscape import Landscape; from genai_assistant_service.tools.catalog import tools"
+      - run: python -m pytest -q tests/test_app.py -k live

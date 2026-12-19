@@ -74,7 +74,7 @@ pip install -r requirements-live.txt
 streamlit run app.py
 ```
 
-Needs Python 3.12+ and access to GitHub. This installs the assistant at the verified R4 merge commit. It runs inside the app against
+Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `6f50bd303957a934cfc8579717248eba3f403e10`, which adopts E2A v1.18.0 and optional orchestration v0.4.1 and managed providers v0.2.7. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. It runs inside the app against
 synthetic stand-in services and a simulated model, in memory and per session. Without it the live page explains how to
 enable it and everything else works. A hosted read-only copy has no live page for the same reason.
 
@@ -110,8 +110,7 @@ change IDs, developer identifiers, raw source and provider request data.
 
 ## Documentation and evidence authority
 
-Developer Studio links framework symbols to its immutable pins. Its release
-strip shows the runtime and generation sets separately. The Finance replay,
+Developer Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.18.0, orchestration v0.4.1, managed providers v0.2.7, and the released reusable capabilities (`PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
 Engineering AI-DLC replay and scaffold transcript retain the versions and
 conditions of the recorded runs. Treat Showcase links as reading paths
 into owning-repository documentation.

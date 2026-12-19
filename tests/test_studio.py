@@ -366,3 +366,23 @@ def test_tour_diagram_defaults_to_large_and_can_be_resized():
     assert not at.exception, at.exception
     assert at.slider(key="studio_diagram_width").value == 620
     assert at.radio(key="studio_view_radio").value == "tour"
+
+
+def test_current_reuse_is_separate_from_historical_studio_snapshot():
+    import json
+    current = json.loads((DATA / "current_reuse.json").read_text(encoding="utf-8"))
+    historical = json.loads((DATA / "studio_pins.json").read_text(encoding="utf-8"))
+    assert current["releases"]["e2a"] == "v1.18.0"
+    assert current["releases"]["orchestration"] == "v0.4.1"
+    assert current["releases"]["managed_providers"] == "v0.2.7"
+    assert historical["generated_at"] == "2026-12-18"
+    assert historical["e2a_framework"]["tag"] == "v1.17.0"
+    assert {c["title"] for c in current["capabilities"]} == {
+        "PagedIndex", "build_profile_llm", "Shared Gemini request builder", "Existing abstract-class lifecycles"
+    }
+    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
+    assert not at.exception, at.exception
+    assert any(h.value == "Current shared framework capabilities" for h in at.subheader)
+    assert any("v1.18.0" in c.value and "v0.4.1" in c.value and "v0.2.7" in c.value for c in at.caption)
+    assert any("PagedIndex" in m.value for m in at.markdown)
+    assert any("historical" in e.label.lower() for e in at.expander)

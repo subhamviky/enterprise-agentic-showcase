@@ -1,0 +1,82 @@
+{
+  "checked_at": "2026-12-19",
+  "scope": "Released reference implementation and source-inspected consumer adoption. Not a new replay, live cloud run or proof of production readiness.",
+  "releases": {
+    "e2a": "v1.18.0",
+    "orchestration": "v0.4.1",
+    "managed_providers": "v0.2.7",
+    "adapter_package": "1.13.0",
+    "java_packages": "1.11.0"
+  },
+  "compatibility_url": "https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md",
+  "capabilities": [
+    {
+      "title": "PagedIndex",
+      "technique": "Composition and dependency injection",
+      "description": "One shared index receives a transactional store. Existing CAS, persisted keys and page shape stay compatible.",
+      "consumers": "Order-to-cash and settlement audit retain their historical import paths through re-exports.",
+      "source": "https://github.com/subhamviky/e2a-framework/blob/02aa82b224266148a6b4fd6b922b690b17721d87/reference/e2a/paged_index.py",
+      "evidence": [
+        {
+          "label": "Order-to-cash adoption",
+          "url": "https://github.com/subhamviky/order-to-cash-agentic-ai/pull/33"
+        },
+        {
+          "label": "Settlement audit adoption",
+          "url": "https://github.com/subhamviky/financial-settlement-platform/pull/35"
+        }
+      ]
+    },
+    {
+      "title": "build_profile_llm",
+      "technique": "Factory and dependency injection",
+      "description": "The framework resolves the provider profile and builds the service. The caller supplies simulated behavior and an optional provider binder.",
+      "consumers": "Order-to-cash, reconciliation and settlement audit delegate provider initialization; the finance assistant keeps its own bindings.",
+      "source": "https://github.com/subhamviky/e2a-framework/blob/02aa82b224266148a6b4fd6b922b690b17721d87/reference/e2a/model_bootstrap.py",
+      "evidence": [
+        {
+          "label": "Reconciliation adoption",
+          "url": "https://github.com/subhamviky/payment-reconciliation-engine/pull/32"
+        },
+        {
+          "label": "Order-to-cash adoption",
+          "url": "https://github.com/subhamviky/order-to-cash-agentic-ai/pull/33"
+        },
+        {
+          "label": "Settlement audit adoption",
+          "url": "https://github.com/subhamviky/financial-settlement-platform/pull/35"
+        }
+      ]
+    },
+    {
+      "title": "Shared Gemini request builder",
+      "technique": "Shared function with provider variant",
+      "description": "Vertex and Developer API construct requests through one private builder, with Vertex-only fields omitted for the API. Public service classes and constructors stay.",
+      "consumers": "Vertex and Gemini API adapters; normal valid request payloads are characterized in provider tests.",
+      "source": "https://github.com/subhamviky/e2a-managed-providers/blob/4a9a9d80f5f1a806144a05d5c1d324959e44ceb3/e2a_managed/providers/google_vertex/llm_service.py",
+      "evidence": [
+        {
+          "label": "Gemini builder decision",
+          "url": "https://github.com/subhamviky/e2a-managed-providers/pull/47"
+        },
+        {
+          "label": "Hook-order characterization",
+          "url": "https://github.com/subhamviky/e2a-managed-providers/pull/50"
+        }
+      ]
+    },
+    {
+      "title": "Existing abstract-class lifecycles",
+      "technique": "Template Method and contracts",
+      "description": "Retain common governed agent, workflow and LLM lifecycles. Extract independent functionality only when reuse is demonstrated.",
+      "consumers": "Existing application agents and workflows retain their extension points and governance contracts.",
+      "source": "https://github.com/subhamviky/e2a-framework/blob/02aa82b224266148a6b4fd6b922b690b17721d87/reference/e2a/llm.py",
+      "evidence": [
+        {
+          "label": "No-change decisions",
+          "url": "https://github.com/subhamviky/e2a-framework/blob/main/docs/engineering/adr/0014-reusability-no-change-decisions.md"
+        }
+      ]
+    }
+  ]
+}

@@ -92,12 +92,35 @@ def _links(refs: list[dict]) -> None:
         st.markdown(f"[{label}]({evidence_url(ref)}) · {_evidence_badge(ref['evidence_kind'])}")
 
 
+def _current_reuse() -> None:
+    """Current release adoption is separate from the immutable Studio catalog."""
+    current = _load_json("current_reuse.json")
+    releases = current["releases"]
+    st.subheader("Current shared framework capabilities")
+    st.caption(
+        f"Checked {current['checked_at']}: E2A {releases['e2a']} · "
+        f"orchestration {releases['orchestration']} · managed providers {releases['managed_providers']}. "
+        f"Adapter package {releases['adapter_package']}; Java packages {releases['java_packages']}."
+    )
+    st.caption(current["scope"])
+    st.markdown(f"[Canonical compatibility guide]({current['compatibility_url']})")
+    with st.expander("How the reusable techniques are applied"):
+        for capability in current["capabilities"]:
+            st.markdown(f"**{capability['title']} — {capability['technique']}**")
+            st.write(capability["description"])
+            st.caption(capability["consumers"])
+            st.markdown(f"[Released source]({capability['source']})")
+            for item in capability["evidence"]:
+                st.markdown(f"[{item['label']}]({item['url']})")
+
+
 def _release_strip(pins: dict) -> None:
     e2a = pins.get("e2a_framework", {})
     a2c = pins.get("a2c_framework", {})
     orch = pins.get("e2a_orchestration", {})
     managed = pins.get("e2a_managed_providers", {})
-    with st.expander("Verified release pins (secondary)", expanded=False):
+    with st.expander("Verified Studio source snapshot (historical)", expanded=False):
+        st.caption(f"Snapshot dated {pins.get('generated_at', 'unknown')}; not the current release matrix.")
         st.caption(
             f"E2A `{e2a.get('tag', '?')}` (`{str(e2a.get('commit', ''))[:12]}…`) · "
             f"orchestration `{orch.get('version', '?')}` (`{str(orch.get('commit', ''))[:12]}…`) · "
@@ -467,6 +490,7 @@ def main() -> None:
     if view != "capabilities":
         _clear_applied_search()
     if view == "tour":
+        _current_reuse()
         render_tour(pins)
     elif view == "capabilities":
         render_capabilities(catalog, pins)
