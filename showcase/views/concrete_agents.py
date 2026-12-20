@@ -82,8 +82,8 @@ STEPS = [
         "owner": "A2A SDK server/client + finance specialist",
         "purpose": "Exchange a complete synthetic investigation through standard A2A protocol components.",
         "actions": ["Discover Agent Card", "Send SDK message", "Return only nonzero discrepancy findings, not every invoice"],
-        "failure": "Invalid request shape is rejected; authentication and durable task controls are not implemented.",
-        "evidence": "Initial SDK loopback interoperability passed. Expanded isolation assertions introduced a CI failure awaiting correction; no production identity.",
+        "failure": "Invalid requests and unauthorized JWT callers are rejected in local tests; durable task persistence and deployment remain unverified.",
+        "evidence": "Official SDK loopback and signed-JWT authenticated client/server tests passed in concrete-agent CI; no deployed A2A service.",
         "path": "examples/concrete_agents/a2a_sdk_client.py",
     },
     {
@@ -123,12 +123,12 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
-st.info("Evidence: A2A SDK loopback interoperability passed after PR #62. The expanded isolation test merged in PR #64 currently has a failing assertion; PR #65 proposes the correction. Check current CI before claiming the latest main branch is green.")
+st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit 763595ae (PR #82). This includes local SDK interoperability, signed-JWT authentication tests, and E2A capability-registry integration with offline specialist/MCP/direct alternatives. No live managed gateway or deployed A2A runtime is claimed.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
     "Run the examples and tests locally from the "
     "[concrete-agent guide](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents). "
     "Official A2A SDK loopback interoperability passed in CI. Deployed managed MCP, a provisioned "
-    "Bedrock Knowledge Base, live Claude inference, durable A2A task state and production identity "
+    "Bedrock Knowledge Base, live Claude inference, durable A2A task state and deployed identity "
     "validation remain separate evidence gates."
 )
