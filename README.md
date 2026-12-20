@@ -1,5 +1,7 @@
 # Enterprise Agentic Showcase
 
+**Start here:** [Portfolio architecture and documentation map](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md) — role-based reading paths, framework/application boundaries, design documents, PDFs and evidence limitations.
+
 **Concrete agent engineering:** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
 **Concrete agent tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents
