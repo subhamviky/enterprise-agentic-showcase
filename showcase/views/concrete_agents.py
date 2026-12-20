@@ -81,9 +81,9 @@ STEPS = [
         "title": "8. Official A2A SDK delegation",
         "owner": "A2A SDK server/client + finance specialist",
         "purpose": "Exchange a complete synthetic investigation through standard A2A protocol components.",
-        "actions": ["Discover Agent Card", "Send SDK message", "Return read-only specialist findings"],
+        "actions": ["Discover Agent Card", "Send SDK message", "Return only nonzero discrepancy findings, not every invoice"],
         "failure": "Invalid request shape is rejected; authentication and durable task controls are not implemented.",
-        "evidence": "Loopback SDK interoperability CI passed; no public deployment or production identity.",
+        "evidence": "Initial SDK loopback interoperability passed. Expanded isolation assertions introduced a CI failure awaiting correction; no production identity.",
         "path": "examples/concrete_agents/a2a_sdk_client.py",
     },
     {
@@ -123,7 +123,7 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
-st.success("GitHub Actions: concrete-agent offline contracts and A2A SDK compatibility passed on e2a-managed-providers main after PR #62.")
+st.info("Evidence: A2A SDK loopback interoperability passed after PR #62. The expanded isolation test merged in PR #64 currently has a failing assertion; PR #65 proposes the correction. Check current CI before claiming the latest main branch is green.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
     "Run the examples and tests locally from the "
