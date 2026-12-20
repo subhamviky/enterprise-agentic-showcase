@@ -1,6 +1,6 @@
 # Enterprise Agentic Showcase
 
-**Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
+**Concrete agent engineering (new):** [five runnable synthetic scenarios](https://github.com/subhamviky/e2a-managed-providers/tree/feature/concrete-agent-scenarios-20261220/examples/concrete_agents) · [architecture and production-readiness matrix](https://github.com/subhamviky/e2a-managed-providers/blob/feature/concrete-agent-scenarios-20261220/docs/design/CONCRETE_AGENT_ENGINEERING.md). These are offline executable examples, not hosted live provider calls. The hosted showcase remains unchanged; integration as a replay page is a separate follow-up.\n\n**Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
 **E2A & A2C Developer Studio:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
 **Finance GenAI Assistant — Interactive Replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=adaptive
 **Engineering AI-DLC replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=engineering
