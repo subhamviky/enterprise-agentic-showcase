@@ -19,6 +19,7 @@ pages = [
         url_path="developer-studio",
     ),
     st.Page("showcase/views/workflows.py", title="Financial workflows", icon=":material/payments:"),
+    st.Page("showcase/views/concrete_agents.py", title="Concrete agent engineering", icon=":material/hub:", url_path="concrete-agents"),
     st.Page(
         "showcase/views/agentic.py",
         title="Agentic AI scenarios",
