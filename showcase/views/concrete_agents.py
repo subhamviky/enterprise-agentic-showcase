@@ -60,7 +60,34 @@ STEPS = [
         "path": "examples/concrete_agents/remote_delegation.py",
     },
     {
-        "title": "6. Deterministic approval boundary",
+        "title": "6. Native Claude reasoning",
+        "owner": "Anthropic Messages SDK + application-owned financial invariants",
+        "purpose": "Obtain an LLM discrepancy proposal and independently verify its financial conclusion.",
+        "actions": ["Bound evidence and output tokens", "Request structured model analysis", "Recalculate discrepancy deterministically"],
+        "failure": "Wrong invoice, fabricated amount, malformed output or truncated response is rejected.",
+        "evidence": "Native SDK call path; offline fake-client tests passed in CI. Live inference not verified.",
+        "path": "examples/concrete_agents/claude_reasoning.py",
+    },
+    {
+        "title": "7. Bedrock Knowledge Bases retrieval",
+        "owner": "AWS managed retrieval API + application evidence checks",
+        "purpose": "Retrieve finance policy chunks from an existing managed vector Knowledge Base.",
+        "actions": ["Apply tenant metadata filter", "Bound top-K", "Validate returned tenant, version and active status"],
+        "failure": "Cross-tenant evidence and oversized chunks are rejected; no-hit remains insufficient evidence.",
+        "evidence": "Boto3 API-shaped integration and offline tests passed in CI; no live Knowledge Base verified.",
+        "path": "examples/concrete_agents/bedrock_kb_rag.py",
+    },
+    {
+        "title": "8. Official A2A SDK delegation",
+        "owner": "A2A SDK server/client + finance specialist",
+        "purpose": "Exchange a complete synthetic investigation through standard A2A protocol components.",
+        "actions": ["Discover Agent Card", "Send SDK message", "Return read-only specialist findings"],
+        "failure": "Invalid request shape is rejected; authentication and durable task controls are not implemented.",
+        "evidence": "Loopback SDK interoperability CI passed; no public deployment or production identity.",
+        "path": "examples/concrete_agents/a2a_sdk_client.py",
+    },
+    {
+        "title": "9. Deterministic approval boundary",
         "owner": "Application rules + existing E2A governance for real execution",
         "purpose": "Prevent probabilistic reasoning from directly authorizing financial writes.",
         "actions": ["Check discrepancies", "Require independent approval", "Return proposal only"],
@@ -96,10 +123,12 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
+st.success("GitHub Actions: concrete-agent offline contracts and A2A SDK compatibility passed on e2a-managed-providers main after PR #62.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
     "Run the examples and tests locally from the "
     "[concrete-agent guide](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents). "
-    "Standards-based A2A, deployed managed MCP, managed vector RAG and live provider "
+    "Official A2A SDK loopback interoperability passed in CI. Deployed managed MCP, a provisioned "
+    "Bedrock Knowledge Base, live Claude inference, durable A2A task state and production identity "
     "validation remain separate evidence gates."
 )
