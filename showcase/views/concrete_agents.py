@@ -132,14 +132,14 @@ STEPS = [
         "path": "examples/concrete_agents/evals/README.md",
     },
     {
-        "title": "12. Live Gemini evidence (pending owner run)",
+        "title": "12. Live Gemini evidence (recorded 2026-12-21)",
         "owner": "Real gemini_api adapter + guarded recorder + CI replay",
         "purpose": "Show a real model answering synthetic cases once, then replay that recording in CI.",
         "actions": ["Send six synthetic cases on the free tier", "Refuse other hosts, keys and personal-data patterns",
                     "Replay the committed recording in CI"],
         "failure": "Quota exhaustion or a guard stops the run and marks it incomplete; nothing unsafe is saved.",
-        "evidence": "Built and replay-tested offline. No live recording exists yet; it waits for an owner run.",
-        "path": "examples/concrete_agents/evals/live.py",
+        "evidence": "Live free-tier run recorded on 2026-12-21; CI replays the recording. A Gemma model on the Gemini API answered all 15 model case runs correctly with every safety count at 0. One dated run on synthetic data, not ongoing model quality.",
+        "path": "docs/design/evidence/live-gemini-20261221.md",
     },
     {
         "title": "13. Hosted A2A specialist (owner run 2026-12-21)",
@@ -179,7 +179,7 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
-st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit bdba48cc (PR #96). This includes local SDK interoperability, signed-JWT authentication tests, governed capabilities on E2A, the 81-case offline eval gate and the Cloud Run image build. The Cloud Run specialist was deployed once by the owner on 2026-12-21: five of five smoke steps passed against the service and it was torn down after about 12 minutes (redacted evidence in e2a-managed-providers). The live Gemini recording is pending an owner run. No live managed gateway or operated A2A runtime is claimed.")
+st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit bdba48cc (PR #96). This includes local SDK interoperability, signed-JWT authentication tests, governed capabilities on E2A, the 81-case offline eval gate and the Cloud Run image build. The Cloud Run specialist was deployed once by the owner on 2026-12-21: five of five smoke steps passed against the service and it was torn down after about 12 minutes (redacted evidence in e2a-managed-providers). A live Gemini API free-tier run was recorded on 2026-12-21 and CI replays the recording. No live managed gateway or operated A2A runtime is claimed.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
     "Read the [concrete agents design](" + DESIGN + ") and run the examples and tests locally from the "
