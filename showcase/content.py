@@ -23,8 +23,13 @@ PROJECTS = [
 PORTFOLIO_URL = "https://subhamviky.github.io/subhamviky/"
 PROFILE_URL = "https://github.com/subhamviky"
 # The one professional positioning, worded exactly as on the GitHub profile and the portfolio.
-PROFESSIONAL_AGENTIC_AI_WORK = ("Leading the design and development of AI agents that connect existing SAP Charge Management platform capabilities to S"
-                                "AP based agentic workflows. This extends my established enterprise platform responsibility into AI-enabled integration, applying production engineering rigor, governed execution, and hands-on Agentic AI knowledge.")
+PROFESSIONAL_AGENTIC_AI_WORK = ("Leading the agent creation for the core charges modules in SAP Transportation "
+                                "Management (SAP TM).")
+POSITIONING = ("Agentic AI is the next consumption layer after native UI and APIs. It keeps every distributed-systems "
+               "challenge (retries, idempotency, consistency across services) and adds new ones from probabilistic "
+               "behaviour. As long-term custodian of charge calculation in SAP TM, I have kept transactional and ledger "
+               "consistency as consumption moved from native UI to APIs, and I now carry the same guarantees into "
+               "agent-based consumption.")
 
 ROLE_PATHS = [
     {"role": "Customer-facing applied AI / FDE / solutions architect",
