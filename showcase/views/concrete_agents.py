@@ -142,14 +142,14 @@ STEPS = [
         "path": "examples/concrete_agents/evals/live.py",
     },
     {
-        "title": "13. Hosted A2A specialist (pending owner run)",
+        "title": "13. Hosted A2A specialist (owner run 2026-12-21)",
         "owner": "Cloud Run packaging + JWT gate + owner-run scripts",
         "purpose": "Run the authenticated A2A specialist outside a test process at zero spend.",
         "actions": ["Build a hash-pinned, non-root image", "Refuse to start without identity settings",
                     "Deploy, smoke-test, capture evidence and tear down"],
         "failure": "Missing or invalid token gets 401; oversized bodies get 413; misconfiguration refuses to start.",
-        "evidence": "Image built and checked in CI. Deployment waits for an owner run.",
-        "path": "deploy/gcp/cloudrun/README.md",
+        "evidence": "Image built and checked in CI. Deployed once to Cloud Run on 2026-12-21 with synthetic data: all five smoke steps passed against the service (401 without a token, 401 with a forged token, alpha evidence with no writes, cross-tenant rejection, 413), then torn down after about 12 minutes. One run, not an operated service.",
+        "path": "docs/design/evidence/cloud-run-20261221/README.md",
     },
 ]
 choice = st.selectbox("Explore an implementation step", list(range(len(STEPS))),
@@ -179,7 +179,7 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
-st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit bdba48cc (PR #96). This includes local SDK interoperability, signed-JWT authentication tests, governed capabilities on E2A, the 81-case offline eval gate and the Cloud Run image build. The live Gemini recording and the Cloud Run deployment are pending an owner run. No live managed gateway or deployed A2A runtime is claimed.")
+st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit bdba48cc (PR #96). This includes local SDK interoperability, signed-JWT authentication tests, governed capabilities on E2A, the 81-case offline eval gate and the Cloud Run image build. The Cloud Run specialist was deployed once by the owner on 2026-12-21: five of five smoke steps passed against the service and it was torn down after about 12 minutes (redacted evidence in e2a-managed-providers). The live Gemini recording is pending an owner run. No live managed gateway or operated A2A runtime is claimed.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
     "Read the [concrete agents design](" + DESIGN + ") and run the examples and tests locally from the "

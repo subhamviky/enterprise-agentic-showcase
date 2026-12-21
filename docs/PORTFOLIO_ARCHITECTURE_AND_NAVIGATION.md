@@ -69,7 +69,7 @@
 - [Managed MCP test](https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/main/genai-assistant-service/tests/test_managed_mcp_capability.py) exercises the actual `BearerGatewayTool` adapter against an HTTP mock, verifying tool-call shape, tenant propagation, authentication, typed projection and denial.
 - [Adaptive CI](https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/main/.github/workflows/genai-assistant-service-ci.yml) installs the optional managed/orchestration dependencies and explicitly requires both managed MCP tests to pass.
 - The [concrete agents](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENTS_DESIGN.md) run governed capabilities through E2A's capability registry, with one MCP session per tenant and quote-span grounded answers. An 81-case offline eval gate (golden and prompt-injection) runs in CI.
-- A live Gemini API free-tier recording and a Cloud Run deployment of the authenticated A2A specialist are built and tested offline; both are **pending an owner run**.
+- The authenticated A2A specialist was deployed once to Cloud Run by the owner on 2026-12-21: five of five smoke steps passed against the service, then it was torn down ([redacted evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/evidence/cloud-run-20261221/README.md)). A live Gemini API free-tier recording is built and tested offline and is **pending an owner run**.
 - **Not proven by those tests:** an externally deployed managed MCP gateway, live provider credentials, production throughput or enterprise operating history. Other finance consumers use E2A primitives but do not all require dynamic capability selection.
 
 ## How to interpret the design
