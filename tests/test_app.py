@@ -111,7 +111,8 @@ def test_workflow_what_if_limit_changes_outcomes():
 
 NAV_PAGES = ["showcase/views/overview.py", "showcase/views/developer_studio.py",
              "showcase/views/workflows.py", "showcase/views/agentic.py",
-             "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py"]
+             "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py",
+             "showcase/views/concrete_agents.py"]
 
 
 @pytest.mark.parametrize("page", NAV_PAGES)
@@ -230,3 +231,24 @@ def test_frameworks_page_links_to_distinct_studio_and_finance_destinations():
     assert links["Open Developer Studio"] == "/developer-studio"
     assert links["Open Finance Assistant replay"] == "/agentic-ai-scenarios?tab=adaptive"
     assert links["Architecture journey"].endswith("/docs/architecture-journey/README.md")
+
+
+def test_concrete_agents_page_offers_three_role_paths_and_labels_pending_evidence():
+    at = AppTest.from_file(str(ROOT / "showcase/views/concrete_agents.py"), default_timeout=30).run()
+    assert not at.exception, at.exception
+    text = " ".join(m.value for m in at.markdown)
+    for role in ("Customer-facing applied AI", "Agentic AI platform architect",
+                 "Commerce, billing or payments platform architect"):
+        assert role in text
+    titles = at.selectbox[0].options
+    assert len(titles) == 13
+    pending = [t for t in titles if "pending owner run" in t]
+    assert len(pending) == 2                                   # live Gemini and Cloud Run are not claimed
+    info = " ".join(i.value for i in at.info)
+    assert "pending an owner run" in info and "production" not in info.lower()
+
+
+def test_overview_links_each_role_path():
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    text = " ".join(m.value for m in at.markdown)
+    assert "Choose a path by role" in text

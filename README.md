@@ -4,6 +4,8 @@
 
 **Start here:** [Portfolio architecture and documentation map](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md) — role-based reading paths, framework/application boundaries, design documents, PDFs and evidence limitations.
 
+**By target role:** [customer-facing applied AI / FDE](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (concrete agents and the Finance GenAI Assistant) · [agentic AI platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (the E2A family and its consumers) · [commerce, billing or payments platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (ledger, settlement and reconciliation).
+
 **Concrete agent engineering:** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
 **Concrete agent tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents

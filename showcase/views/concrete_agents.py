@@ -13,6 +13,22 @@ st.write(
 )
 
 BASE = "https://github.com/subhamviky/e2a-managed-providers/blob/main/"
+DESIGN = BASE + "docs/design/CONCRETE_AGENTS_DESIGN.md"
+
+st.subheader("Start here by role")
+r1, r2, r3 = st.columns(3)
+with r1, st.container(border=True):
+    st.markdown("**Customer-facing applied AI / forward deployed engineer**")
+    st.write("Business case, use cases and requirements, then the evals, threat model and evidence ledger.")
+    st.link_button("Business case and use cases", DESIGN + "#1-business-case-and-motivation")
+with r2, st.container(border=True):
+    st.markdown("**Agentic AI platform architect**")
+    st.write("Ownership split, implementation map on E2A, decisions and the owner-run deployment kit.")
+    st.link_button("Ownership and implementation map", DESIGN + "#4-high-level-design-and-ownership")
+with r3, st.container(border=True):
+    st.markdown("**Commerce, billing or payments platform architect**")
+    st.write("Data contracts, task lifecycle, failure taxonomy and the deterministic approval boundary.")
+    st.link_button("Data contracts and failures", DESIGN + "#111-data-contracts-and-trust-boundaries")
 STEPS = [
     {
         "title": "1. Goal and specialist agent",
@@ -95,6 +111,46 @@ STEPS = [
         "evidence": "Offline deterministic fixture, not a durable ledger transaction.",
         "path": "examples/concrete_agents/agents.py",
     },
+    {
+        "title": "10. Governed capabilities on E2A",
+        "owner": "E2A capability registry, budgets and RAG pipeline + application contracts",
+        "purpose": "Run each capability through verified identity, explicit grants and a shared turn budget.",
+        "actions": ["Dispatch through the E2A capability registry", "Give each tenant its own MCP session and token",
+                    "Answer policy questions only with exact quotes from cited, retrieved documents"],
+        "failure": "Unlisted tenants, ungranted capabilities, a token for another tenant, exhausted budgets and unsupported quotes are refused.",
+        "evidence": "Offline contract tests on E2A v1.18.0 with a mock gateway; the quote check is lexical, not entailment.",
+        "path": "examples/concrete_agents/governed/README.md",
+    },
+    {
+        "title": "11. Offline eval gate and threat model",
+        "owner": "Application evals + CI",
+        "purpose": "Measure the governed capabilities against golden and prompt-injection cases on every change.",
+        "actions": ["Run 56 golden and 25 injection synthetic cases", "Require zero leaks, unsafe actions and writes",
+                    "Check retrieval precision and recall floors"],
+        "failure": "Any breached threshold fails CI; seven deliberate defects were each caught.",
+        "evidence": "Offline CI gate with synthetic data and a scripted model; not live-model quality.",
+        "path": "examples/concrete_agents/evals/README.md",
+    },
+    {
+        "title": "12. Live Gemini evidence (pending owner run)",
+        "owner": "Real gemini_api adapter + guarded recorder + CI replay",
+        "purpose": "Show a real model answering synthetic cases once, then replay that recording in CI.",
+        "actions": ["Send six synthetic cases on the free tier", "Refuse other hosts, keys and personal-data patterns",
+                    "Replay the committed recording in CI"],
+        "failure": "Quota exhaustion or a guard stops the run and marks it incomplete; nothing unsafe is saved.",
+        "evidence": "Built and replay-tested offline. No live recording exists yet; it waits for an owner run.",
+        "path": "examples/concrete_agents/evals/live.py",
+    },
+    {
+        "title": "13. Hosted A2A specialist (pending owner run)",
+        "owner": "Cloud Run packaging + JWT gate + owner-run scripts",
+        "purpose": "Run the authenticated A2A specialist outside a test process at zero spend.",
+        "actions": ["Build a hash-pinned, non-root image", "Refuse to start without identity settings",
+                    "Deploy, smoke-test, capture evidence and tear down"],
+        "failure": "Missing or invalid token gets 401; oversized bodies get 413; misconfiguration refuses to start.",
+        "evidence": "Image built and checked in CI. Deployment waits for an owner run.",
+        "path": "deploy/gcp/cloudrun/README.md",
+    },
 ]
 choice = st.selectbox("Explore an implementation step", list(range(len(STEPS))),
                       format_func=lambda i: STEPS[i]["title"])
@@ -123,10 +179,10 @@ with c, st.container(border=True):
     st.write("Finance-specific specialist, synthetic policies and verification scenarios.")
 
 st.subheader("Verification and limitations")
-st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit 763595ae (PR #82). This includes local SDK interoperability, signed-JWT authentication tests, and E2A capability-registry integration with offline specialist/MCP/direct alternatives. No live managed gateway or deployed A2A runtime is claimed.")
+st.info("Evidence: the e2a-managed-providers concrete-agent-evidence and main CI workflows passed at merge commit bdba48cc (PR #96). This includes local SDK interoperability, signed-JWT authentication tests, governed capabilities on E2A, the 81-case offline eval gate and the Cloud Run image build. The live Gemini recording and the Cloud Run deployment are pending an owner run. No live managed gateway or deployed A2A runtime is claimed.")
 st.info("The hosted page is an interactive **explanation of implementation**, not a replay of recorded executions or a live agent session.")
 st.markdown(
-    "Run the examples and tests locally from the "
+    "Read the [concrete agents design](" + DESIGN + ") and run the examples and tests locally from the "
     "[concrete-agent guide](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents). "
     "Official A2A SDK loopback interoperability passed in CI. Deployed managed MCP, a provisioned "
     "Bedrock Knowledge Base, live Claude inference, durable A2A task state and deployed identity "
