@@ -20,6 +20,30 @@ PROJECTS = [
      "shows": ["Read-only investigation", "Human approval", "Prompt-injection firewall", "Tenant isolation"]},
 ]
 
+PORTFOLIO_URL = "https://subhamviky.github.io/subhamviky/"
+PROFILE_URL = "https://github.com/subhamviky"
+# The one professional positioning, worded exactly as on the GitHub profile and the portfolio.
+PROFESSIONAL_AGENTIC_AI_WORK = ("Leading the design and development of AI agents that connect existing SAP Charge Management platform capabilities to S"
+                                "AP based agentic workflows. This extends my established enterprise platform responsibility into AI-enabled integration, applying production engineering rigor, governed execution, and hands-on Agentic AI knowledge.")
+
+ROLE_PATHS = [
+    {"role": "Customer-facing applied AI / FDE / solutions architect",
+     "why": "Customer advisory and discovery, then evaluated AI applications: concrete agents from business case to "
+            "evals, and a governed finance assistant.",
+     "page": "showcase/views/concrete_agents.py", "label": "Concrete agent engineering",
+     "also": ("showcase/views/agentic.py", "Finance assistant scenarios")},
+    {"role": "Agentic AI platform architect",
+     "why": "Long ownership of a shared platform, applied to reusable agent infrastructure: how applications consume "
+            "E2A, orchestration and A2C.",
+     "page": "showcase/views/developer_studio.py", "label": "E2A & A2C Developer Studio",
+     "also": ("showcase/views/frameworks.py", "Frameworks and design documents")},
+    {"role": "Commerce, billing or payments platform architect",
+     "why": "Charge calculation upstream of settlement and finance: a ledger, settlement and reconciliation that "
+            "move money once and balance.",
+     "page": "showcase/views/workflows.py", "label": "Financial workflows",
+     "also": ("showcase/views/governance.py", "Governance and reliability")},
+]
+
 FRAMEWORKS = [
     {"name": "e2a-framework", "what": "The runtime: idempotency claims, retryability, outbox, governance stages and a "
      "release gate, in the same shape for deterministic and probabilistic components.",
