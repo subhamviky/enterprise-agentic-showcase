@@ -26,9 +26,9 @@ pages = [
         icon=":material/smart_toy:",
         url_path="agentic-ai-scenarios",
     ),
-    st.Page("showcase/views/live.py", title="Try it live (local)", icon=":material/play_circle:"),
     st.Page("showcase/views/governance.py", title="Governance and reliability", icon=":material/verified_user:"),
     st.Page("showcase/views/frameworks.py", title="Frameworks and docs", icon=":material/menu_book:"),
+    st.Page("showcase/views/live.py", title="Try it live (local)", icon=":material/play_circle:"),
 ]
 sidebar_help()
 st.navigation(pages).run()

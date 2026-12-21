@@ -1,5 +1,7 @@
 # Enterprise Agentic Showcase
 
+**[Open the hosted, read-only app](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/)** · built by Subham Gupta · [Engineering portfolio](https://subhamviky.github.io/subhamviky/) · [GitHub profile](https://github.com/subhamviky)
+
 **Concrete agent architecture source:** [Business case, use cases, HLD/LLD and verified boundaries](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENTS_DESIGN.md). The showcase is an explanatory tour, not a live managed-provider execution trace.
 
 **Start here:** [Portfolio architecture and documentation map](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md) — role-based reading paths, framework/application boundaries, design documents, PDFs and evidence limitations.
@@ -9,7 +11,6 @@
 **Concrete agent engineering:** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
 **Concrete agent tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents
-**Open the hosted, read-only app:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/
 **E2A & A2C Developer Studio:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
 **Finance GenAI Assistant — Interactive Replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=adaptive
 **Engineering AI-DLC replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=engineering

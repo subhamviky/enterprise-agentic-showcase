@@ -1,6 +1,6 @@
 import streamlit as st
 
-from showcase.content import GLOSSARY
+from showcase.content import GLOSSARY, PORTFOLIO_URL, PROFILE_URL
 from showcase.store import recording
 
 BADGES = {"explore": ":blue-badge[Explore · static]", "replay": ":orange-badge[Replay · recorded output]",
@@ -24,3 +24,4 @@ def sidebar_help() -> None:
             for term, text in GLOSSARY.items():
                 st.markdown(f"**{term}**: {text}")
         st.caption("All data is synthetic. Nothing here writes to a database or calls a cloud service.")
+        st.markdown(f"**Built by Subham Gupta**  \n[Engineering portfolio]({PORTFOLIO_URL}) · [GitHub profile]({PROFILE_URL})")
