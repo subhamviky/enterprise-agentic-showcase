@@ -255,11 +255,14 @@ def render_tour(pins: dict) -> None:
             "- **e2a-orchestration** — optional adaptive evidence loop, governed model bridge, retrieval tool and a Dispatcher.\n"
             "- **Managed providers** — configuration-based model selection behind `BaseLLMAgentService`.\n"
             "- **P0 / G2C / A2C** — build-time bootstrap and generation of E2A-compatible shells.\n"
-            "- **AI-DLC** — multi-step engineering assistance under the same style of gates, replayed offline here."
+            "- **AI-DLC** — multi-step engineering assistance under the same style of gates, replayed offline here.\n"
+            "- **aidlc-verify** — after the build, the same checks on every pull request, whoever wrote it "
+            "(a person, `aidlc-change` or a managed coding agent); A2C, in review, not yet released."
         )
     with st.expander("Architecture in text", expanded=False):
         st.code(
             "Build-time:  AI-DLC can coordinate P0, G2C and A2C to produce application scaffolds and tests\n"
+            "Change:      any pull request (person, aidlc-change, coding agent) → aidlc-verify gate + the tests\n"
             "Runtime:     RequestContext → agents / adaptive evidence → (optional) Dispatcher + BaseWorkflow\n"
             "Controls:    hosts bind policy, identity, budgets and applicable outcome checks",
             language="text",

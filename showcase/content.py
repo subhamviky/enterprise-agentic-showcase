@@ -42,7 +42,9 @@ ROLE_PATHS = [
      "why": "Long ownership of a shared platform, applied to reusable agent infrastructure: how applications consume "
             "E2A, orchestration and A2C. AI-assisted SDLC strand: the P0, G2C and A2C pipeline scaffolded the five "
             "finance services, and each build fed fixes back ([what each build changed]"
-            f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)).",
+            f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)). "
+            "Changes after the build, including a managed coding agent's, pass an `aidlc-verify` gate "
+            f"([in review]({GH}/a2c-framework/pull/44)).",
      "page": "showcase/views/developer_studio.py", "label": "E2A & A2C Developer Studio",
      "also": ("showcase/views/frameworks.py", "Frameworks and design documents")},
     {"role": "Commerce, billing or payments platform architect",
