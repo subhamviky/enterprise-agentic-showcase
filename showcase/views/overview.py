@@ -48,6 +48,15 @@ st.dataframe(pd.DataFrame(JOURNEY, columns=["Stage", "Principle", "Where it is e
 st.link_button("Read the architecture journey (4 documents)",
                f"{GH}/e2a-framework/blob/main/docs/architecture-journey/README.md")
 st.subheader("Where to go next")
+st.markdown("**Choose a path by role.** All three start from the same enterprise platform experience.")
+st.page_link("showcase/views/concrete_agents.py",
+             label="Customer-facing applied AI / FDE: concrete agents, from business case to evals")
+st.page_link("showcase/views/developer_studio.py",
+             label="Agentic AI platform architect: how applications consume E2A, orchestration and A2C")
+st.page_link("showcase/views/workflows.py",
+             label="Commerce, billing or payments platform architect: ledger, settlement and reconciliation")
+st.markdown("**Or by page**")
+st.page_link("showcase/views/concrete_agents.py", label="Concrete agent engineering")
 st.page_link("showcase/views/workflows.py", label="Financial workflows: follow one order to a closed exception")
 st.page_link("showcase/views/agentic.py", label="Agentic AI scenarios: what the assistant does and refuses")
 st.page_link("showcase/views/developer_studio.py", label="E2A & A2C Developer Studio")
