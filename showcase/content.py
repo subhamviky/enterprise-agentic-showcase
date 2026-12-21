@@ -24,17 +24,29 @@ FRAMEWORKS = [
     {"name": "e2a-framework", "what": "The runtime: idempotency claims, retryability, outbox, governance stages and a "
      "release gate, in the same shape for deterministic and probabilistic components.",
      "docs": [("Architecture journey", "e2a-framework/blob/main/docs/architecture-journey/README.md"),
+              ("Design documents: core, CQRS, AI-DLC and family (Markdown and PDF)", "e2a-framework/blob/main/docs/design/README.md"),
               ("Invariants across runtimes", "e2a-framework/blob/main/docs/architecture-journey/01-invariants-across-runtimes.md"),
               ("Deterministic to probabilistic", "e2a-framework/blob/main/docs/architecture-journey/02-deterministic-to-probabilistic.md"),
               ("The journey", "e2a-framework/blob/main/docs/architecture-journey/03-journey.md"),
               ("Production engineering transferability", "e2a-framework/blob/main/docs/architecture-journey/04-production-engineering-transferability.md")]},
+    {"name": "e2a-orchestration", "what": "Optional read-only adaptive evidence loop: a standard LangChain agent whose model calls, "
+     "reads and budget all go through E2A, plus a dispatcher that hands proposals to governed workflows.",
+     "docs": [("Design (Markdown)", "e2a-orchestration/blob/main/docs/design/E2A_ORCHESTRATION_DESIGN.md"),
+              ("Design (PDF)", "e2a-orchestration/blob/main/docs/design/E2A_Orchestration_Design.pdf"),
+              ("README", "e2a-orchestration#readme")]},
     {"name": "a2c-framework", "what": "Generates service code from a specification, with a manifest of file hashes, "
      "a record of what was generated versus hand-edited, and generated contract tests for non-functional rules.",
-     "docs": [("README", "a2c-framework#readme")]},
+     "docs": [("A2C design", "a2c-framework/blob/main/docs/design/a2c/A2C_FRAMEWORK_DESIGN.md"),
+              ("P0 design", "a2c-framework/blob/main/docs/design/p0/P0_FRAMEWORK_DESIGN.md"),
+              ("G2C design", "a2c-framework/blob/main/docs/design/g2c/G2C_FRAMEWORK_DESIGN.md"),
+              ("README", "a2c-framework#readme")]},
     {"name": "e2a-managed-providers", "what": "Provider adapters so the same runtime can run on managed cloud services.",
-     "docs": [("README", "e2a-managed-providers#readme")]},
+     "docs": [("Provider design documents", "e2a-managed-providers/blob/main/docs/design/README.md"),
+              ("Concrete agents design", "e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENTS_DESIGN.md"),
+              ("README", "e2a-managed-providers#readme")]},
     {"name": "capability-oriented-dsa", "what": "Data structures and algorithms organised by the capability they give a service.",
-     "docs": [("README", "capability-oriented-dsa#readme")]},
+     "docs": [("Architecture", "capability-oriented-dsa/blob/main/docs/architecture.md"),
+              ("README", "capability-oriented-dsa#readme")]},
 ]
 
 EVIDENCE = [

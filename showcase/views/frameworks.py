@@ -5,6 +5,7 @@ from showcase.ui import header
 
 FRAMEWORK_BADGES = {
     "e2a-framework": ":blue-badge[Governed runtime]",
+    "e2a-orchestration": ":orange-badge[Adaptive evidence loop]",
     "a2c-framework": ":green-badge[Application generation]",
     "e2a-managed-providers": ":violet-badge[Managed bindings]",
     "capability-oriented-dsa": ":gray-badge[Algorithms]",
