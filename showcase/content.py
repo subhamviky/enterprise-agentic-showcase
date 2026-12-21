@@ -34,12 +34,15 @@ POSITIONING = ("Agentic AI is the next consumption layer after native UI and API
 ROLE_PATHS = [
     {"role": "Customer-facing applied AI / FDE / solutions architect",
      "why": "Customer advisory and discovery, then evaluated AI applications: concrete agents from business case to "
-            "evals, and a governed finance assistant.",
+            "evals, and a governed finance assistant. AI-assisted SDLC strand: a business request turned into a "
+            "gated service scaffold ([Engineering AI-DLC replay](/agentic-ai-scenarios?tab=engineering)).",
      "page": "showcase/views/concrete_agents.py", "label": "Concrete agent engineering",
      "also": ("showcase/views/agentic.py", "Finance assistant scenarios")},
     {"role": "Agentic AI platform architect",
      "why": "Long ownership of a shared platform, applied to reusable agent infrastructure: how applications consume "
-            "E2A, orchestration and A2C.",
+            "E2A, orchestration and A2C. AI-assisted SDLC strand: the P0, G2C and A2C pipeline scaffolded the five "
+            "finance services, and each build fed fixes back ([what each build changed]"
+            f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)).",
      "page": "showcase/views/developer_studio.py", "label": "E2A & A2C Developer Studio",
      "also": ("showcase/views/frameworks.py", "Frameworks and design documents")},
     {"role": "Commerce, billing or payments platform architect",
