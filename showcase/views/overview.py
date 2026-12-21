@@ -1,10 +1,27 @@
 import pandas as pd
 import streamlit as st
 
-from showcase.content import ARCH_DOT, EVIDENCE_KINDS, GH, JOURNEY, PROJECTS
+from showcase.content import (ARCH_DOT, EVIDENCE_KINDS, GH, JOURNEY, PORTFOLIO_URL, PROFESSIONAL_AGENTIC_AI_WORK,
+                              PROJECTS, ROLE_PATHS)
 from showcase.ui import header
 
 header("Enterprise Agentic Showcase", "explore")
+st.markdown(f"**Subham Gupta** · 13+ years of enterprise platform engineering at SAP Labs.  \n"
+            f"**Professional Agentic AI work:** {PROFESSIONAL_AGENTIC_AI_WORK}")
+st.caption("This showcase is separate from that professional work: independent engineering with synthetic data, "
+           f"not a production AI deployment. [Engineering portfolio]({PORTFOLIO_URL})")
+
+st.subheader("Start here")
+st.markdown("**Choose a path by role.** All three start from the same enterprise platform experience. "
+            "Pick one, or read on for the whole picture.")
+for col, path in zip(st.columns(3), ROLE_PATHS):
+    with col.container(border=True, height="stretch"):
+        st.markdown(f"**{path['role']}**")
+        st.write(path["why"])
+        st.page_link(path["page"], label=path["label"], icon=":material/arrow_forward:")
+        st.page_link(path["also"][0], label=path["also"][1])
+
+st.subheader("What this is")
 st.markdown("""
 **The problem.** In finance operations, money must move once and balance, a difference between two sets of records
 must be found and explained, and a change must be approved by an accountable person. Adding an AI assistant to that
@@ -19,8 +36,7 @@ responsibilities were the job. The question behind this work is which of them ca
 to AI agents, and where they stop. These applications are selected demonstrations of transferable principles, not
 copies of any product.
 """)
-st.caption("Each page is labelled: Explore (static content), Replay (recorded output) or Live (runs on your machine). "
-           "Start with Financial workflows, then Agentic AI scenarios.")
+st.caption("Each page is labelled: Explore (static content), Replay (recorded output) or Live (runs on your machine).")
 st.warning("All data is synthetic. The 14-step workflow run is real deployed services; the assistant scenarios use "
            "stand-in services and a simulated model, not a live one.", icon=":material/info:")
 with st.expander("What exactly is real here?"):
@@ -48,14 +64,7 @@ st.dataframe(pd.DataFrame(JOURNEY, columns=["Stage", "Principle", "Where it is e
 st.link_button("Read the architecture journey (4 documents)",
                f"{GH}/e2a-framework/blob/main/docs/architecture-journey/README.md")
 st.subheader("Where to go next")
-st.markdown("**Choose a path by role.** All three start from the same enterprise platform experience.")
-st.page_link("showcase/views/concrete_agents.py",
-             label="Customer-facing applied AI / FDE: concrete agents, from business case to evals")
-st.page_link("showcase/views/developer_studio.py",
-             label="Agentic AI platform architect: how applications consume E2A, orchestration and A2C")
-st.page_link("showcase/views/workflows.py",
-             label="Commerce, billing or payments platform architect: ledger, settlement and reconciliation")
-st.markdown("**Or by page**")
+st.markdown("**By page**")
 st.page_link("showcase/views/concrete_agents.py", label="Concrete agent engineering")
 st.page_link("showcase/views/workflows.py", label="Financial workflows: follow one order to a closed exception")
 st.page_link("showcase/views/agentic.py", label="Agentic AI scenarios: what the assistant does and refuses")
