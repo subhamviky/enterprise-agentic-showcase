@@ -1,13 +1,14 @@
 import pandas as pd
 import streamlit as st
 
-from showcase.content import (ARCH_DOT, EVIDENCE_KINDS, GH, JOURNEY, PORTFOLIO_URL, PROFESSIONAL_AGENTIC_AI_WORK,
-                              PROJECTS, ROLE_PATHS)
+from showcase.content import (ARCH_DOT, EVIDENCE_KINDS, GH, JOURNEY, PORTFOLIO_URL, POSITIONING,
+                              PROFESSIONAL_AGENTIC_AI_WORK, PROJECTS, ROLE_PATHS)
 from showcase.ui import header
 
 header("Enterprise Agentic Showcase", "explore")
 st.markdown(f"**Subham Gupta** · 13+ years of enterprise platform engineering at SAP Labs.  \n"
-            f"**Professional Agentic AI work:** {PROFESSIONAL_AGENTIC_AI_WORK}")
+            f"**Professional Agentic AI work:** {PROFESSIONAL_AGENTIC_AI_WORK}  \n"
+            f"**Positioning:** {POSITIONING}")
 st.caption("This showcase is separate from that professional work: independent engineering with synthetic data, "
            f"not a production AI deployment. [Engineering portfolio]({PORTFOLIO_URL})")
 
