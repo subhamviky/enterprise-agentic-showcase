@@ -135,7 +135,8 @@ def test_overview_states_the_evidence_precisely():
 
 def test_every_framework_doc_link_points_at_a_file_in_the_ecosystem():
     from showcase.content import FRAMEWORKS
-    assert all(p.startswith(("e2a-framework", "a2c-framework", "e2a-managed-providers", "capability-oriented-dsa"))
+    assert all(p.startswith(("e2a-framework", "e2a-orchestration", "a2c-framework", "e2a-managed-providers",
+                             "capability-oriented-dsa"))
                for f in FRAMEWORKS for _, p in f["docs"])
 
 
@@ -252,3 +253,11 @@ def test_overview_links_each_role_path():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     text = " ".join(m.value for m in at.markdown)
     assert "Choose a path by role" in text
+
+
+def test_every_framework_card_links_a_design_document():
+    from showcase.content import FRAMEWORKS
+    names = [f["name"] for f in FRAMEWORKS]
+    assert "e2a-orchestration" in names
+    for f in FRAMEWORKS:
+        assert any("/docs/" in p for _, p in f["docs"]), f["name"]
