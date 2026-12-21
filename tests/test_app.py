@@ -244,11 +244,12 @@ def test_concrete_agents_page_offers_three_role_paths_and_labels_pending_evidenc
     titles = at.selectbox[0].options
     assert len(titles) == 13
     pending = [t for t in titles if "pending owner run" in t]
-    assert len(pending) == 1                                   # live Gemini is not claimed
+    assert pending == []                                       # both owner runs now have committed evidence
+    assert "12. Live Gemini evidence (recorded 2026-12-21)" in titles
     hosted = [t for t in titles if t.startswith("13. Hosted A2A specialist")]
     assert hosted == ["13. Hosted A2A specialist (owner run 2026-12-21)"]   # one dated run, as evidenced
     info = " ".join(i.value for i in at.info)
-    assert "pending an owner run" in info and "production" not in info.lower()
+    assert "recorded on 2026-12-21 and CI replays the recording" in info and "production" not in info.lower()
 
 
 def test_overview_links_each_role_path():
