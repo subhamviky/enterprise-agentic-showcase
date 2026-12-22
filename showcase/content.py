@@ -44,7 +44,7 @@ ROLE_PATHS = [
             "finance services, and each build fed fixes back ([what each build changed]"
             f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)). "
             "Changes after the build, including a managed coding agent's, pass an `aidlc-verify` gate "
-            f"([in review]({GH}/a2c-framework/pull/44)).",
+            f"([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
      "page": "showcase/views/developer_studio.py", "label": "E2A & A2C Developer Studio",
      "also": ("showcase/views/frameworks.py", "Frameworks and design documents")},
     {"role": "Commerce, billing or payments platform architect",
