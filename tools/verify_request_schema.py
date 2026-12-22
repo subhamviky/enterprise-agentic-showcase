@@ -1,9 +1,11 @@
 """Check that the builders' schemas are the files at their pinned commits.
 
     python tools/verify_request_schema.py OWNER/REPO=CHECKOUT [OWNER/REPO=CHECKOUT ...]
+    python tools/verify_request_schema.py --pins      # print "OWNER/REPO COMMIT", one per pin
 
-Each data/<builder>/source.json names a repository, a commit and a path. Every pinned
-repository needs a git checkout that holds the commit (CI fetches it).
+Each data/<builder>/source.json names a repository, a commit and a path; the API builder's
+data/api_builder/source.json names one per finance service, with several files each. Every
+pinned repository needs a git checkout that holds the commit (CI fetches it).
 """
 from __future__ import annotations
 
@@ -17,9 +19,47 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILDERS = {"request_builder": "a2c-request.schema.json", "config_builder": "e2a-config.schema.json"}
 
 
-def main(args: list[str]) -> int:
-    checkouts = dict(a.split("=", 1) for a in args)
+def _api_pins() -> list[dict]:
+    return json.loads((ROOT / "data" / "api_builder" / "source.json").read_text(encoding="utf-8"))["services"]
+
+
+def pins() -> list[tuple[str, str]]:
+    out = [(json.loads((ROOT / "data" / f / "source.json").read_text(encoding="utf-8"))["repo"],
+            json.loads((ROOT / "data" / f / "source.json").read_text(encoding="utf-8"))["commit"]) for f in BUILDERS]
+    out += [(s["repo"], s["commit"]) for s in _api_pins()]
+    return list(dict.fromkeys(out))
+
+
+def _check_api(checkouts: dict) -> int:
     failed = 0
+    for service in _api_pins():
+        if service["repo"] not in checkouts:
+            print(f"api_builder/{service['id']}: no checkout given for {service['repo']}")
+            failed += 1
+            continue
+        for name, f in service["files"].items():
+            pinned = subprocess.run(["git", "-C", checkouts[service["repo"]], "show",
+                                     f"{service['commit']}:{f['path']}"], capture_output=True, check=True).stdout
+            copy = (ROOT / "data" / "api_builder" / service["id"] / name).read_bytes()
+            where = f"api_builder/{service['id']}/{name}"
+            if pinned != copy:
+                print(f"{where}: the copy differs from {service['repo']}@{service['commit'][:7]}:{f['path']}")
+                failed += 1
+            elif hashlib.sha256(copy).hexdigest() != f["sha256"]:
+                print(f"{where}: source.json's sha256 does not match the copy")
+                failed += 1
+            else:
+                print(f"{where}: matches {service['repo']}@{service['commit'][:7]}")
+    return failed
+
+
+def main(args: list[str]) -> int:
+    if args == ["--pins"]:
+        for repo, commit in pins():
+            print(repo, commit)
+        return 0
+    checkouts = dict(a.split("=", 1) for a in args)
+    failed = _check_api(checkouts)
     for folder, name in BUILDERS.items():
         data = ROOT / "data" / folder
         pin = json.loads((data / "source.json").read_text(encoding="utf-8"))
