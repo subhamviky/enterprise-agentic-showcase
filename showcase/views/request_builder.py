@@ -1,4 +1,6 @@
-"""Request builder: compose an A2C / G2C / P0 request in a form driven by A2C's request schema.
+"""Request builder: compose an A2C / G2C / P0 request in a form driven by A2C's request schema,
+or (Continue a project) a continuing command line: aidlc-build --upgrade, aidlc-change,
+aidlc-session, aidlc-verify, aidlc-provenance. The second mode is showcase/command_form.py.
 
 Nothing runs. The form, its checks and its dynamic behaviour (hidden fields, locked fields,
 offered values) all come from data/request_builder/a2c-request.schema.json, a pinned copy of
@@ -11,7 +13,7 @@ import json
 
 import streamlit as st
 
-from showcase import request_schema as rs
+from showcase import command_form, request_schema as rs
 from showcase.ui import header
 
 SECTION_LABELS = {"context": "Context (P0)", "harness": "Harness (G2C)", "prompt": "Prompt",
@@ -191,13 +193,20 @@ def _sections(root: dict) -> dict[str, list[str]]:
 
 # ---------------------------------------------------------------------------- page
 header("Request builder", "explore",
-       intro="Compose the request an AI-DLC build, a G2C generator or a P0 scaffold takes. The fields, the checks and "
-             "the way fields appear, lock or narrow their choices come from A2C's request schema. Nothing runs: "
-             "you get the request as JSON, the command that would take it, and what would run.")
+       intro="Compose the request an AI-DLC build, a G2C generator or a P0 scaffold takes, or the command that "
+             "continues a project: upgrade, change, session, gate, provenance. The fields, the checks and the way "
+             "fields appear, lock or narrow their choices come from A2C's request schema. Nothing runs: you get the "
+             "request as JSON or the command line, and what would run.")
 src = rs.source()
 st.caption(f"Schema: a2c-framework {src['release']} · commit [{src['commit'][:7]}]({src['url']}) · "
            f"schema version {rs.document()['schema_version']} · checked against A2C's code by its "
            "`smoke_test_request_schema`.")
+MODES = ["A new request", "Continue a project"]
+mode = st.segmented_control("Mode", MODES, default=MODES[1] if "command" in st.query_params else MODES[0],
+                            key="rb_mode", label_visibility="collapsed")
+if mode == MODES[1]:
+    command_form.render()
+    st.stop()
 _init()
 
 by_entry: dict[str, list[dict]] = {}

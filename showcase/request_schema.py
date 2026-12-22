@@ -1,5 +1,9 @@
 """The A2C request schema, read from a copy: no framework code is imported.
 
+Schema 1.1 (A2C v1.12.0) adds x-commands: the commands that continue from a scaffold, with
+their options (read by A2C from each command's parser), the checks between options, and
+ready command lines. command_line() and validate_command() port A2C's own.
+
 data/request_builder/a2c-request.schema.json is a byte-for-byte copy of a2c-framework's
 schema/a2c-request.schema.json at the commit in source.json. tests/test_request_builder.py
 checks the hash, and that this reader agrees with the document's own facts: every scenario
@@ -163,6 +167,10 @@ def _broken(effect: dict, data: Any) -> str | None:
     if "within" in effect:
         known = set(map(str, resolve(data, effect["of"])))
         return effect["within"] if any(str(v) not in known for v in resolve(data, effect["within"])) else None
+    if "match" in effect:                                   # schema 1.1: each value at the path matches
+        values = resolve(data, effect["match"])
+        return effect["match"] if any(not (isinstance(v, str) and re.search(effect["pattern"], v))
+                                      for v in values if v is not None) else None
     return None
 
 
@@ -304,3 +312,95 @@ def apply_example(request: dict, example: dict) -> dict:
         node, last = parent(path)
         node[last].append(value)
     return request
+
+
+# ---------------------------------------------------------------------------- commands (schema 1.1)
+def commands() -> dict:
+    return document()["x-commands"]
+
+
+def command_rules() -> list[dict]:
+    return document()["x-command-rules"]
+
+
+def command_scenarios() -> list[dict]:
+    return document()["x-command-scenarios"]
+
+
+def command_scenario(scenario_id: str) -> dict:
+    for s in command_scenarios():
+        if s["id"] == scenario_id:
+            return copy.deepcopy(s)
+    raise KeyError(scenario_id)
+
+
+def _quote(value: str) -> str:
+    """POSIX shell quoting, as shlex.quote does."""
+    if value and re.fullmatch(r"[\w@%+=:,./-]+", value, flags=re.ASCII):
+        return value
+    return "'" + value.replace("'", "'\"'\"'") + "'"
+
+
+def command_line(name: str, options: dict) -> str:
+    """The command line for these options, in the parser's order (A2C's command_line)."""
+    parts = name.split()
+    for o in commands()[name]["options"]:
+        v = options.get(o["dest"])
+        if v is None or v is False or v == [] or v == "":
+            continue
+        if o["flag"] is None:
+            parts += [_quote(str(x)) for x in (v if isinstance(v, list) else [v])]
+        elif o["kind"] == "flag":
+            parts.append(o["flag"])
+        elif o["kind"] == "list":
+            for x in v:
+                parts += [o["flag"], _quote(str(x))]
+        else:
+            parts += [o["flag"], _quote(str(v))]
+    return " ".join(parts)
+
+
+def command_effects(name: str, options: dict) -> list[dict]:
+    """The command rules that apply to these options now (errors and UI hints)."""
+    out = []
+    for rule in command_rules():
+        if rule["scope"] == f"command:{name}" and all(_holds(c, options) for c in rule["when"]):
+            for effect in rule["then"]:
+                out.append({"rule": rule, "effect": effect})
+    return out
+
+
+def validate_command(name: str, options: dict) -> list[dict]:
+    """Problems with these options: unknown, missing, outside choices or type, and the rules (A2C's own)."""
+    spec = {o["dest"]: o for o in commands()[name]["options"]}
+    errors: list[dict] = []
+    for dest, value in options.items():
+        o = spec.get(dest)
+        if o is None:
+            errors.append({"path": dest, "rule": "unknown", "message": "not an option of this command"})
+        elif o["kind"] == "list" and not isinstance(value, list):
+            errors.append({"path": dest, "rule": "type", "message": "a list"})
+        elif o.get("choices") and value is not None and value not in o["choices"]:
+            errors.append({"path": dest, "rule": "enum", "message": f"one of {o['choices']}"})
+        elif o["type"] == "integer" and value is not None and not (isinstance(value, int)
+                                                                   and not isinstance(value, bool)):
+            errors.append({"path": dest, "rule": "type", "message": "an integer"})
+    for dest, o in spec.items():
+        if o["required"] and not present(options.get(dest, MISSING)):
+            errors.append({"path": dest, "rule": "required", "message": "required"})
+    for e in command_effects(name, options):
+        if e["rule"]["kind"] == "error":
+            bad = _broken(e["effect"], options)
+            if bad:
+                errors.append({"path": bad, "rule": e["rule"]["id"], "message": e["rule"]["message"],
+                               "enforced_by": e["rule"].get("enforced_by", "")})
+    return errors
+
+
+def apply_command_example(options: dict, example: dict) -> dict:
+    """A command rule's example: the scenario's options with its set / unset applied."""
+    options = copy.deepcopy(options)
+    for key in example.get("unset", []):
+        options.pop(key, None)
+    options.update(copy.deepcopy(example.get("set", {})))
+    return options

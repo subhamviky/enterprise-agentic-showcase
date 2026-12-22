@@ -1,9 +1,9 @@
 {
   "repo": "subhamviky/a2c-framework",
-  "release": "v1.11.1",
-  "commit": "36f06b8cf436e9bdff9086486aee260324a7c5e2",
+  "release": "v1.12.0",
+  "commit": "80b13d6490195aa850829958ab6e00c6ca43c2b0",
   "path": "schema/a2c-request.schema.json",
-  "sha256": "9d116b60903c88f6da696006457fac84dfb7899c692077b2ea05460a7b27eacc",
-  "url": "https://github.com/subhamviky/a2c-framework/blob/36f06b8cf436e9bdff9086486aee260324a7c5e2/schema/a2c-request.schema.json",
+  "sha256": "facca7b2091be0e37206b3f8caecd89ad9bf229e7dd2d4ec2bea00077e7f1194",
+  "url": "https://github.com/subhamviky/a2c-framework/blob/80b13d6490195aa850829958ab6e00c6ca43c2b0/schema/a2c-request.schema.json",
   "notes": "A byte-for-byte copy. tools/verify_request_schema.py compares it with the file at this commit; tests/test_request_builder.py checks the hash."
 }
