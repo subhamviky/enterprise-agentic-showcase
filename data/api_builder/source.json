@@ -1,0 +1,90 @@
+{
+  "note": "Byte-for-byte copies of each finance service's published API contract (api/ in its repository) at the commit named here. tools/verify_request_schema.py compares each copy with the file at that commit; tests/test_api_builder.py checks the hashes. The finance repositories are released by commit, not by tag.",
+  "services": [
+    {
+      "id": "o2c",
+      "label": "Order to cash (O2C assistant)",
+      "stack": "Python \u00b7 FastAPI",
+      "repo": "subhamviky/order-to-cash-agentic-ai",
+      "commit": "72d586a7f86f42150606c79324a1c964f48db597",
+      "service": "o2c-agent-service",
+      "files": {
+        "openapi.json": {
+          "path": "o2c-agent-service/api/openapi.json",
+          "sha256": "2ce2a3953fd7a2e2185881d2a409b71fd9c06564d9d86d6083b5474381804513",
+          "url": "https://github.com/subhamviky/order-to-cash-agentic-ai/blob/72d586a7f86f42150606c79324a1c964f48db597/o2c-agent-service/api/openapi.json"
+        },
+        "examples.json": {
+          "path": "o2c-agent-service/api/examples.json",
+          "sha256": "e6c36a64dc65e55420dfe0f242ba860e27c536e6f47881d1227859c5d78bc9f7",
+          "url": "https://github.com/subhamviky/order-to-cash-agentic-ai/blob/72d586a7f86f42150606c79324a1c964f48db597/o2c-agent-service/api/examples.json"
+        }
+      }
+    },
+    {
+      "id": "reconciliation",
+      "label": "Payment reconciliation",
+      "stack": "Python \u00b7 FastAPI",
+      "repo": "subhamviky/payment-reconciliation-engine",
+      "commit": "05af94272e7f80720a80d79206c7c6b9beaa7a9c",
+      "service": "reconciliation-service",
+      "files": {
+        "openapi.json": {
+          "path": "reconciliation-service/api/openapi.json",
+          "sha256": "7ace05d907be017c37c4a71067e9deaa9dcc2ddd29b2ab8411f8f8198460a3ea",
+          "url": "https://github.com/subhamviky/payment-reconciliation-engine/blob/05af94272e7f80720a80d79206c7c6b9beaa7a9c/reconciliation-service/api/openapi.json"
+        },
+        "examples.json": {
+          "path": "reconciliation-service/api/examples.json",
+          "sha256": "e2d4622d356830d24c091b441a91eff00de6386ea9c8f141f9b158bfbf5188ea",
+          "url": "https://github.com/subhamviky/payment-reconciliation-engine/blob/05af94272e7f80720a80d79206c7c6b9beaa7a9c/reconciliation-service/api/examples.json"
+        }
+      }
+    },
+    {
+      "id": "settlement",
+      "label": "Financial settlement",
+      "stack": "Java \u00b7 Spring Boot",
+      "repo": "subhamviky/financial-settlement-platform",
+      "commit": "111052b3c073ef7a4638b5c6a8347b74177b3437",
+      "service": "settlement-service",
+      "files": {
+        "openapi.json": {
+          "path": "settlement-service/api/openapi.json",
+          "sha256": "6433163ad1ad362d1ef20f32fc66dee73f66dfbc3eb16e5b2675e0bdb2d702f0",
+          "url": "https://github.com/subhamviky/financial-settlement-platform/blob/111052b3c073ef7a4638b5c6a8347b74177b3437/settlement-service/api/openapi.json"
+        },
+        "examples.json": {
+          "path": "settlement-service/api/examples.json",
+          "sha256": "bdc4b7d0662335fcc53f4a4ae9b4d95bb343c35b400ea4f6dda40fda885047a1",
+          "url": "https://github.com/subhamviky/financial-settlement-platform/blob/111052b3c073ef7a4638b5c6a8347b74177b3437/settlement-service/api/examples.json"
+        }
+      }
+    },
+    {
+      "id": "genai",
+      "label": "Finance GenAI assistant",
+      "stack": "Python \u00b7 FastAPI",
+      "repo": "subhamviky/enterprise-finance-genai-assistant",
+      "commit": "d82be4268a0d979c1e7bb21474a4771b13b79bc3",
+      "service": "genai-assistant-service",
+      "files": {
+        "openapi.json": {
+          "path": "genai-assistant-service/api/openapi.json",
+          "sha256": "f4cf3c573162ca3f76c398ab10e3d46cc7a27a34cf3722d6ccffbc8b3e4af63c",
+          "url": "https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/d82be4268a0d979c1e7bb21474a4771b13b79bc3/genai-assistant-service/api/openapi.json"
+        },
+        "openapi.adaptive.json": {
+          "path": "genai-assistant-service/api/openapi.adaptive.json",
+          "sha256": "fc994b38edddf839df97ef108fbda905472509b60b4fd2c1a48f24d6b4f1b2a1",
+          "url": "https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/d82be4268a0d979c1e7bb21474a4771b13b79bc3/genai-assistant-service/api/openapi.adaptive.json"
+        },
+        "examples.json": {
+          "path": "genai-assistant-service/api/examples.json",
+          "sha256": "b8a22ead32d92285956476dda008d5c8ae268f2b6fefd21adaca5579a9031762",
+          "url": "https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/d82be4268a0d979c1e7bb21474a4771b13b79bc3/genai-assistant-service/api/examples.json"
+        }
+      }
+    }
+  ]
+}

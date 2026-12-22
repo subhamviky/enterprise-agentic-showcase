@@ -35,15 +35,13 @@ jobs:
               command += ["--" + directory, directory]
           subprocess.check_call(command)
           PY
-      - name: Verify the builders' schemas against their pins (a2c-framework, e2a-framework)
+      - name: Verify the builders' schemas against their pins (a2c-framework, e2a-framework, the four finance services)
         run: |
           args=""
-          for f in data/request_builder/source.json data/config_builder/source.json; do
-            repo=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['repo'])" "$f")
-            commit=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['commit'])" "$f")
+          while read -r repo commit; do
             dir="pin-${repo#*/}"
             git init -q "$dir"
             git -C "$dir" fetch -q --depth=1 "https://github.com/$repo.git" "$commit"
             args="$args $repo=$dir"
-          done
+          done < <(python tools/verify_request_schema.py --pins)
           python tools/verify_request_schema.py $args
