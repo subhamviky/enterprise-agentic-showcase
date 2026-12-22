@@ -229,8 +229,8 @@ def test_frameworks_page_links_to_distinct_studio_and_finance_destinations():
     at = AppTest.from_file(str(ROOT / "showcase/views/frameworks.py")).run()
     assert not at.exception, at.exception
     links = {element.proto.label: element.proto.url for element in at.get("link_button")}
-    assert links["Open Developer Studio"] == "/developer-studio"
-    assert links["Open Finance Assistant replay"] == "/agentic-ai-scenarios?tab=adaptive"
+    assert links["Open Agent Framework Studio"] == "/framework-studio"
+    assert links["Open Finance Assistant replay"] == "/finance-assistant?tab=adaptive"
     assert links["Architecture journey"].endswith("/docs/architecture-journey/README.md")
 
 
@@ -264,3 +264,49 @@ def test_every_framework_card_links_a_design_document():
     assert "e2a-orchestration" in names
     for f in FRAMEWORKS:
         assert any("/docs/" in p for _, p in f["docs"]), f["name"]
+
+
+# Pages renamed on 22 Dec 2026: the old paths stay reachable as hidden redirects, so shared links keep working.
+NEW_PATHS = {"framework-studio": "Agent Framework Studio", "payments-reconciliation": "Payments and reconciliation",
+             "agent-patterns": "Agent patterns: MCP, RAG, A2A", "finance-assistant": "Finance AI assistant",
+             "guardrails": "Guardrails and controls", "docs": "Docs, repos and skills", "run-locally": "Run it locally"}
+OLD_TO_NEW = {"developer-studio": "framework-studio", "workflows": "payments-reconciliation",
+              "concrete-agents": "agent-patterns", "agentic-ai-scenarios": "finance-assistant",
+              "governance": "guardrails", "frameworks": "docs", "live": "run-locally"}
+
+
+
+def _app_source_pages():
+    """app.py's pages from its source: variable -> (url_path, title, visibility), and OLD_PATHS old -> variable."""
+    import ast
+    tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
+    pages, old_paths = {}, {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            name, value = node.targets[0].id, node.value
+            if isinstance(value, ast.Call) and getattr(value.func, "attr", "") == "Page":
+                kw = {k.arg: ast.literal_eval(k.value) for k in value.keywords
+                      if isinstance(k.value, ast.Constant)}
+                pages[name] = (kw.get("url_path"), kw.get("title"))
+            if name == "OLD_PATHS":
+                old_paths = {ast.literal_eval(k): v.id for k, v in zip(value.keys, value.values)}
+    return pages, old_paths
+
+
+def test_sidebar_shows_the_new_names():
+    pages, _ = _app_source_pages()
+    shown = {path: title for path, title in pages.values() if path}
+    assert shown == NEW_PATHS
+
+
+@pytest.mark.parametrize("old,new", sorted(OLD_TO_NEW.items()))
+def test_old_paths_redirect_to_the_renamed_page(old, new):
+    pages, old_paths = _app_source_pages()
+    assert pages[old_paths[old]][0] == new
+    src = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert 'visibility="hidden"' in src and "st.switch_page(target, query_params=dict(st.query_params))" in src
+
+
+def test_app_with_redirects_starts():
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+    assert not at.exception, at.exception

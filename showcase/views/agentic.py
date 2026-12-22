@@ -11,7 +11,7 @@ if raw_tab == "adaptive":
            "Recorded offline simulation of the finance assistant: grounded evidence, a proposed adjustment, "
            "four-eyes approval and verified ledger readback. Synthetic data; simulated model.")
 else:
-    header("Agentic AI scenarios", "replay", "assistant_standins",
+    header("Finance AI assistant", "replay", "assistant_standins",
            "The finance assistant answers from records and proposes changes. These are the real responses from its own "
            "code, run on synthetic data with a simulated model, so they are the same every time.")
 

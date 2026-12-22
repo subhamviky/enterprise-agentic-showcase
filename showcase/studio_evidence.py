@@ -1,4 +1,4 @@
-"""Allowed evidence labels for the Developer Studio. Data files use these atoms only."""
+"""Allowed evidence labels for the Agent Framework Studio. Data files use these atoms only."""
 
 EVIDENCE = {
     "source-inspected": "The symbol or file was read at the pinned commit.",

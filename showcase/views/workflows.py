@@ -9,7 +9,7 @@ from showcase.content import FLOW_DOT, WRITE_OFF_LIMIT
 from showcase.store import recording
 from showcase.ui import header
 
-header("Financial workflows", "replay", "cloud_scenario",
+header("Payments and reconciliation", "replay", "cloud_scenario",
        "Follow one order from payment to a closed reconciliation exception. These are the results of a 14-step "
        "scenario that ran against the deployed services. Each step passed.")
 st.graphviz_chart(FLOW_DOT, width="stretch")
