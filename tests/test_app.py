@@ -112,7 +112,7 @@ def test_workflow_what_if_limit_changes_outcomes():
 NAV_PAGES = ["showcase/views/overview.py", "showcase/views/developer_studio.py",
              "showcase/views/workflows.py", "showcase/views/agentic.py",
              "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py",
-             "showcase/views/concrete_agents.py"]
+             "showcase/views/concrete_agents.py", "showcase/views/request_builder.py"]
 
 
 @pytest.mark.parametrize("page", NAV_PAGES)
@@ -267,7 +267,7 @@ def test_every_framework_card_links_a_design_document():
 
 
 # Pages renamed on 22 Dec 2026: the old paths stay reachable as hidden redirects, so shared links keep working.
-NEW_PATHS = {"framework-studio": "Agent Framework Studio", "payments-reconciliation": "Payments and reconciliation",
+NEW_PATHS = {"framework-studio": "Agent Framework Studio", "request-builder": "Request builder", "payments-reconciliation": "Payments and reconciliation",
              "agent-patterns": "Agent patterns: MCP, RAG, A2A", "finance-assistant": "Finance AI assistant",
              "guardrails": "Guardrails and controls", "docs": "Docs, repos and skills", "run-locally": "Run it locally"}
 OLD_TO_NEW = {"developer-studio": "framework-studio", "workflows": "payments-reconciliation",
