@@ -257,7 +257,7 @@ def render_tour(pins: dict) -> None:
             "- **P0 / G2C / A2C** — build-time bootstrap and generation of E2A-compatible shells.\n"
             "- **AI-DLC** — multi-step engineering assistance under the same style of gates, replayed offline here.\n"
             "- **aidlc-verify** — after the build, the same checks on every pull request, whoever wrote it "
-            "(a person, `aidlc-change` or a managed coding agent); A2C, in review, not yet released."
+            "(a person, `aidlc-change` or a managed coding agent); released in A2C v1.10.0."
         )
     with st.expander("Architecture in text", expanded=False):
         st.code(
