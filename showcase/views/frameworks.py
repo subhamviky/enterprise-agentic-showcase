@@ -22,21 +22,21 @@ SKILLS = (
 )
 
 header(
-    "Frameworks and documentation", "explore",
+    "Docs, repos and skills", "explore",
     intro="Explore the framework contracts, applications and evidence behind the Showcase.",
 )
 
 studio, replay, portfolio = st.columns(3)
 with studio, st.container(border=True):
     st.markdown(":blue-badge[Framework guide]")
-    st.markdown("**E2A & A2C Developer Studio**")
+    st.markdown("**Agent Framework Studio**")
     st.write("Compare execution patterns, inspect contracts and follow a generated scaffold.")
-    st.link_button("Open Developer Studio", "/developer-studio", type="primary")
+    st.link_button("Open Agent Framework Studio", "/framework-studio", type="primary")
 with replay, st.container(border=True):
     st.markdown(":orange-badge[Recorded replay]")
     st.markdown("**Finance GenAI Assistant**")
     st.write("Follow evidence gathering, approval and ledger confirmation in the finance example.")
-    st.link_button("Open Finance Assistant replay", "/agentic-ai-scenarios?tab=adaptive")
+    st.link_button("Open Finance Assistant replay", "/finance-assistant?tab=adaptive")
 with portfolio, st.container(border=True):
     st.markdown(":violet-badge[Architecture and evidence]")
     st.markdown("**Engineering portfolio**")

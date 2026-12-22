@@ -5,7 +5,7 @@ from showcase.content import EVIDENCE
 from showcase.store import interaction
 from showcase.ui import header
 
-header("Governance and reliability", "replay", "assistant_standins",
+header("Guardrails and controls", "replay", "assistant_standins",
        "Controls are shown by what happens when they are tested: each row below is a recorded attempt and its outcome.")
 
 st.subheader("Controls, tested")

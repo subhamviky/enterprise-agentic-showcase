@@ -4,7 +4,7 @@ No remote calls, provider keys, synthetic model claims or duplicated business lo
 """
 import streamlit as st
 
-st.title("Concrete agent engineering")
+st.title("Agent patterns: MCP, RAG, A2A")
 st.caption("Interactive architecture tour · synthetic examples · no live inference on this page")
 st.write(
     "Follow one finance investigation through agent-owned goals, MCP tool discovery, "

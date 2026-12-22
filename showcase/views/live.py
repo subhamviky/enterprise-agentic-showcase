@@ -3,7 +3,7 @@ import streamlit as st
 from showcase.format import short_ids
 from showcase.ui import header
 
-header("Try it live (local)", "live",
+header("Run it locally", "live",
        intro="Ask the real assistant code, running inside this app, against synthetic stand-in services and a "
              "simulated model. The same rules apply as in the recordings: roles, approvals, firewall, tenant checks.")
 try:

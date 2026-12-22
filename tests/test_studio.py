@@ -1,4 +1,4 @@
-"""Tests for the E2A & A2C Developer Studio page."""
+"""Tests for the Agent Framework Studio page."""
 from pathlib import Path
 
 import pytest
@@ -23,7 +23,7 @@ ORCH_SYMBOLS = {
 def test_studio_page_renders_without_error():
     at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
     assert not at.exception, at.exception
-    assert at.title[0].value == "E2A & A2C Developer Studio"
+    assert at.title[0].value == "Agent Framework Studio"
 
 
 def test_studio_pins_and_catalog_exist_and_parse():
@@ -99,7 +99,7 @@ def test_studio_navigation_from_app():
     assert not at.exception, at.exception
     at.switch_page("showcase/views/developer_studio.py").run()
     assert not at.exception, at.exception
-    assert any("E2A & A2C Developer Studio" in t.value for t in at.title)
+    assert any("Agent Framework Studio" in t.value for t in at.title)
 
 
 def test_studio_view_radio_defaults_to_tour():
@@ -129,7 +129,7 @@ def test_existing_pages_still_render():
 
 
 def test_requirements_still_streamlit_only():
-    assert (ROOT / "requirements.txt").read_text().strip() == "streamlit>=1.40"
+    assert (ROOT / "requirements.txt").read_text().strip() == "streamlit>=1.55"   # 1.55: st.Page(visibility="hidden"), the old-path redirects
 
 
 def test_no_framework_imports_in_studio_module():
@@ -267,8 +267,8 @@ def test_pattern_replay_links_keep_the_tab_query():
     by_id = {item["id"]: item for item in data["patterns"]}
     adaptive = by_id["adaptive"]["replay"]
     specialist = by_id["specialist"]["replay"]
-    assert f"{adaptive['page']}?tab={adaptive['tab']}" == "/agentic-ai-scenarios?tab=adaptive"
-    assert f"{specialist['page']}?tab={specialist['tab']}" == "/agentic-ai-scenarios?tab=engineering"
+    assert f"{adaptive['page']}?tab={adaptive['tab']}" == "/finance-assistant?tab=adaptive"
+    assert f"{specialist['page']}?tab={specialist['tab']}" == "/finance-assistant?tab=engineering"
     src = STUDIO.read_text(encoding="utf-8")
     assert "{replay['page']}?tab={replay['tab']}" in src
 

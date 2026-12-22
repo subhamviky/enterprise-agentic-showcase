@@ -8,17 +8,17 @@
 
 **By target role:** [customer-facing applied AI / FDE](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (concrete agents and the Finance GenAI Assistant) · [agentic AI platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (the E2A family and its consumers) · [commerce, billing or payments platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (ledger, settlement and reconciliation).
 
-**Concrete agent engineering:** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
+**Agent patterns (MCP, RAG, A2A):** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agent-patterns) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
-**Concrete agent tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/concrete-agents
-**E2A & A2C Developer Studio:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/developer-studio
-**Finance GenAI Assistant — Interactive Replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=adaptive
-**Engineering AI-DLC replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agentic-ai-scenarios?tab=engineering
+**Agent patterns tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agent-patterns
+**Agent Framework Studio:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/framework-studio
+**Finance GenAI Assistant — Interactive Replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/finance-assistant?tab=adaptive
+**Engineering AI-DLC replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/finance-assistant?tab=engineering
 No installation, account or key is needed. The hosted app replays recordings. It does not run live cloud transactions, and the live page needs a local install.
 
-![The Financial workflows page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
+![The Payments and reconciliation page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
 
-*The Financial workflows page in replay mode. This is a screenshot of the same app running locally, not a live cloud session.*
+*The Payments and reconciliation page in replay mode. This is a screenshot of the same app running locally, not a live cloud session.*
 
 A small Streamlit app that tours four finance services and the frameworks they are built on:
 financial-settlement-platform, payment-reconciliation-engine, order-to-cash-agentic-ai and
@@ -31,9 +31,9 @@ business logic of its own. For the strengths and decisions behind the landscape,
 
 | Kind | What it is | Where you meet it |
 |---|---|---|
-| Recorded cloud execution | Output of the 14-step scenario that ran on Google Cloud on 29 Nov 2026, replayed unchanged | Financial workflows |
-| Synthetic stand-ins with a simulated model | The assistant's own code run in-process against stand-in services and a simulated model, recorded | Agentic AI scenarios, Governance and reliability |
-| Live, optional and local | You ask the real assistant code yourself, in memory, against stand-in services and a simulated model. It needs a local install | Try it live (local) |
+| Recorded cloud execution | Output of the 14-step scenario that ran on Google Cloud on 29 Nov 2026, replayed unchanged | Payments and reconciliation |
+| Synthetic stand-ins with a simulated model | The assistant's own code run in-process against stand-in services and a simulated model, recorded | Finance AI assistant, Guardrails and controls |
+| Live, optional and local | You ask the real assistant code yourself, in memory, against stand-in services and a simulated model. It needs a local install | Run it locally |
 
 ## Run it
 
@@ -49,12 +49,15 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 | Page | What it shows | Mode |
 |---|---|---|
 | Overview | How the services fit together, in one diagram | Explore |
-| E2A & A2C Developer Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/developer-studio`) | Explore |
-| Financial workflows | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
-| Agentic AI scenarios | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
-| Try it live (local) | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
-| Governance and reliability | Each control, shown by a recorded attempt to break it | Replay |
-| Frameworks and docs | The runtime, the code generator and where the documents are | Explore |
+| Agent Framework Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/framework-studio`) | Explore |
+| Agent patterns: MCP, RAG, A2A | Twelve concrete agent patterns, from MCP tool discovery and model-directed tool calls to retrieval-grounded answers, A2A delegation, an approval boundary, the offline eval gate and the recorded live Gemini run | Explore |
+| Payments and reconciliation | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
+| Finance AI assistant | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
+| Run it locally | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
+| Guardrails and controls | Each control, shown by a recorded attempt to break it | Replay |
+| Docs, repos and skills | The runtime, the code generator and where the documents are | Explore |
+
+The pages were renamed on 22 December 2026. Links with the old paths (`/developer-studio`, `/workflows`, `/concrete-agents`, `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`) still open the same page, with their `?tab=` or `?view=`.
 
 Every page carries a badge. **Replay** means the output was recorded from a real run and is the same every time.
 Nothing is written anywhere: there is no database and the app makes no outbound calls.
@@ -120,7 +123,7 @@ change IDs, developer identifiers, raw source and provider request data.
 
 ## Documentation and evidence authority
 
-Developer Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.18.0, orchestration v0.4.1, managed providers v0.2.7, and the released reusable capabilities (`PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
+Agent Framework Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.18.0, orchestration v0.4.1, managed providers v0.2.7, and the released reusable capabilities (`PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
 Engineering AI-DLC replay and scaffold transcript retain the versions and
 conditions of the recorded runs. Treat Showcase links as reading paths
 into owning-repository documentation.

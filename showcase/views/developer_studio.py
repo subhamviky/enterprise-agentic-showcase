@@ -1,4 +1,4 @@
-"""E2A & A2C Developer Studio — read-only guided tour.
+"""Agent Framework Studio (E2A and A2C) — read-only guided tour.
 
 Four views (tour / capabilities / patterns / build). Data-driven fixtures only.
 No runtime framework imports, no network calls at render, no generation UI.
@@ -243,7 +243,7 @@ def render_tour(pins: dict) -> None:
 
     st.info("Follow the adaptive pattern through the finance replay, then explore Dispatcher under Capabilities.",
             icon=":material/route:")
-    st.link_button("Open Finance GenAI Assistant replay", "/agentic-ai-scenarios?tab=adaptive")
+    st.link_button("Open Finance GenAI Assistant replay", "/finance-assistant?tab=adaptive")
 
     with st.expander("Plain-English background", expanded=False):
         st.markdown(
@@ -386,7 +386,7 @@ def render_patterns(pins: dict) -> None:
             f"{replay['page']}?tab={replay['tab']}",
             type="primary",
         )
-    elif replay.get("page") == "/workflows":
+    elif replay.get("page") == "/payments-reconciliation":
         st.page_link("showcase/views/workflows.py", label=f"See it in action: {replay.get('label', 'Open')}")
     with st.expander("Execution lifecycle", expanded=False):
         st.graphviz_chart(PATTERN_DOT.get(pattern["id"], "digraph { A -> B; }"), width="stretch")
@@ -470,7 +470,7 @@ def render_build(pins: dict) -> None:
 
 def main() -> None:
     header(
-        "E2A & A2C Developer Studio",
+        "Agent Framework Studio",
         "explore",
         intro="Explore framework contracts, compare execution choices, and inspect a verified scaffold.",
     )

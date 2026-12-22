@@ -88,7 +88,7 @@
         "offline-test",
         "recorded-cloud"
       ],
-      "where_seen": "Financial workflows and Governance show deterministic checks without a model.",
+      "where_seen": "Payments and reconciliation, and Guardrails and controls, show deterministic checks without a model.",
       "summary": "Use a registered operation when the outcome must not depend on a model."
     },
     {
@@ -144,10 +144,10 @@
         "offline-test",
         "recording"
       ],
-      "where_seen": "Agentic AI scenarios \u2192 Adaptive conversation (recorded offline simulation).",
+      "where_seen": "Finance AI assistant \u2192 Adaptive conversation (recorded offline simulation).",
       "summary": "Collect scoped evidence, then propose. Do not write from the loop.",
       "replay": {
-        "page": "/agentic-ai-scenarios",
+        "page": "/finance-assistant",
         "tab": "adaptive",
         "label": "Finance GenAI Assistant \u2014 Interactive Replay"
       }
@@ -208,7 +208,7 @@
       "where_seen": "Engineering AI-DLC replay uses a bounded local repository specialist.",
       "summary": "Hand a bounded question to a local specialist and keep the parent in charge.",
       "replay": {
-        "page": "/agentic-ai-scenarios",
+        "page": "/finance-assistant",
         "tab": "engineering",
         "label": "Engineering AI-DLC replay"
       }
@@ -277,9 +277,9 @@
       "where_seen": "The finance replay shows independent approval and one confirmed ledger posting.",
       "summary": "Trusted code authorizes and executes the proposed action, then confirms the outcome.",
       "replay": {
-        "page": "/workflows",
+        "page": "/payments-reconciliation",
         "tab": null,
-        "label": "Financial workflows"
+        "label": "Payments and reconciliation"
       }
     }
   ]

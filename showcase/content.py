@@ -35,9 +35,9 @@ ROLE_PATHS = [
     {"role": "Customer-facing applied AI / FDE / solutions architect",
      "why": "Customer advisory and discovery, then evaluated AI applications: concrete agents from business case to "
             "evals, and a governed finance assistant. AI-assisted SDLC strand: a business request turned into a "
-            "gated service scaffold ([Engineering AI-DLC replay](/agentic-ai-scenarios?tab=engineering)).",
-     "page": "showcase/views/concrete_agents.py", "label": "Concrete agent engineering",
-     "also": ("showcase/views/agentic.py", "Finance assistant scenarios")},
+            "gated service scaffold ([Engineering AI-DLC replay](/finance-assistant?tab=engineering)).",
+     "page": "showcase/views/concrete_agents.py", "label": "Agent patterns: MCP, RAG, A2A",
+     "also": ("showcase/views/agentic.py", "Finance AI assistant")},
     {"role": "Agentic AI platform architect",
      "why": "Long ownership of a shared platform, applied to reusable agent infrastructure: how applications consume "
             "E2A, orchestration and A2C. AI-assisted SDLC strand: the P0, G2C and A2C pipeline scaffolded the five "
@@ -45,13 +45,13 @@ ROLE_PATHS = [
             f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)). "
             "Changes after the build, including a managed coding agent's, pass an `aidlc-verify` gate "
             f"([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
-     "page": "showcase/views/developer_studio.py", "label": "E2A & A2C Developer Studio",
-     "also": ("showcase/views/frameworks.py", "Frameworks and design documents")},
+     "page": "showcase/views/developer_studio.py", "label": "Agent Framework Studio",
+     "also": ("showcase/views/frameworks.py", "Docs, repos and skills")},
     {"role": "Commerce, billing or payments platform architect",
      "why": "Charge calculation upstream of settlement and finance: a ledger, settlement and reconciliation that "
             "move money once and balance.",
-     "page": "showcase/views/workflows.py", "label": "Financial workflows",
-     "also": ("showcase/views/governance.py", "Governance and reliability")},
+     "page": "showcase/views/workflows.py", "label": "Payments and reconciliation",
+     "also": ("showcase/views/governance.py", "Guardrails and controls")},
 ]
 
 FRAMEWORKS = [
@@ -146,13 +146,13 @@ JOURNEY = [
 
 # What each kind of content on the pages actually is. Kept next to the page text so the two cannot drift apart.
 EVIDENCE_KINDS = [
-    ("Financial workflows: the 14-step run", "Real run of the deployed services on Google Cloud, by CI, on 29 Nov 2026",
+    ("Payments and reconciliation: the 14-step run", "Real run of the deployed services on Google Cloud, by CI, on 29 Nov 2026",
      "Synthetic data. The landscape ran the simulated model, not a live one."),
-    ("Agentic AI scenarios and Governance", "Recording of the assistant's own code, run in-process",
+    ("Finance AI assistant and Guardrails", "Recording of the assistant's own code, run in-process",
      "Synthetic stand-in services and the simulated model. Not the deployed system, not a live model."),
     ("Reconciliation what-if table", "A simplified illustration written for this app",
      "Not the reconciliation engine's matcher. It shows the idea only."),
-    ("Try it live (local)", "The assistant's code, running on your machine",
+    ("Run it locally", "The assistant's code, running on your machine",
      "Same stand-ins and simulated model; in memory, per session."),
 ]
 
