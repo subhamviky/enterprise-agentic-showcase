@@ -1,0 +1,9 @@
+{
+  "repo": "subhamviky/e2a-framework",
+  "release": "v1.19.0",
+  "commit": "7ccd1eddf8d839aec891a0f44e5097cf8b234e1f",
+  "path": "schema/e2a-config.schema.json",
+  "sha256": "9570d05f18268bb28be9edbcf661b9b5628e28df3c3b3324c641a12e1f024583",
+  "url": "https://github.com/subhamviky/e2a-framework/blob/7ccd1eddf8d839aec891a0f44e5097cf8b234e1f/schema/e2a-config.schema.json",
+  "notes": "A byte-for-byte copy. tools/verify_request_schema.py compares it with the file at this commit; tests/test_config_builder.py checks the hash."
+}

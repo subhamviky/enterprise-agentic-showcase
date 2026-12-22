@@ -35,9 +35,15 @@ jobs:
               command += ["--" + directory, directory]
           subprocess.check_call(command)
           PY
-      - name: Verify the request builder's schema against its a2c-framework pin
+      - name: Verify the builders' schemas against their pins (a2c-framework, e2a-framework)
         run: |
-          commit=$(python -c "import json; print(json.load(open('data/request_builder/source.json'))['commit'])")
-          git init -q a2c-schema
-          git -C a2c-schema fetch -q --depth=1 https://github.com/subhamviky/a2c-framework.git "$commit"
-          python tools/verify_request_schema.py a2c-schema
+          args=""
+          for f in data/request_builder/source.json data/config_builder/source.json; do
+            repo=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['repo'])" "$f")
+            commit=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['commit'])" "$f")
+            dir="pin-${repo#*/}"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth=1 "https://github.com/$repo.git" "$commit"
+            args="$args $repo=$dir"
+          done
+          python tools/verify_request_schema.py $args

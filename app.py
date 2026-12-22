@@ -15,6 +15,8 @@ studio = st.Page("showcase/views/developer_studio.py", title="Agent Framework St
                  icon=":material/architecture:", url_path="framework-studio")
 builder = st.Page("showcase/views/request_builder.py", title="Request builder", icon=":material/edit_note:",
                   url_path="request-builder")
+config_builder = st.Page("showcase/views/config_builder.py", title="Configuration builder", icon=":material/tune:",
+                         url_path="config-builder")
 payments = st.Page("showcase/views/workflows.py", title="Payments and reconciliation", icon=":material/payments:",
                    url_path="payments-reconciliation")
 patterns = st.Page("showcase/views/concrete_agents.py", title="Agent patterns: MCP, RAG, A2A", icon=":material/hub:",
@@ -39,7 +41,7 @@ def _redirect(old: str, target):
     return st.Page(go, title=target.title, url_path=old, visibility="hidden")
 
 
-pages = [overview, studio, builder, payments, patterns, assistant, guardrails, docs, local]
+pages = [overview, studio, builder, config_builder, payments, patterns, assistant, guardrails, docs, local]
 pages += [_redirect(old, target) for old, target in OLD_PATHS.items()]
 sidebar_help()
 st.navigation(pages).run()
