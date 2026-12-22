@@ -113,12 +113,20 @@ def test_aidlc_locks_the_derived_fields():
     assert shown["harness"]["runtime"] == "python" and shown["context"]["platform"] == "gcp"
 
 
-def test_turning_a2c_off_is_refused_with_the_reason():
+def test_turning_a2c_off_hides_delivery_and_stays_valid():
     at = page("aidlc-python")
     toggle = next(t for t in at.toggle if t.label.startswith("Run A2C"))
     toggle.set_value(False).run()
     assert not at.exception, at.exception
-    assert at.error and "aidlc.build_needs_a2c" in text(at)
+    assert at.success and not at.error                       # A2C v1.11.1: aidlc-build runs without A2C
+    assert request_shown(at)["a2c_sdlc"] == {"enabled": False}   # delivery fields hide, and leave the request
+    assert not any(s.label.startswith("Target cloud") for s in at.selectbox)
+
+
+def test_the_a2c_off_scenario_shows_phase_b_skipped():
+    at = page("aidlc-without-a2c")
+    assert not at.exception, at.exception
+    assert any("Phase B" in m.value and "skipped" in m.value for m in at.markdown)
 
 
 def test_break_a_rule_loads_its_example():

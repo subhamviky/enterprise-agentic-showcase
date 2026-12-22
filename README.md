@@ -50,7 +50,7 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 |---|---|---|
 | Overview | How the services fit together, in one diagram | Explore |
 | Agent Framework Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/framework-studio`) | Explore |
-| Request builder | Compose an AI-DLC, G2C or P0 request in a form built from A2C's request schema: eleven scenarios, fields that hide, lock or narrow as you answer, each rule's check, the JSON and the command. Nothing runs (deep link path `/request-builder`) | Explore |
+| Request builder | Compose an AI-DLC, G2C or P0 request in a form built from A2C's request schema: twelve scenarios, fields that hide, lock or narrow as you answer, each rule's check, the JSON and the command. Nothing runs (deep link path `/request-builder`) | Explore |
 | Agent patterns: MCP, RAG, A2A | Twelve concrete agent patterns, from MCP tool discovery and model-directed tool calls to retrieval-grounded answers, A2A delegation, an approval boundary, the offline eval gate and the recorded live Gemini run | Explore |
 | Payments and reconciliation | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
 | Finance AI assistant | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
