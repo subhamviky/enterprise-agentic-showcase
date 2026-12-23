@@ -41,7 +41,8 @@ ROLE_PATHS = [
             "events, and a published API contract for each service. AI-assisted SDLC, developer transformation and "
             f"acceleration: gated generation and one change gate for every author, including managed coding agents ([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
      "page": "showcase/views/api_builder.py", "label": "API request builder",
-     "also": ("showcase/views/config_builder.py", "Configuration builder: providers and clouds")},
+     "also": ("showcase/views/config_builder.py", "Configuration builder: providers and clouds"),
+     "more": [("showcase/views/managed_providers.py", "Managed AI providers: what E2A keeps per kind of AI call")]},
     {"role": "Forward deployed engineer / applied AI engineer",
      "why": "Customer-facing engineering: concrete agents from business case to evals and a threat model, and a "
             "governed finance assistant evaluated and run on Google Cloud with a live model. AI-assisted SDLC "
@@ -57,7 +58,9 @@ ROLE_PATHS = [
             "and-what-each-build-changed)). Charges, settlement and payment platforms: a ledger, settlement "
             "and reconciliation that move money once and balance.",
      "page": "showcase/views/developer_studio.py", "label": "Agent Framework Studio",
-     "also": ("showcase/views/workflows.py", "Payments and reconciliation")},
+     "also": ("showcase/views/workflows.py", "Payments and reconciliation"),
+     "more": [("showcase/views/managed_providers.py", "Managed AI providers"),
+              ("showcase/views/algorithms.py", "Capability-oriented algorithms, run live")]},
 ]
 
 FRAMEWORKS = [

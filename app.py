@@ -30,6 +30,10 @@ guardrails = st.Page("showcase/views/governance.py", title="Guardrails and contr
 docs = st.Page("showcase/views/frameworks.py", title="Docs, repos and skills", icon=":material/menu_book:",
                url_path="docs")
 local = st.Page("showcase/views/live.py", title="Run it locally", icon=":material/play_circle:", url_path="run-locally")
+providers = st.Page("showcase/views/managed_providers.py", title="Managed AI providers", icon=":material/cloud:",
+                    url_path="managed-providers")
+algorithms = st.Page("showcase/views/algorithms.py", title="Capability-oriented algorithms",
+                     icon=":material/account_tree:", url_path="capability-algorithms")
 
 # Links shared before the pages were renamed (22 Dec 2026) still open the same page, with their ?tab= or ?view=.
 OLD_PATHS = {"developer-studio": studio, "workflows": payments, "concrete-agents": patterns,
@@ -43,7 +47,13 @@ def _redirect(old: str, target):
     return st.Page(go, title=target.title, url_path=old, visibility="hidden")
 
 
-pages = [overview, studio, builder, config_builder, api_builder, payments, patterns, assistant, guardrails, docs, local]
-pages += [_redirect(old, target) for old, target in OLD_PATHS.items()]
+# The sidebar in four sections: where to start, the finance applications, the platforms underneath them, and
+# the builders that compose real requests. The hidden redirects sit in "Start" and never show.
+pages = {
+    "Start": [overview, docs, local, *[_redirect(old, target) for old, target in OLD_PATHS.items()]],
+    "Applications": [payments, assistant, patterns, guardrails],
+    "Platforms": [studio, providers, algorithms],
+    "Builders": [builder, config_builder, api_builder],
+}
 sidebar_help()
-st.navigation(pages).run()
+st.navigation(pages, expanded=True).run()
