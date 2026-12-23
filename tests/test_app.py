@@ -113,7 +113,8 @@ NAV_PAGES = ["showcase/views/overview.py", "showcase/views/developer_studio.py",
              "showcase/views/workflows.py", "showcase/views/agentic.py",
              "showcase/views/live.py", "showcase/views/governance.py", "showcase/views/frameworks.py",
              "showcase/views/concrete_agents.py", "showcase/views/request_builder.py",
-             "showcase/views/config_builder.py", "showcase/views/api_builder.py"]
+             "showcase/views/config_builder.py", "showcase/views/api_builder.py",
+             "showcase/views/managed_providers.py", "showcase/views/algorithms.py"]
 
 
 @pytest.mark.parametrize("page", NAV_PAGES)
@@ -239,8 +240,9 @@ def test_concrete_agents_page_offers_three_role_paths_and_labels_pending_evidenc
     at = AppTest.from_file(str(ROOT / "showcase/views/concrete_agents.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     text = " ".join(m.value for m in at.markdown)
-    for role in ("Customer-facing applied AI", "Agentic AI platform architect",
-                 "Commerce, billing or payments platform architect"):
+    for role in ("Applied AI architect / specialist solutions architect",
+                 "Forward deployed engineer / applied AI engineer",
+                 "Agentic AI platform architect"):
         assert role in text
     titles = at.selectbox[0].options
     assert len(titles) == 13
@@ -270,7 +272,8 @@ def test_every_framework_card_links_a_design_document():
 # Pages renamed on 22 Dec 2026: the old paths stay reachable as hidden redirects, so shared links keep working.
 NEW_PATHS = {"framework-studio": "Agent Framework Studio", "request-builder": "Request builder", "config-builder": "Configuration builder", "api-builder": "API request builder", "payments-reconciliation": "Payments and reconciliation",
              "agent-patterns": "Agent patterns: MCP, RAG, A2A", "finance-assistant": "Finance AI assistant",
-             "guardrails": "Guardrails and controls", "docs": "Docs, repos and skills", "run-locally": "Run it locally"}
+             "guardrails": "Guardrails and controls", "docs": "Docs, repos and skills", "run-locally": "Run it locally",
+             "managed-providers": "Managed AI providers", "capability-algorithms": "Capability-oriented algorithms"}
 OLD_TO_NEW = {"developer-studio": "framework-studio", "workflows": "payments-reconciliation",
               "concrete-agents": "agent-patterns", "agentic-ai-scenarios": "finance-assistant",
               "governance": "guardrails", "frameworks": "docs", "live": "run-locally"}
@@ -311,3 +314,15 @@ def test_old_paths_redirect_to_the_renamed_page(old, new):
 def test_app_with_redirects_starts():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
     assert not at.exception, at.exception
+
+
+def test_sidebar_groups_pages_into_four_sections():
+    import ast
+    tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
+    sections = next(ast.literal_eval(ast.unparse(k)) for node in tree.body if isinstance(node, ast.Assign)
+                    and getattr(node.targets[0], "id", "") == "pages" and isinstance(node.value, ast.Dict)
+                    for k in [ast.List(elts=node.value.keys)])
+    assert sections == ["Start", "Applications", "Platforms", "Builders"]
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+    assert not at.exception, at.exception
+

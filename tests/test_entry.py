@@ -4,7 +4,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
-POSITIONING = "Leading the agent creation for the core charges modules in SAP Transportation Management (SAP TM)."
+POSITIONING = "Leading the agent creation for the core charges modules of an enterprise charges and settlement platform."
 NEXT_LAYER = "Agentic AI is the next consumption layer after native UI and APIs."
 
 

@@ -6,7 +6,7 @@
 
 **Start here:** [Portfolio architecture and documentation map](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md) — role-based reading paths, framework/application boundaries, design documents, PDFs and evidence limitations.
 
-**By target role:** [customer-facing applied AI / FDE](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (concrete agents and the Finance GenAI Assistant) · [agentic AI platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (the E2A family and its consumers) · [commerce, billing or payments platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (ledger, settlement and reconciliation).
+**By target role:** [applied AI architect / specialist solutions architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (core transactional systems with API, cloud-native and agentic AI layers) · [forward deployed / applied AI engineer](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (concrete agents and the Finance GenAI Assistant) · [agentic AI platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (the E2A family, AI-assisted SDLC, and the ledger, settlement and reconciliation services).
 
 **Agent patterns (MCP, RAG, A2A):** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agent-patterns) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
@@ -59,11 +59,13 @@ Python 3.10+ and one package (Streamlit). No cloud account, database, API key or
 | Run it locally | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
 | Guardrails and controls | Each control, shown by a recorded attempt to break it | Replay |
 | Docs, repos and skills | The runtime, the code generator and where the documents are | Explore |
+| Managed AI providers | By kind of AI call (deterministic, LLM only, safe agent call, tool call, RAG, MCP, managed agent runtime, operations): what E2A keeps, what a managed service supplies, and each provider's declared capabilities and bound classes, read from e2a-managed-providers' pinned profiles; plus the models × clouds matrix and the dispositions (path `/managed-providers`) | Explore |
+| Capability-oriented algorithms | Eight business questions (a rate band, a calculation order, an approval scope, a route, due work, duplicate records, overlapping periods, value help) answered by capability-oriented-dsa's pinned standalone kernel, run in the app on synthetic data you edit, with refusals shown; then all its governed operations by structure (path `/capability-algorithms`) | Live |
 
-The pages were renamed on 22 December 2026. Links with the old paths (`/developer-studio`, `/workflows`, `/concrete-agents`, `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`) still open the same page, with their `?tab=` or `?view=`.
+The sidebar groups the pages into Start, Applications, Platforms and Builders. The pages were renamed on 22 December 2026. Links with the old paths (`/developer-studio`, `/workflows`, `/concrete-agents`, `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`) still open the same page, with their `?tab=` or `?view=`.
 
 Every page carries a badge. **Replay** means the output was recorded from a real run and is the same every time.
-Nothing is written anywhere: there is no database and the app makes no outbound calls.
+Nothing is written anywhere: there is no database and the app server makes no outbound calls. The Managed AI providers page shows design figures from e2a-managed-providers at its pinned commit, so your browser loads those images from GitHub.
 
 ## Where the recordings come from
 

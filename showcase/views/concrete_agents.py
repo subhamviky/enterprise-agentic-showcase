@@ -18,17 +18,20 @@ DESIGN = BASE + "docs/design/CONCRETE_AGENTS_DESIGN.md"
 st.subheader("Start here by role")
 r1, r2, r3 = st.columns(3)
 with r1, st.container(border=True):
-    st.markdown("**Customer-facing applied AI / forward deployed engineer**")
-    st.write("Business case, use cases and requirements, then the evals, threat model and evidence ledger.")
+    st.markdown("**Applied AI architect / specialist solutions architect**")
+    st.write("Business case and requirements, then the trust boundaries, data contracts and the deterministic approval "
+             "boundary between the agent and the system of record.")
     st.link_button("Business case and use cases", DESIGN + "#1-business-case-and-motivation")
 with r2, st.container(border=True):
-    st.markdown("**Agentic AI platform architect**")
-    st.write("Ownership split, implementation map on E2A, decisions and the owner-run deployment kit.")
-    st.link_button("Ownership and implementation map", DESIGN + "#4-high-level-design-and-ownership")
+    st.markdown("**Forward deployed engineer / applied AI engineer**")
+    st.write("Use cases and acceptance criteria, then the evals, threat model, evidence ledger and the recorded live "
+             "and Cloud Run runs.")
+    st.link_button("Use cases and acceptance criteria", DESIGN + "#2-use-cases-and-acceptance-criteria")
 with r3, st.container(border=True):
-    st.markdown("**Commerce, billing or payments platform architect**")
-    st.write("Data contracts, task lifecycle, failure taxonomy and the deterministic approval boundary.")
-    st.link_button("Data contracts and failures", DESIGN + "#111-data-contracts-and-trust-boundaries")
+    st.markdown("**Agentic AI platform architect**")
+    st.write("Ownership split, implementation map on E2A, decisions and the deployment kit; for charges, settlement and "
+             "payment platforms, data contracts, task lifecycle and failures.")
+    st.link_button("Ownership and implementation map", DESIGN + "#4-high-level-design-and-ownership")
 STEPS = [
     {
         "title": "1. Goal and specialist agent",

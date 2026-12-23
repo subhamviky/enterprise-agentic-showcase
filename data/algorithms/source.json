@@ -1,0 +1,12 @@
+{
+  "note": "Byte-for-byte copy of capability-oriented-dsa's zero-dependency standalone edition at the commit named here. The algorithms page imports this file and runs it in the page process. tools/verify_request_schema.py compares the copy with the file at that commit; tests/test_algorithms.py checks the hash.",
+  "repo": "subhamviky/capability-oriented-dsa",
+  "commit": "1036df91d1b011c3e47a85dd4ca1caff3a3f2a85",
+  "files": {
+    "dsa_framework.py": {
+      "path": "standalone/dsa_framework.py",
+      "sha256": "192a6ba9784df4beb56c722c17648fac0aa77e1b475cef317c13a944cf77ab14",
+      "url": "https://github.com/subhamviky/capability-oriented-dsa/blob/1036df91d1b011c3e47a85dd4ca1caff3a3f2a85/standalone/dsa_framework.py"
+    }
+  }
+}
