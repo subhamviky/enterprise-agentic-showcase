@@ -1,0 +1,47 @@
+{
+  "note": "Byte-for-byte copies of e2a-managed-providers' provider profiles, its Capability enum and the models x clouds matrix at the commit named here. meta_llama_aws is an alias of ogx_aws and is not copied. tools/verify_request_schema.py compares each copy with the file at that commit; tests/test_providers.py checks the hashes.",
+  "repo": "subhamviky/e2a-managed-providers",
+  "commit": "b80b150105febe13ff06b6a48b95c06570b0fb23",
+  "files": {
+    "anthropic_bedrock.yaml": {
+      "path": "e2a_managed/providers/anthropic_aws/profiles/anthropic_bedrock.yaml",
+      "sha256": "c16087b1c8a09d7b6769c64a1ee8c21f063373196a45e3d4c33c7b946e4dcfb2",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/anthropic_aws/profiles/anthropic_bedrock.yaml"
+    },
+    "anthropic_claude_platform_aws.yaml": {
+      "path": "e2a_managed/providers/anthropic_aws/profiles/anthropic_claude_platform_aws.yaml",
+      "sha256": "5ed4fac0a1825d24f0d9d97470211e043b660ebdd5941540e3d8b8aaca717bd7",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/anthropic_aws/profiles/anthropic_claude_platform_aws.yaml"
+    },
+    "openai_azure.yaml": {
+      "path": "e2a_managed/providers/openai_azure/profiles/openai_azure.yaml",
+      "sha256": "4a5a43081dfce5d04213897da7b7655cb45052d38b534ce6b1b1b81d9ce3feec",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/openai_azure/profiles/openai_azure.yaml"
+    },
+    "google_vertex.yaml": {
+      "path": "e2a_managed/providers/google_vertex/profiles/google_vertex.yaml",
+      "sha256": "5c285f38f37352b95e43468bc733ec22cdae56e6c485fe0655c55f80a149cfda",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/google_vertex/profiles/google_vertex.yaml"
+    },
+    "gemini_api.yaml": {
+      "path": "e2a_managed/providers/google_gemini_api/profiles/gemini_api.yaml",
+      "sha256": "1e052fdebbb36a7acd8ebef76108e24970efe37088245716f81cd3ca0b8142fe",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/google_gemini_api/profiles/gemini_api.yaml"
+    },
+    "ogx_aws.yaml": {
+      "path": "e2a_managed/providers/ogx/profiles/ogx_aws.yaml",
+      "sha256": "d92b26915f24b9854bb47b1d8eac5c71006201fbac8640781c1760c2fdd92c67",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/ogx/profiles/ogx_aws.yaml"
+    },
+    "capabilities.py": {
+      "path": "e2a_managed/capabilities.py",
+      "sha256": "320b4732529e2da0070b1a0a83634d35e3dc63d7d81de7ac28c77aa39dba907d",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/capabilities.py"
+    },
+    "MODEL_CLOUD_MATRIX.md": {
+      "path": "docs/design/matrix/MODEL_CLOUD_MATRIX.md",
+      "sha256": "e9c887ebdfcee990c1dc7e4bd0499537c7cb4298d7ae9e2f6f782b2575d9d563",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/docs/design/matrix/MODEL_CLOUD_MATRIX.md"
+    }
+  }
+}

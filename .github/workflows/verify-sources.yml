@@ -35,7 +35,7 @@ jobs:
               command += ["--" + directory, directory]
           subprocess.check_call(command)
           PY
-      - name: Verify the builders' schemas against their pins (a2c-framework, e2a-framework, the four finance services)
+      - name: Verify the pinned copies (builders' schemas, the four finance services' contracts, provider profiles, the algorithm kernel)
         run: |
           args=""
           while read -r repo commit; do
