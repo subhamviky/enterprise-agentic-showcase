@@ -21,6 +21,8 @@ for col, path in zip(st.columns(3), ROLE_PATHS):
         st.write(path["why"])
         st.page_link(path["page"], label=path["label"], icon=":material/arrow_forward:")
         st.page_link(path["also"][0], label=path["also"][1])
+        for target, label in path.get("more", []):
+            st.page_link(target, label=label)
 
 st.subheader("What this is")
 st.markdown("""
@@ -72,4 +74,6 @@ st.page_link("showcase/views/agentic.py", label="Finance AI assistant: what it d
 st.page_link("showcase/views/developer_studio.py", label="Agent Framework Studio")
 st.page_link("showcase/views/agentic.py", label="Finance GenAI Assistant — Interactive Replay")
 st.page_link("showcase/views/governance.py", label="Guardrails and controls: why it can be trusted")
+st.page_link("showcase/views/managed_providers.py", label="Managed AI providers: offerings per kind of AI call, and the models × clouds matrix")
+st.page_link("showcase/views/algorithms.py", label="Capability-oriented algorithms: business questions answered live")
 st.page_link("showcase/views/frameworks.py", label="Docs, repos and skills")
