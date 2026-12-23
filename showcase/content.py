@@ -23,11 +23,12 @@ PROJECTS = [
 PORTFOLIO_URL = "https://subhamviky.github.io/subhamviky/"
 PROFILE_URL = "https://github.com/subhamviky"
 # The one professional positioning, worded exactly as on the GitHub profile and the portfolio.
-PROFESSIONAL_AGENTIC_AI_WORK = ("Leading the agent creation for the core charges modules in SAP Transportation "
-                                "Management (SAP TM).")
+PROFESSIONAL_AGENTIC_AI_WORK = ("Leading the agent creation for the core charges modules of an enterprise charges "
+                                "and settlement platform.")
 POSITIONING = ("Agentic AI is the next consumption layer after native UI and APIs. It keeps every distributed-systems "
                "challenge (retries, idempotency, consistency across services) and adds new ones from probabilistic "
-               "behaviour. As long-term custodian of charge calculation in SAP TM, I have kept transactional and ledger "
+               "behaviour. As long-term custodian of charge calculation in an enterprise charges and settlement platform, I "
+               "have kept transactional and ledger "
                "consistency as consumption moved from native UI to APIs, and I now carry the same guarantees into "
                "agent-based consumption.")
 
@@ -37,8 +38,8 @@ ROLE_PATHS = [
             "hyperscalers, managed providers and frontier labs, keeping transactional and ledger consistency. "
             f"Provider designs across clouds ([models × clouds matrix]({GH}/e2a-managed-providers/blob/main/docs/"
             "design/matrix/MODEL_CLOUD_MATRIX.md)), a five-service finance landscape integrated through APIs and "
-            "events, and a published API contract for each service. AI-assisted SDLC strand: one change gate for "
-            f"every author, including managed coding agents ([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
+            "events, and a published API contract for each service. AI-assisted SDLC, developer transformation and "
+            f"acceleration: gated generation and one change gate for every author, including managed coding agents ([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
      "page": "showcase/views/api_builder.py", "label": "API request builder",
      "also": ("showcase/views/config_builder.py", "Configuration builder: providers and clouds")},
     {"role": "Forward deployed engineer / applied AI engineer",
@@ -48,11 +49,12 @@ ROLE_PATHS = [
             "([Engineering AI-DLC replay](/finance-assistant?tab=engineering)).",
      "page": "showcase/views/concrete_agents.py", "label": "Agent patterns: MCP, RAG, A2A",
      "also": ("showcase/views/agentic.py", "Finance AI assistant")},
-    {"role": "Platform architect: agentic AI first, then charging and settlement",
-     "why": "Long ownership of a shared platform. First choice, agentic AI platforms: how applications consume E2A, "
-            "orchestration and A2C; the P0, G2C and A2C pipeline scaffolded the five finance services, and each "
+    {"role": "Agentic AI platform architect",
+     "why": "Long ownership of a shared platform, applied to agentic AI platforms: how applications consume E2A, "
+            "orchestration and A2C. AI-assisted SDLC and developer acceleration: the P0, G2C and A2C pipeline "
+            "scaffolded the five finance services, and each "
             f"build fed fixes back ([what each build changed]({GH}/a2c-framework#used-to-build-the-finance-portfolio-"
-            "and-what-each-build-changed)). Then charging, billing and settlement platforms: a ledger, settlement "
+            "and-what-each-build-changed)). Charges, settlement and payment platforms: a ledger, settlement "
             "and reconciliation that move money once and balance.",
      "page": "showcase/views/developer_studio.py", "label": "Agent Framework Studio",
      "also": ("showcase/views/workflows.py", "Payments and reconciliation")},

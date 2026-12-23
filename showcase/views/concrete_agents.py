@@ -28,9 +28,9 @@ with r2, st.container(border=True):
              "and Cloud Run runs.")
     st.link_button("Use cases and acceptance criteria", DESIGN + "#2-use-cases-and-acceptance-criteria")
 with r3, st.container(border=True):
-    st.markdown("**Platform architect: agentic AI first, then charging and settlement**")
-    st.write("Ownership split, implementation map on E2A, decisions and the deployment kit; then data contracts, task "
-             "lifecycle and failures.")
+    st.markdown("**Agentic AI platform architect**")
+    st.write("Ownership split, implementation map on E2A, decisions and the deployment kit; for charges, settlement and "
+             "payment platforms, data contracts, task lifecycle and failures.")
     st.link_button("Ownership and implementation map", DESIGN + "#4-high-level-design-and-ownership")
 STEPS = [
     {

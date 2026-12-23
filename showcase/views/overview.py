@@ -6,7 +6,7 @@ from showcase.content import (ARCH_DOT, EVIDENCE_KINDS, GH, JOURNEY, PORTFOLIO_U
 from showcase.ui import header
 
 header("Enterprise Agentic Showcase", "explore")
-st.markdown(f"**Subham Gupta** · 13+ years of enterprise platform engineering at SAP Labs.  \n"
+st.markdown(f"**Subham Gupta** · 13+ years of enterprise platform engineering on a charges and settlement platform.  \n"
             f"**Professional Agentic AI work:** {PROFESSIONAL_AGENTIC_AI_WORK}  \n"
             f"**Positioning:** {POSITIONING}")
 st.caption("This showcase is separate from that professional work: independent engineering with synthetic data, "

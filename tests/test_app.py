@@ -241,7 +241,7 @@ def test_concrete_agents_page_offers_three_role_paths_and_labels_pending_evidenc
     text = " ".join(m.value for m in at.markdown)
     for role in ("Applied AI architect / specialist solutions architect",
                  "Forward deployed engineer / applied AI engineer",
-                 "Platform architect: agentic AI first, then charging and settlement"):
+                 "Agentic AI platform architect"):
         assert role in text
     titles = at.selectbox[0].options
     assert len(titles) == 13
