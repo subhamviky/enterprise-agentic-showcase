@@ -53,6 +53,8 @@
 
 ## Source-of-truth documentation
 
+**Every design document in one table, Markdown and PDF to view or download:** [design document index](https://github.com/subhamviky/subhamviky/blob/main/DESIGN_DOCUMENTS.md).
+
 For each framework, "Challenges handled" opens a table of the distributed-system and AI-specific challenges it handles, each with the class or method and the test behind it.
 
 | Component | Overview | Detailed design / evidence |
