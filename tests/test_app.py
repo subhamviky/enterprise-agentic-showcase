@@ -239,8 +239,9 @@ def test_concrete_agents_page_offers_three_role_paths_and_labels_pending_evidenc
     at = AppTest.from_file(str(ROOT / "showcase/views/concrete_agents.py"), default_timeout=30).run()
     assert not at.exception, at.exception
     text = " ".join(m.value for m in at.markdown)
-    for role in ("Customer-facing applied AI", "Agentic AI platform architect",
-                 "Commerce, billing or payments platform architect"):
+    for role in ("Applied AI architect / specialist solutions architect",
+                 "Forward deployed engineer / applied AI engineer",
+                 "Platform architect: agentic AI first, then charging and settlement"):
         assert role in text
     titles = at.selectbox[0].options
     assert len(titles) == 13

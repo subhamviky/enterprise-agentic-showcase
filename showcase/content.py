@@ -32,26 +32,30 @@ POSITIONING = ("Agentic AI is the next consumption layer after native UI and API
                "agent-based consumption.")
 
 ROLE_PATHS = [
-    {"role": "Customer-facing applied AI / FDE / solutions architect",
-     "why": "Customer advisory and discovery, then evaluated AI applications: concrete agents from business case to "
-            "evals, and a governed finance assistant. AI-assisted SDLC strand: a business request turned into a "
-            "gated service scaffold ([Engineering AI-DLC replay](/finance-assistant?tab=engineering)).",
+    {"role": "Applied AI architect / specialist solutions architect",
+     "why": "Customers' core transactional systems integrated with API, cloud-native and agentic AI layers from "
+            "hyperscalers, managed providers and frontier labs, keeping transactional and ledger consistency. "
+            f"Provider designs across clouds ([models × clouds matrix]({GH}/e2a-managed-providers/blob/main/docs/"
+            "design/matrix/MODEL_CLOUD_MATRIX.md)), a five-service finance landscape integrated through APIs and "
+            "events, and a published API contract for each service. AI-assisted SDLC strand: one change gate for "
+            f"every author, including managed coding agents ([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
+     "page": "showcase/views/api_builder.py", "label": "API request builder",
+     "also": ("showcase/views/config_builder.py", "Configuration builder: providers and clouds")},
+    {"role": "Forward deployed engineer / applied AI engineer",
+     "why": "Customer-facing engineering: concrete agents from business case to evals and a threat model, and a "
+            "governed finance assistant evaluated and run on Google Cloud with a live model. AI-assisted SDLC "
+            "strand: a business request turned into a gated service scaffold "
+            "([Engineering AI-DLC replay](/finance-assistant?tab=engineering)).",
      "page": "showcase/views/concrete_agents.py", "label": "Agent patterns: MCP, RAG, A2A",
      "also": ("showcase/views/agentic.py", "Finance AI assistant")},
-    {"role": "Agentic AI platform architect",
-     "why": "Long ownership of a shared platform, applied to reusable agent infrastructure: how applications consume "
-            "E2A, orchestration and A2C. AI-assisted SDLC strand: the P0, G2C and A2C pipeline scaffolded the five "
-            "finance services, and each build fed fixes back ([what each build changed]"
-            f"({GH}/a2c-framework#used-to-build-the-finance-portfolio-and-what-each-build-changed)). "
-            "Changes after the build, including a managed coding agent's, pass an `aidlc-verify` gate "
-            f"([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
+    {"role": "Platform architect: agentic AI first, then charging and settlement",
+     "why": "Long ownership of a shared platform. First choice, agentic AI platforms: how applications consume E2A, "
+            "orchestration and A2C; the P0, G2C and A2C pipeline scaffolded the five finance services, and each "
+            f"build fed fixes back ([what each build changed]({GH}/a2c-framework#used-to-build-the-finance-portfolio-"
+            "and-what-each-build-changed)). Then charging, billing and settlement platforms: a ledger, settlement "
+            "and reconciliation that move money once and balance.",
      "page": "showcase/views/developer_studio.py", "label": "Agent Framework Studio",
-     "also": ("showcase/views/frameworks.py", "Docs, repos and skills")},
-    {"role": "Commerce, billing or payments platform architect",
-     "why": "Charge calculation upstream of settlement and finance: a ledger, settlement and reconciliation that "
-            "move money once and balance.",
-     "page": "showcase/views/workflows.py", "label": "Payments and reconciliation",
-     "also": ("showcase/views/governance.py", "Guardrails and controls")},
+     "also": ("showcase/views/workflows.py", "Payments and reconciliation")},
 ]
 
 FRAMEWORKS = [
