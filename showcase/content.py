@@ -20,6 +20,7 @@ PROJECTS = [
      "shows": ["Read-only investigation", "Human approval", "Prompt-injection firewall", "Tenant isolation"]},
 ]
 
+DOCS_URL = "https://subhamviky.github.io/e2a-docs/"
 PORTFOLIO_URL = "https://subhamviky.github.io/subhamviky/"
 PROFILE_URL = "https://github.com/subhamviky"
 # The one professional positioning, worded exactly as on the GitHub profile and the portfolio.

@@ -233,6 +233,7 @@ def test_frameworks_page_links_to_distinct_studio_and_finance_destinations():
     links = {element.proto.label: element.proto.url for element in at.get("link_button")}
     assert links["Open Agent Framework Studio"] == "/framework-studio"
     assert links["Open Finance Assistant replay"] == "/finance-assistant?tab=adaptive"
+    assert links["Open the E2A documentation"] == "https://subhamviky.github.io/e2a-docs/"
     assert links["Architecture journey"].endswith("/docs/architecture-journey/README.md")
 
 
