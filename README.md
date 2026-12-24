@@ -1,6 +1,6 @@
 # Enterprise Agentic Showcase
 
-**[Open the hosted, read-only app](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/)** · built by Subham Gupta · [Engineering portfolio](https://subhamviky.github.io/subhamviky/) · [GitHub profile](https://github.com/subhamviky)
+**[Open the hosted, read-only app](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/)** · built by Subham Gupta · [E2A documentation](https://subhamviky.github.io/e2a-docs/) · [Engineering portfolio](https://subhamviky.github.io/subhamviky/) · [GitHub profile](https://github.com/subhamviky)
 
 **Concrete agent architecture source:** [Business case, use cases, HLD/LLD and verified boundaries](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENTS_DESIGN.md). The showcase is an explanatory tour, not a live managed-provider execution trace.
 
