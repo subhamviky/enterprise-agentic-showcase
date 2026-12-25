@@ -45,7 +45,7 @@ with portfolio, st.container(border=True):
 
 st.subheader("Framework documentation")
 st.write("Quickstarts, guides and the API reference for the whole framework family. The cards below open the design documents.")
-st.link_button("Open the E2A documentation", DOCS_URL, type="primary")
+st.link_button("Open the E2A Framework Documentation", DOCS_URL, type="primary")
 for start in range(0, len(FRAMEWORKS), 2):
     for column, framework in zip(st.columns(2), FRAMEWORKS[start:start + 2]):
         with column, st.container(border=True):

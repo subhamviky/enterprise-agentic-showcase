@@ -24,4 +24,4 @@ def sidebar_help() -> None:
             for term, text in GLOSSARY.items():
                 st.markdown(f"**{term}**: {text}")
         st.caption("All data is synthetic. Nothing here writes to a database or calls a cloud service.")
-        st.markdown(f"**Built by Subham Gupta**  \n[E2A documentation]({DOCS_URL}) · [Engineering portfolio]({PORTFOLIO_URL}) · [GitHub profile]({PROFILE_URL})")
+        st.markdown(f"**Built by Subham Gupta**  \n[E2A Framework Docs]({DOCS_URL}) · [Engineering portfolio]({PORTFOLIO_URL}) · [GitHub profile]({PROFILE_URL})")
