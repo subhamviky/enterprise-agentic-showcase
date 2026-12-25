@@ -53,7 +53,7 @@
 
 ## Source-of-truth documentation
 
-**How to use the frameworks:** the [E2A documentation website](https://subhamviky.github.io/e2a-docs/) has quickstarts, guides and the API reference.
+**How to use the frameworks:** the [Enterprise-to-Agentic (E2A) Framework Documentation](https://subhamviky.github.io/e2a-docs/) has quickstarts, guides and the API reference.
 
 **Every design document in one table, Markdown and PDF to view or download:** [design document index](https://github.com/subhamviky/subhamviky/blob/main/DESIGN_DOCUMENTS.md).
 
