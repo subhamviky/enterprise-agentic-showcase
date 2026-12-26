@@ -7,7 +7,7 @@ from tools.website.pages import BY_SLUG, link
 from tools.website.parts import ROOT, bullets, card, cards, choices, inline, table
 
 GUIDE = ROOT / "docs" / "PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md"
-SHOWCASE = re.compile(r"https://(?:[\w-]+\.streamlit\.app|subhamviky\.github\.io/enterprise-agentic-showcase)/([\w-]*)/?(?:\?([^)#\s]+))?")
+SHOWCASE = re.compile(r"https://subhamviky\.github\.io/enterprise-agentic-showcase/([\w-]*)/?(?:\?([^)#\s]+))?")
 
 
 def section(heading: str) -> str:

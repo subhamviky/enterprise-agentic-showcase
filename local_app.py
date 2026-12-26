@@ -1,26 +1,32 @@
+"""Ask the real assistant code on your own machine: `streamlit run local_app.py`. See "Run it locally" on the website.
+
+It needs requirements-live.txt. Everything stays in memory: synthetic stand-in services and a simulated model.
+"""
 import streamlit as st
 
 from showcase.format import short_ids
-from showcase.ui import header
+from showcase.store import interaction
+from tools.website.pages import SITE
 
-header("Run it locally", "live",
-       intro="Ask the real assistant code, running inside this app, against synthetic stand-in services and a "
-             "simulated model. The same rules apply as in the recordings: roles, approvals, firewall, tenant checks.")
+st.set_page_config(page_title="Ask the finance assistant", page_icon=":material/smart_toy:", layout="wide")
+st.title("Ask the finance assistant")
+st.markdown(":green-badge[Live · local] All data is synthetic. Nothing here writes to a database or calls a cloud service.")
+st.write("The real assistant code, running on your machine, against synthetic stand-in services and a simulated model. "
+         f"The same rules apply as in the [recordings]({SITE}finance-assistant/): roles, approvals, firewall, tenant checks.")
 try:
     from genai_assistant_service.services.assistant import AssistantService
     from genai_assistant_service.standins.landscape import Landscape
     from genai_assistant_service.tools.catalog import tools
 except ImportError:
-    st.info("Live mode needs the assistant package, which is optional. Install it, then restart the app:")
+    st.info("This app needs the assistant package. Install it, then start the app again:")
     st.code("pip install -r requirements-live.txt", language="bash")
-    st.caption("Needs Python 3.12+. The replay pages work without it.")
+    st.caption("Needs Python 3.12+ and access to GitHub.")
     st.stop()
 
 PEOPLE = {"Ana · investigator": ("ana@acme.example", "investigator"),
           "Bo · finance-approver": ("bo@acme.example", "finance-approver"),
           "Vic · viewer": ("vic@acme.example", "viewer"),
           "Ana again · investigator (the same person who proposed)": ("ana@acme.example", "investigator")}
-from showcase.store import interaction
 
 SCENARIOS = {"investigate": "Investigate", "explain-flag": "Flagged", "propose": "Propose", "over-limit": "Over limit",
              "injection": "Injection", "unsupported": "Off-topic", "no-entitlement": "Viewer"}

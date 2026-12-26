@@ -11,39 +11,38 @@ class Page:
     slug: str                       # the address: /<slug>/ ("" is the home page). Never change it; add to `old`.
     title: str
     group: str
-    view: str                       # the page's file under showcase/views/ in the Streamlit app ("" for a page the app never had)
     old: tuple[str, ...] = ()       # older addresses that forward here
     scripts: tuple[str, ...] = ()   # files in web/assets/js/
 
 
+SITE = "https://subhamviky.github.io/enterprise-agentic-showcase/"
 GROUPS = ("Start", "Applications", "Platforms", "Builders", "Architecture and Evidence")
 
 PAGES = (
-    Page("", "Overview", "Start", "overview"),
-    Page("docs", "Docs, repos and skills", "Start", "frameworks", old=("frameworks",)),
-    Page("run-locally", "Run it locally", "Start", "live", old=("live",)),
-    Page("payments-reconciliation", "Payments and reconciliation", "Applications", "workflows",
+    Page("", "Overview", "Start"),
+    Page("docs", "Docs, repos and skills", "Start", old=("frameworks",)),
+    Page("run-locally", "Run it locally", "Start", old=("live",)),
+    Page("payments-reconciliation", "Payments and reconciliation", "Applications",
          old=("workflows",), scripts=("replay.js", "reconcile.js")),
-    Page("finance-assistant", "Finance AI assistant", "Applications", "agentic",
+    Page("finance-assistant", "Finance AI assistant", "Applications",
          old=("agentic-ai-scenarios",), scripts=("choices.js",)),
-    Page("agent-patterns", "Agent patterns: MCP, RAG, A2A", "Applications", "concrete_agents", old=("concrete-agents",), scripts=("choices.js",)),
-    Page("guardrails", "Guardrails and controls", "Applications", "governance", old=("governance",)),
-    Page("framework-studio", "Agent Framework Studio", "Platforms", "developer_studio",
+    Page("agent-patterns", "Agent patterns: MCP, RAG, A2A", "Applications", old=("concrete-agents",), scripts=("choices.js",)),
+    Page("guardrails", "Guardrails and controls", "Applications", old=("governance",)),
+    Page("framework-studio", "Agent Framework Studio", "Platforms",
          old=("developer-studio",), scripts=("choices.js", "filter.js")),
-    Page("managed-providers", "Managed AI providers", "Platforms", "managed_providers",
+    Page("managed-providers", "Managed AI providers", "Platforms",
          scripts=("choices.js",)),
-    Page("capability-algorithms", "Capability-oriented algorithms", "Platforms", "algorithms",
+    Page("capability-algorithms", "Capability-oriented algorithms", "Platforms",
          scripts=("choices.js", "tool.js")),
-    Page("request-builder", "Request builder", "Builders", "request_builder", scripts=("choices.js", "tool.js")),
-    Page("config-builder", "Configuration builder", "Builders", "config_builder", scripts=("tool.js",)),
-    Page("api-builder", "API request builder", "Builders", "api_builder", scripts=("tool.js",)),
-    Page("reading-guide", "Reading guide", "Architecture and Evidence", "", scripts=("choices.js",)),
-    Page("evidence", "Evidence and limitations", "Architecture and Evidence", ""),
-    Page("ai-assisted-sdlc", "AI-assisted SDLC and A2C", "Architecture and Evidence", ""),
+    Page("request-builder", "Request builder", "Builders", scripts=("choices.js", "tool.js")),
+    Page("config-builder", "Configuration builder", "Builders", scripts=("tool.js",)),
+    Page("api-builder", "API request builder", "Builders", scripts=("tool.js",)),
+    Page("reading-guide", "Reading guide", "Architecture and Evidence", scripts=("choices.js",)),
+    Page("evidence", "Evidence and limitations", "Architecture and Evidence"),
+    Page("ai-assisted-sdlc", "AI-assisted SDLC and A2C", "Architecture and Evidence"),
 )
 
 BY_SLUG = {p.slug: p for p in PAGES}
-BY_VIEW = {p.view: p for p in PAGES if p.view}
 
 
 def link(slug: str, query: str = "", base: str = "./") -> str:

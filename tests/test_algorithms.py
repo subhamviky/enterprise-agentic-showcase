@@ -1,23 +1,8 @@
 """The algorithms page: the kernel is the pinned file, every business question is answered by it, refusals show."""
 import hashlib
 
-import pytest
-from streamlit.testing.v1 import AppTest
 
 from showcase import algorithms as al
-
-PAGE = str(al.ROOT / "showcase" / "views" / "algorithms.py")
-
-
-def page(question=None):
-    at = AppTest.from_file(PAGE, default_timeout=30)
-    if question:
-        at.query_params["question"] = question
-    return at.run()
-
-
-def shown(at):
-    return [m.value for m in at.success] + [m.value for m in at.info] + [m.value for m in at.error]
 
 
 def test_the_kernel_is_the_pinned_file():
@@ -62,33 +47,3 @@ def test_answers_and_refusals_come_from_the_kernel():
     assert al.overlapping_periods([(1, 5), (4, 9)])["data"] == [(1, 9)]
     assert al.overlapping_periods([(9, 1)])["errors"][0]["code"] == "INVALID_INPUT"
     assert al.value_help(["AB", "AC", "B"], "A")["data"] == ["AB", "AC"]
-
-
-@pytest.mark.parametrize("question", list(al.QUESTIONS))
-def test_every_question_renders_an_answer(question):
-    at = page(question)
-    assert not at.exception, at.exception
-    assert shown(at), "an answer is shown"
-    assert f"#### {al.QUESTIONS[question]['title']}" in [m.value for m in at.markdown]
-
-
-@pytest.mark.parametrize("question", ["band", "order", "route", "periods"])
-def test_the_failure_toggle_shows_a_refusal(question):
-    at = page(question)
-    at.toggle(key=f"alg_break_{question}").set_value(True).run()
-    assert not at.exception, at.exception
-    assert at.error and ("Refused" in at.error[0].value or "No valid order" in at.error[0].value)
-
-
-def test_bad_input_is_a_warning_not_a_crash():
-    at = page("band")
-    at.text_area(key="alg_in_band_0").set_value("100, five").run()
-    assert not at.exception, at.exception
-    assert at.warning and "not a number" in at.warning[0].value
-
-
-def test_catalogue_tab_and_badge():
-    at = page()
-    md = " ".join(m.value for m in at.markdown)
-    assert "Live · local" in md
-    assert f"**{len(al.catalogue())} governed operations**" in md

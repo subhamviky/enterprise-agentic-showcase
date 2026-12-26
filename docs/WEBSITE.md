@@ -59,8 +59,12 @@ module; `patterns.py` is the shortest example. Give the page the badge `replay`.
 
 **If something breaks after a merge,** revert the pull request on GitHub: merging the revert publishes the earlier website.
 
-**Checks.** `python -m pytest -q tests` covers content, and fails if a sentence in the
-app is missing from its page on the website. `node --test "tests_browser/*.test.mjs"` opens the built website in Chromium:
+**The earlier address and the local app.** `app.py` is what the earlier Streamlit address shows: a notice that links each
+old page to its new one. It reads the addresses from `pages.py`. `local_app.py` asks the real assistant code on a
+reader's own machine. Neither is part of the website.
+
+**Checks.** `python -m pytest -q tests` covers content, rules and
+recordings. `node --test "tests_browser/*.test.mjs"` opens the built website in Chromium:
 desktop and phone width, light and dark, keyboard, accessibility rules, and with JavaScript switched off. It needs
 `npm install --no-save playwright@1.63.0 axe-core@4.14.1`. A pull request runs both. Merging to `main` publishes.
 
@@ -69,4 +73,5 @@ WebKit, the engine of Safari. A red run means a link is gone or a browser behave
 Start it by hand under Actions, or check the links yourself with `python tools/check_links.py` after a build.
 
 **Feedback** arrives as [GitHub issues](https://github.com/subhamviky/enterprise-agentic-showcase/issues), linked from
-every page. What has moved from the app is in [STATIC_SITE_INVENTORY.md](STATIC_SITE_INVENTORY.md).
+every page. What moved from the earlier app is in
+[STATIC_SITE_INVENTORY.md](STATIC_SITE_INVENTORY.md).

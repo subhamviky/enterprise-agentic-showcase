@@ -1,21 +1,22 @@
-# Moving the showcase to a static website: inventory
+# From the Streamlit app to the website: inventory
 
-What the Streamlit app has today, and what replaces each part on the website. Nothing is dropped: a part leaves this
-list only when its replacement is live. `tests/test_website.py` fails if a page, a link parameter or a recording is
-missing here.
+What the earlier Streamlit app had, and what replaced each part on the website. Nothing was dropped. The app is retired;
+its last version, with the source files named below, is the tag
+[`v1.0.0`](https://github.com/subhamviky/enterprise-agentic-showcase/tree/v1.0.0). `tests/test_website.py` fails if a page
+or a recording is missing here.
 
 **Status:** ✅ on the website
 
 ## Pages
 
-The four menu groups, their order and every address stay as they are. A fifth group, Architecture and Evidence, is new. The list is kept in
+The four menu groups, their order and every address stayed as they were. A fifth group, Architecture and Evidence, is new. The list is kept in
 [`tools/website/pages.py`](../tools/website/pages.py).
 
-| Group | Page | Address | Source | What a reader can do today | On the website | Status |
+| Group | Page | Address | Source | What a reader could do in the app | On the website | Status |
 |---|---|---|---|---|---|---|
 | Start | Overview | `/` | `overview.py` | Choose a role path, see the architecture diagram, read what is real, open sources | Same content; diagram with its own phone layout; search button; list of all pages | ✅ |
 | Start | Docs, repos and skills | `/docs` | `frameworks.py` | Open guides, design documents, repositories and learning paths | Same links as cards | ✅ |
-| Start | Run it locally | `/run-locally` | `live.py` | Ask the real assistant code, switch person, approve or reject, reset (local install only) | Install steps on the website; the tool itself stays a local app | ✅ |
+| Start | Run it locally | `/run-locally` | `live.py` | Ask the real assistant code, switch person, approve or reject, reset (local install only) | Install steps on the website; the tool itself is `local_app.py` | ✅ |
 | Applications | Payments and reconciliation | `/payments-reconciliation` | `workflows.py` | Step through the 14-step run, read all steps, edit or upload a statement, change the write-off limit, download a sample | Step player with a link to each step, all steps, the same table run by the same Python in the browser | ✅ |
 | Applications | Finance AI assistant | `/finance-assistant` | `agentic.py` | Four recorded tabs: ask, refuse and approve, adaptive conversation, engineering AI-DLC | Recorded replays with the same tabs and links | ✅ |
 | Applications | Agent patterns: MCP, RAG, A2A | `/agent-patterns` | `concrete_agents.py` | Role paths, thirteen implementation steps with source links | Same steps, each with its own link | ✅ |
@@ -30,7 +31,7 @@ The four menu groups, their order and every address stay as they are. A fifth gr
 | Architecture and Evidence | Evidence and limitations | `/evidence` | new; `data/website/evidence.json` | Nothing in the app | Eight results with their limits and sources, the recordings, what is not claimed | ✅ |
 | Architecture and Evidence | AI-assisted SDLC and A2C | `/ai-assisted-sdlc` | new; `data/website/evidence.json` | Nothing in the app | How the services were scaffolded, how changes are checked, limits | ✅ |
 
-Older addresses that forward today keep forwarding: `/developer-studio`, `/workflows`, `/concrete-agents`,
+Older addresses still forward: `/developer-studio`, `/workflows`, `/concrete-agents`,
 `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`.
 
 ## Links into a page
@@ -82,9 +83,16 @@ Files stay where they are, because other repositories link to them.
 kept apart from the recording, which is unchanged. `data/website/evidence.json` is also new: results from the other
 repositories, each with the words it rests on. `tools/verify_request_schema.py` checks those words at the pinned commits.
 
+## The earlier address and the local app
+
+| File | What it does |
+|---|---|
+| `app.py` | Shown at the earlier Streamlit address. Says that the showcase has moved, and links each old address to the same page here with its parameters |
+| `local_app.py` | Asks the real assistant code on a reader's own machine |
+
 ## Tests
 
-The existing tests keep running against the app until it is retired. Tests of the rules and the data (`matching`,
-`request_schema`, `config_schema`, `api_schema`, `algorithms`, `providers`, the pinned copies) stay after that, because
-the website runs the same modules. Tests that drive a Streamlit page are replaced page by page by
-`tests/test_website.py` (content) and `tests_browser/` (behaviour in a real browser).
+Tests of the rules and the data (`matching`, `request_schema`, `config_schema`, `api_schema`, `algorithms`, `providers`,
+the pinned copies, the recordings) stayed, because the website runs the same modules. Tests that drove a Streamlit page
+were replaced by `tests/test_tools.py`, `tests/test_website.py` (content) and `tests_browser/` (behaviour in a real
+browser). Before the app was retired, a test compared each of its sentences with the website.

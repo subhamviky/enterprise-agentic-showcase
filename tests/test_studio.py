@@ -1,11 +1,9 @@
-"""Tests for the Agent Framework Studio page."""
+"""The data behind the Agent Framework Studio page."""
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIO = ROOT / "showcase" / "views" / "developer_studio.py"
 DATA = ROOT / "data" / "studio"
 
 REQUIRED_ENTRY_KEYS = {
@@ -18,12 +16,6 @@ ORCH_SYMBOLS = {
     "AdaptiveEvidenceAgent", "GovernedChatModel", "RetrievalTool",
     "LogicalRead", "Dispatcher",
 }
-
-
-def test_studio_page_renders_without_error():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    assert not at.exception, at.exception
-    assert at.title[0].value == "Agent Framework Studio"
 
 
 def test_studio_pins_and_catalog_exist_and_parse():
@@ -94,50 +86,6 @@ def test_build_fixture_provenance():
     assert "Verified offline template run" in fixture["provenance"]["scaffold_note"]
 
 
-def test_studio_navigation_from_app():
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
-    assert not at.exception, at.exception
-    at.switch_page("showcase/views/developer_studio.py").run()
-    assert not at.exception, at.exception
-    assert any("Agent Framework Studio" in t.value for t in at.title)
-
-
-def test_studio_view_radio_defaults_to_tour():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    assert not at.exception
-    assert at.radio(key="studio_view_radio").value == "tour"
-    assert any(heading.value == "How the frameworks fit" for heading in at.subheader)
-    assert any(":blue-badge[Source inspected]" in item.value for item in at.markdown)
-
-
-def test_studio_patterns_and_build_views():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    assert not at.exception
-    if at.radio:
-        at.radio[0].set_value("patterns").run()
-        assert not at.exception, at.exception
-        at.radio[0].set_value("build").run()
-        assert not at.exception, at.exception
-        text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.code)
-        assert "image-py-service" in text or "e2a_inherited" in text
-
-
-def test_existing_pages_still_render():
-    for page in ("workflows", "agentic", "governance", "frameworks"):
-        at = AppTest.from_file(str(ROOT / "showcase" / "views" / f"{page}.py"), default_timeout=30).run()
-        assert not at.exception, (page, at.exception)
-
-
-def test_requirements_still_streamlit_only():
-    assert (ROOT / "requirements.txt").read_text().strip() == "streamlit>=1.55"   # 1.55: st.Page(visibility="hidden"), the old-path redirects
-
-
-def test_no_framework_imports_in_studio_module():
-    src = STUDIO.read_text(encoding="utf-8")
-    for forbidden in ("import e2a", "from e2a", "import a2c", "from a2c", "langchain", "openai"):
-        assert forbidden not in src
-
-
 def test_demonstrates_refs_and_evidence():
     import json
     from showcase.studio_evidence import ALLOWED
@@ -189,49 +137,6 @@ def test_catalog_docs_urls():
             assert entry["docs_url"].startswith("https://github.com/subhamviky/")
 
 
-def test_evidence_legend_once_per_view():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    text = " ".join(e.label for e in at.expander)
-    assert text.count("How to read the evidence labels") == 1
-
-
-def _button(at, label):
-    matches = [b for b in at.button if b.label == label]
-    assert matches, [b.label for b in at.button]
-    return matches[0]
-
-
-def test_tour_states_controls_under_the_diagram():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    assert not at.exception, at.exception
-    captions = " ".join(c.value for c in at.caption)
-    assert "Each application configures the controls its workload requires." in captions
-
-
-def test_studio_navigation_writes_query_once():
-    src = STUDIO.read_text(encoding="utf-8")
-    assert "st.query_params[" not in src
-    assert src.count("st.query_params.from_dict") == 1
-
-
-def test_dispatcher_search_reapplies_after_leaving_the_view():
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    _button(at, "Open Dispatcher").click().run()
-    assert not at.exception, at.exception
-    assert at.query_params["view"] == "capabilities"
-    assert at.query_params["q"] == "Dispatcher"
-    assert at.text_input[0].value == "Dispatcher"
-    at.text_input[0].set_value("budget").run()
-    assert at.text_input[0].value == "budget"
-    at.radio[0].set_value("tour").run()
-    assert not at.exception, at.exception
-    assert at.query_params.get("view") == "tour"
-    assert "q" not in at.query_params
-    _button(at, "Open Dispatcher").click().run()
-    assert not at.exception, at.exception
-    assert at.text_input[0].value == "Dispatcher"
-
-
 def test_build_transcript_shows_the_pytest_run_and_simulated_cost():
     text = (DATA / "build_verification.txt").read_text(encoding="utf-8")
     assert "previously 11 passed" not in text
@@ -239,26 +144,6 @@ def test_build_transcript_shows_the_pytest_run_and_simulated_cost():
     assert "11 passed" in text
     assert "No live model was called." in text
     assert "not a provider charge" in text
-
-
-def test_replay_tabs_open_from_the_query_string():
-    page = ROOT / "showcase" / "views" / "agentic.py"
-    expected = {
-        "adaptive": "recorded offline simulation",
-        "engineering": "disposable repository",
-    }
-    for tab, needle in expected.items():
-        at = AppTest.from_file(str(page), default_timeout=30)
-        at.query_params["tab"] = tab
-        at.run()
-        assert not at.exception, (tab, at.exception)
-        assert at.radio[0].value == tab
-        blob = " ".join(
-            getattr(el, "value", "") or ""
-            for group in (at.caption, at.title, at.markdown, at.info)
-            for el in group
-        ).lower()
-        assert needle in blob, (tab, blob[:400])
 
 
 def test_pattern_replay_links_keep_the_tab_query():
@@ -269,51 +154,6 @@ def test_pattern_replay_links_keep_the_tab_query():
     specialist = by_id["specialist"]["replay"]
     assert f"{adaptive['page']}?tab={adaptive['tab']}" == "/finance-assistant?tab=adaptive"
     assert f"{specialist['page']}?tab={specialist['tab']}" == "/finance-assistant?tab=engineering"
-    src = STUDIO.read_text(encoding="utf-8")
-    assert "{replay['page']}?tab={replay['tab']}" in src
-
-
-
-@pytest.mark.parametrize("view", ["tour", "capabilities", "patterns", "build", "invalid"])
-def test_starting_view_from_query(view):
-    at = AppTest.from_file(str(STUDIO))
-    at.query_params["view"] = view
-    at.run()
-    assert not at.exception, at.exception
-    assert at.radio(key="studio_view_radio").value == (view if view != "invalid" else "tour")
-
-
-@pytest.mark.parametrize("pattern", ["llm-only", "deterministic", "adaptive", "specialist", "governed-workflow"])
-def test_pattern_from_query_renders_clickable_evidence(pattern):
-    at = AppTest.from_file(str(ROOT / "app.py")).run().switch_page("showcase/views/developer_studio.py")
-    at.query_params.update(view="patterns", pattern=pattern)
-    at.run()
-    assert not at.exception, at.exception
-    assert at.selectbox(key="studio_pattern_select").value == pattern
-    assert any("https://github.com/subhamviky/" in item.value for item in at.markdown)
-
-
-@pytest.mark.parametrize("key,view", [
-    ("jump_patterns_lead", "patterns"),
-    ("jump_caps_arch", "capabilities"),
-    ("jump_build_eng", "build"),
-])
-def test_audience_shortcuts(key, view):
-    at = AppTest.from_file(str(STUDIO)).run()
-    at.button(key=key).click().run()
-    assert not at.exception, at.exception
-    assert at.query_params["view"] == view
-
-
-def test_core_integration_category_also_respects_search():
-    at = AppTest.from_file(str(STUDIO))
-    at.query_params.update(view="capabilities", q="MCP")
-    at.run()
-    at.selectbox(key="studio_cap_category").set_value("Core integration").run()
-    assert not at.exception, at.exception
-    assert any("BaseMCPServer" in item.label for item in at.expander)
-    assert not any("AdaptiveEvidenceAgent" in item.label for item in at.expander)
-    assert any("Core retrieval, tools and MCP (E2A)" == item.value for item in at.subheader)
 
 
 def test_immutable_github_links():
@@ -357,17 +197,6 @@ def test_verifier_rejects_checkout_at_the_wrong_commit(monkeypatch):
         verifier.verify({repo: ROOT for repo in verifier.CHECKOUTS})
 
 
-def test_tour_diagram_defaults_to_large_and_can_be_resized():
-    at = AppTest.from_file(str(STUDIO)).run()
-    slider = at.slider(key="studio_diagram_width")
-    assert slider.value == 1080
-    assert "Build time" in at.get("graphviz_chart")[0].proto.spec
-    slider.set_value(620).run()
-    assert not at.exception, at.exception
-    assert at.slider(key="studio_diagram_width").value == 620
-    assert at.radio(key="studio_view_radio").value == "tour"
-
-
 def test_current_reuse_is_separate_from_historical_studio_snapshot():
     import json
     current = json.loads((DATA / "current_reuse.json").read_text(encoding="utf-8"))
@@ -380,9 +209,3 @@ def test_current_reuse_is_separate_from_historical_studio_snapshot():
     assert {c["title"] for c in current["capabilities"]} == {
         "PagedIndex", "build_profile_llm", "Shared Gemini request builder", "Existing abstract-class lifecycles"
     }
-    at = AppTest.from_file(str(STUDIO), default_timeout=30).run()
-    assert not at.exception, at.exception
-    assert any(h.value == "Current shared framework capabilities" for h in at.subheader)
-    assert any("v1.18.0" in c.value and "v0.4.1" in c.value and "v0.2.7" in c.value for c in at.caption)
-    assert any("PagedIndex" in m.value for m in at.markdown)
-    assert any("historical" in e.label.lower() for e in at.expander)

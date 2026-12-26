@@ -2,23 +2,8 @@
 import hashlib
 import re
 
-import pytest
-from streamlit.testing.v1 import AppTest
 
 from showcase import providers as pv
-
-PAGE = str(pv.ROOT / "showcase" / "views" / "managed_providers.py")
-
-
-def page(**query):
-    at = AppTest.from_file(PAGE, default_timeout=30)
-    for k, v in query.items():
-        at.query_params[k] = v
-    return at.run()
-
-
-def text(at):
-    return " ".join([m.value for m in at.markdown] + [c.value for c in at.caption])
 
 
 # ---------------------------------------------------------------------------- the copies and the reader
@@ -77,31 +62,3 @@ def test_matrix_sections_link_to_the_pinned_commit():
 def test_only_permitted_live_wording():
     lives = {n: p["live"][0] for n, p in pv.PROFILES.items() if "live" in p}
     assert lives == {"gemini_api": "Live free-tier run recorded on 2026-12-21; CI replays the recording."}
-
-
-# ---------------------------------------------------------------------------- the page
-def test_page_opens_on_rag_and_shows_the_matrix():
-    at = page()
-    assert not at.exception, at.exception
-    assert "#### RAG (retrieval-augmented answers)" in text(at)
-    grid = at.dataframe[0].value
-    assert list(grid["Kind of AI call"]) == [t["name"] for t in pv.TIERS]
-    assert "production ready" not in text(at).lower()
-
-
-@pytest.mark.parametrize("tier", [t["id"] for t in pv.TIERS])
-def test_every_tier_renders(tier):
-    at = page(tier=tier)
-    assert not at.exception, at.exception
-    assert f"#### {pv.tier(tier)['name']}" in text(at)
-    assert "E2A keeps" in text(at) and "A managed service supplies" in text(at)
-
-
-def test_provider_tab_shows_evidence():
-    at = page(profile="gemini_api")
-    assert not at.exception, at.exception
-    t = text(at)
-    assert "Live free-tier run recorded on 2026-12-21; CI replays the recording." in t
-    assert "Gemini Developer API" in t
-    at = page(profile="openai_azure")
-    assert "Live free-tier" not in text(at)

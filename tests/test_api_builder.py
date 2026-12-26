@@ -1,35 +1,13 @@
-"""The API request builder: the copies are the pinned files, the reader agrees with them, and the page behaves."""
-import ast
+"""The API request builder: the copies are the pinned files, the reader agrees with them."""
 import hashlib
-import json
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from showcase import api_schema as api
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = str(ROOT / "showcase" / "views" / "api_builder.py")
 EXAMPLES = [(s["id"], e["id"]) for s in api.services() for e in api.examples(s["id"])]
-
-
-def page(service=None, example=None):
-    at = AppTest.from_file(PAGE, default_timeout=30)
-    if service:
-        at.query_params["service"] = service
-    if example:
-        at.query_params["example"] = example
-    return at.run()
-
-
-def text(at):
-    return " ".join([m.value for m in at.markdown] + [c.value for c in at.caption] + [e.value for e in at.error]
-                    + [s.value for s in at.success] + [i.value for i in at.info])
-
-
-def curl_shown(at):
-    return next(c.value for c in at.code if c.language == "bash")
 
 
 # ---------------------------------------------------------------------------- the copies and the reader
@@ -88,74 +66,3 @@ def test_curl_quotes_for_the_shell_and_keeps_base_url_a_variable():
     assert command.startswith('curl -X POST "$BASE_URL/api/v1/assistant"')
     assert "-H 'x-tenant-id: acme'" in command
     assert "-d '{\"text\": \"Order 3 units of SKU-100 for customer CUST-ACME\"}'" in command
-
-
-def test_the_reader_and_page_import_no_service_code():
-    allowed = {"__future__", "copy", "json", "re", "shlex", "datetime", "decimal", "functools", "pathlib", "typing",
-               "uuid", "pandas", "streamlit", "showcase"}
-    for f in ("showcase/api_schema.py", "showcase/views/api_builder.py"):
-        tree = ast.parse((ROOT / f).read_text(encoding="utf-8"))
-        names = {(n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
-        names |= {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        assert names <= allowed, (f, names - allowed)
-
-
-# ---------------------------------------------------------------------------- the page
-@pytest.mark.parametrize("sid,eid", EXAMPLES, ids=[f"{s}:{e}" for s, e in EXAMPLES])
-def test_each_example_renders_valid_with_its_curl(sid, eid):
-    at = page(sid, eid)
-    assert not at.exception, at.exception
-    assert at.success and "Valid" in at.success[0].value, [e.value for e in at.error]
-    ex = next(e for e in api.examples(sid) if e["id"] == eid)
-    request = api.request_of(ex)
-    if "body" in request:
-        shown = json.loads(next(c.value for c in at.code if c.language == "json"))
-        assert shown == json.loads(json.dumps(request["body"]))
-    assert curl_shown(at) == api.curl(sid, ex["operation"], request)
-    assert at.get("download_button")
-
-
-def test_nothing_is_sent_and_the_pins_are_stated():
-    at = page()
-    words = " ".join(text(at).split())
-    assert "Nothing is sent" in " ".join(m.value for m in at.markdown) + words
-    for s in api.services():
-        assert s["commit"][:7] in words
-
-
-def test_a_bad_currency_is_refused():
-    at = page("settlement", "submit")
-    next(t for t in at.text_input if t.label == "currency *").set_value("eur").run()
-    assert not at.exception, at.exception
-    assert at.error and "body.currency" in text(at)
-    assert '"currency": "eur"' in curl_shown(at)
-
-
-def test_the_statement_lines_are_a_table():
-    at = page("reconciliation", "submit-statement")
-    assert not at.exception, at.exception
-    body = json.loads(next(c.value for c in at.code if c.language == "json"))
-    assert [line["line_id"] for line in body] == ["STMT-2026-11-03-001", "STMT-2026-11-03-002"]
-    assert body[1].get("reference") is None
-
-
-def test_switching_service_loads_its_first_example():
-    at = page("o2c", "place-order")
-    at.radio[0].set_value("settlement").run()
-    assert not at.exception, at.exception
-    first = api.examples("settlement")[0]
-    assert curl_shown(at) == api.curl("settlement", first["operation"], api.request_of(first))
-
-
-def test_an_empty_request_shows_what_is_missing():
-    at = page("genai", "why-unmatched")
-    example = next(s for s in at.selectbox if s.label == "Example")
-    example.set_value("(empty request)").run()
-    assert not at.exception, at.exception
-    assert at.error and "body.text" in text(at)
-
-
-def test_the_adaptive_operation_says_where_it_comes_from():
-    at = page("genai", "conversation-turn")
-    assert not at.exception, at.exception
-    assert "GENAI_ADAPTIVE=true" in text(at)

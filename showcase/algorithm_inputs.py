@@ -1,4 +1,4 @@
-"""The data the algorithm questions start with, and how typed rows are read. Used by the app and the website."""
+"""The data the algorithm questions start with, and how typed rows are read. Used by the website's tool."""
 from __future__ import annotations
 
 
