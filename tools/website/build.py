@@ -30,6 +30,7 @@ from showcase.tools import NAMES, opened, tool
 from tools.website.components import COMPONENTS, LAYOUT
 from tools.website.pages import GROUPS, PAGES, link
 from tools.website.providers_page import figures
+from tools.website.related import RELATED
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
@@ -61,7 +62,9 @@ def render(page, whole: bool = True) -> str:
     """One page's Markdown with its components filled in. With whole=False a tool stays an empty slot: forms need no
     Markdown and would only clutter the search, so fill_slots() puts them into the finished page."""
     source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
-    text = source.rstrip() + "\n\n{{ page_end }}\n"
+    text = source.rstrip() + f"\n\n{{{{ page_end: {page.slug} }}}}\n"
+    if page.slug in RELATED:                                  # the line under the title follows the page's label
+        text = re.sub(r"^\{\{ badge: .*\}\}$", lambda m: f"{m[0]}\n\n{{{{ trail: {page.slug} }}}}", text, count=1, flags=re.M)
     text = PLACEHOLDER.sub(lambda m: fill(m, whole), text)
     text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], (m[2] or '').replace('&', '&amp;'))})", text)
     scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))

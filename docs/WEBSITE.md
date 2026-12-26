@@ -63,6 +63,10 @@ module; `patterns.py` is the shortest example. Give the page the badge `replay`.
 old page to its new one. It reads the addresses from `pages.py`. `local_app.py` asks the real assistant code on a
 reader's own machine. Neither is part of the website.
 
+**Links between pages.** The line under each title and "Continue from here" at its end come from one list,
+`tools/website/related.py`. A new page needs an entry there. The showcase shows the engineering, E2A Docs explains how the
+framework works, and the GitHub repositories hold the code; the labels keep that order on every page.
+
 **Checks.** `python -m pytest -q tests` covers content, rules and
 recordings. `node --test "tests_browser/*.test.mjs"` opens the built website in Chromium:
 desktop and phone width, light and dark, keyboard, accessibility rules, and with JavaScript switched off. It needs

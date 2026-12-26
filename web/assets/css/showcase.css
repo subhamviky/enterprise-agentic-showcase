@@ -128,6 +128,17 @@
 .sc-end{margin-top:3rem;padding-top:.8rem;border-top:1px solid var(--sc-line);font-size:.74rem;color:var(--sc-grey)}
 .md-typeset .sc-end details{font-size:.74rem;color:var(--sc-ink)}
 
+/* Connections: the line under the title and "Continue from here" */
+.md-typeset .sc-trail{font-size:.74rem;margin:0 0 1.4rem;border-bottom:1px solid var(--sc-line);padding-bottom:.7rem}
+[dir] .md-typeset :is(.sc-trail,.sc-continue) :is(ul,li){list-style:none;margin:0;padding:0}
+.md-typeset .sc-trail ul{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+.md-typeset .sc-continue{margin-top:3rem}
+.md-typeset .sc-continue h2{margin:0 0 .8rem}
+[dir] .md-typeset .sc-continue li{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.2rem 1rem;align-items:baseline;padding:.55rem 0;border-top:1px solid var(--sc-line)}
+.md-typeset .sc-continue span{font-size:.72rem;font-weight:700}
+.md-typeset .sc-continue small{font-size:.68rem;color:var(--sc-grey);opacity:1}
+@media (max-width:44em){.md-typeset .sc-trail [aria-current]{display:none}[dir] .md-typeset .sc-continue li{grid-template-columns:1fr auto}.md-typeset .sc-continue span{grid-column:1/-1}}
+
 /* Choices: tabs in a row, or a list beside its panel (a select on phones) */
 .js .sc-choices:not(.sc-ready)>.sc-panel~.sc-panel,.sc-panel[hidden],.sc-select,html:not(.js) .sc-filter .sc-controls{display:none}
 .sc-choices{margin:1.2rem 0}

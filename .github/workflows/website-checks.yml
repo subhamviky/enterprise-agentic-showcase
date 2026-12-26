@@ -1,12 +1,12 @@
 # Slower checks of the website, once a week: links to other websites, and the browser tests in Firefox and in WebKit,
-# the engine of Safari. They run on a pull request only when they themselves change. See docs/WEBSITE.md.
+# the engine of Safari. They run on a pull request only when they, or the links between pages, change. See docs/WEBSITE.md.
 name: website-checks
 on:
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:
   pull_request:
-    paths: [.github/workflows/website-checks.yml, tools/check_links.py, "tests_browser/**", "web/assets/js/**"]
+    paths: [.github/workflows/website-checks.yml, tools/check_links.py, tools/website/related.py, "tests_browser/**", "web/assets/js/**"]
 permissions:
   contents: read
 jobs:
