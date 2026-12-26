@@ -238,3 +238,9 @@ def test_the_link_check_tells_gone_from_busy(tmp_path, capsys):
         assert f"gone (404): {root}/404" in capsys.readouterr().out
     finally:
         server.shutdown()
+
+
+def test_links_into_this_repository_name_a_file_that_exists():
+    for page in PAGES:
+        for path in re.findall(r"/enterprise-agentic-showcase/(?:blob|tree)/main/([^\"#)\s]+)", text_of(page)):
+            assert (ROOT / path).exists(), f"{page.title} links to {path}"

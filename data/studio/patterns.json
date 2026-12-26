@@ -73,7 +73,7 @@
         },
         {
           "repo": "enterprise-agentic-showcase",
-          "path": "tests/test_app.py",
+          "path": "tests/test_content.py",
           "label": "Showcase matching tests (main)",
           "evidence_kind": "offline-test"
         },
