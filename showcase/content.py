@@ -182,3 +182,14 @@ TAKEAWAYS = {
     "unsupported": ("An out-of-scope question reads nothing; the assistant says what it can do.", ["investigate"]),
     "dependency-down": ("A timing-out dependency is reported honestly; no answer is invented.", ["did not answer"]),
 }
+
+# Guardrails: the control, the recorded attempt to break it (an id in assistant_standins.json), and what it shows.
+CONTROL_CHECKS = [
+    ("Separation of duties", "self-approve", "A proposer cannot approve their own proposal."),
+    ("Single posting", "approve-again", "A decision already made cannot be made again."),
+    ("Entitlement by role", "no-entitlement", "A viewer cannot ask the assistant to read records."),
+    ("Prompt-injection firewall", "injection", "Instructions hidden in a request are refused before anything is read."),
+    ("Policy limit", "over-limit", "A difference above the limit gets no proposal."),
+    ("Unsupported request", "unsupported", "Out-of-scope questions read nothing."),
+    ("Dependency failure", "dependency-down", "A timeout is reported, not papered over."),
+]

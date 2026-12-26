@@ -23,8 +23,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from tools.website.components import COMPONENTS
+from tools.website.components import COMPONENTS, LAYOUT
 from tools.website.pages import GROUPS, PAGES, link
+from tools.website.providers_page import figures
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
@@ -41,12 +42,18 @@ MODULES = ("__init__.py", "browser_api.py", "matching.py")          # from showc
 PLACEHOLDER = re.compile(r"^\{\{ *(\w+)(?:: *(.*?))? *\}\}$", re.M)
 
 
+def fill(match) -> str:
+    """One component. Its HTML is wrapped in one element, which is what Markdown keeps whole inside a tab."""
+    html = COMPONENTS[match[1]](match[2] or "")
+    return html if match[1] in LAYOUT else f"<div>{html}</div>"
+
+
 def render(page) -> str:
     """One page's Markdown with its components filled in."""
     source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
     text = source.rstrip() + "\n\n{{ page_end }}\n"
-    text = PLACEHOLDER.sub(lambda m: COMPONENTS[m[1]](m[2] or ""), text)
-    text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], m[2] or '')})", text)
+    text = PLACEHOLDER.sub(fill, text)
+    text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], (m[2] or '').replace('&', '&amp;'))})", text)
     scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))
     return text + scripts + "\n"
 
@@ -94,6 +101,20 @@ def fetch_runtime() -> None:
             (target / name).write_bytes(archive.extractfile(f"package/{name}").read())
 
 
+def fetch_figures() -> None:
+    """The provider design figures, copied from their pinned commit so that readers contact only this website."""
+    cached = BUILD / "figures"
+    cached.mkdir(exist_ok=True)
+    for name, url in figures().items():
+        file = cached / f"{url.split('/')[5][:12]}-{name}"
+        if not file.exists():
+            with urllib.request.urlopen(url, timeout=60) as response:
+                file.write_bytes(response.read())
+        target = OUT / "assets" / "figures" / name
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(file, target)
+
+
 def write_redirects() -> None:
     for page in PAGES:
         for old in page.old:
@@ -114,6 +135,7 @@ def main() -> None:
         return
     write_modules()
     fetch_runtime()
+    fetch_figures()
     shutil.rmtree(SITE, ignore_errors=True)
     subprocess.check_call([shutil.which("zensical") or str(Path(sys.executable).with_name("zensical")),
                            "build", "-f", str(BUILD / "mkdocs.yml")])

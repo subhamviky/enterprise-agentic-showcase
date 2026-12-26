@@ -58,16 +58,18 @@ def test_page_is_complete(page):
         if href.startswith("#"):
             slugs = {re.sub(r"[^\w]+", "-", h.lower()).strip("-") for h in re.findall(r"^## (.+)$", text, re.M)}
             assert href[1:] in slugs, href
-        elif href.startswith("."):
+        elif href.startswith(".") and not href.startswith("./assets/"):
             target = href.removeprefix("./").partition("?")[0].strip("/")
             assert target in BY_SLUG and BY_SLUG[target].ready, href
+        elif href.startswith("./assets/"):
+            assert href.startswith("./assets/figures/"), href
         else:
             assert href.startswith("https://"), href
 
 
 def test_links_follow_a_page_as_it_moves():
     assert link("payments-reconciliation", "step=4") == "./payments-reconciliation/?step=4"
-    assert link("guardrails") == APP_URL + "guardrails"
+    assert link("request-builder", "scenario=x") == APP_URL + "request-builder?scenario=x"
 
 
 def test_overview_keeps_the_apps_text():
@@ -124,3 +126,82 @@ def test_the_app_still_installs_only_streamlit():
     lines = [x for x in (ROOT / "requirements.txt").read_text().splitlines() if x and not x.startswith("#")]
     assert len(lines) == 1 and lines[0].startswith("streamlit")
     assert re.fullmatch(r"[\s\S]*zensical==[\d.]+\n", (ROOT / "tools/website/requirements.txt").read_text())
+
+
+# Sentences about how the Streamlit app itself works, which the website replaces. Everything else must be on the page.
+APP_ONLY = (
+    "The diagram scales down when the screen is narrower", "This runs in your browser session only",
+    "Each page is labelled: Explore (static content)", "Could not use that file", "Live mode needs the assistant package",
+    "Start from a recorded scenario", "Needs Python 3.12+. The replay pages work", "The step slider",
+    "pip install -r requirements.txt", "Requires Python 3.10 or newer", "Ask the real assistant code, running inside this app",
+    "Ledger postings in this session", "Ana again",
+    "Finance GenAI Assistant — Interactive Replay",                         # a second link to the same page
+    "Open Finance GenAI Assistant replay",                                  # the sentence there links to the replay
+    "Recorded offline simulation with synthetic finance records.",          # repeats the paragraph above it
+)
+
+
+def plain(text: str) -> str:
+    """Text without Markdown or HTML, so the app's strings and the website's pages compare."""
+    from html import unescape
+    text = re.sub(r":\w+-badge\[", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text))
+    text = unescape(re.sub(r"<[^>]+>", " ", text))
+    return re.sub(r"[\W_]+", " ", text).strip().lower()
+
+
+@pytest.mark.parametrize("page", READY, ids=lambda p: p.slug or "overview")
+def test_nothing_the_app_says_is_lost(page):
+    import ast
+    tree = ast.parse((ROOT / "showcase" / "views" / f"{page.view}.py").read_text(encoding="utf-8"))
+    skip = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
+            and n.body and isinstance(n.body[0], ast.Expr)}                                        # docstrings
+    source = text_of(page)
+    shown, missing = plain(source), []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in skip:
+            continue
+        for part in re.split(r"(?<=[.!?:])\s+|\n", node.value):
+            if "/" in part and " " not in part:                                                   # an address
+                if not part.startswith(("showcase/views/", "/finance-assistant?", ":material/")) \
+                        and not part.endswith(".png") and part.strip("/") not in source:
+                    missing.append(part)
+            elif len(plain(part).split()) >= 5 and "digraph" not in node.value and not part.startswith("#") \
+                    and plain(part) not in shown and not any(a in node.value for a in APP_ONLY):
+                missing.append(part)
+    assert not missing
+
+
+def test_every_recorded_item_is_on_the_assistant_page():
+    from html import unescape
+    shown = unescape(text_of(BY_SLUG["finance-assistant"]))
+    recorded = json.loads((ROOT / "data/recordings/assistant_standins.json").read_text(encoding="utf-8"))["items"]
+    for item in recorded:
+        assert json.dumps(item, indent=2, ensure_ascii=False) in shown, item["id"]
+    for name, key in (("adaptive_conversation", "turns"), ("engineering_aidlc", "steps")):
+        for step in json.loads((ROOT / f"data/recordings/{name}.json").read_text(encoding="utf-8"))[key]:
+            assert step["label"] in shown
+
+
+def test_studio_shows_the_whole_catalogue_and_every_pattern():
+    text = plain(text_of(BY_SLUG["framework-studio"]))
+    data = ROOT / "data" / "studio"
+    for group in json.loads((data / "catalog.json").read_text(encoding="utf-8"))["groups"]:
+        for entry in group["entries"]:
+            for key in ("symbol", "plain_purpose", "use_when", "avoid_when", "relationship", "limitations"):
+                assert plain(entry.get(key) or "") in text, (entry["id"], key)
+    for pattern in json.loads((data / "patterns.json").read_text(encoding="utf-8"))["patterns"]:
+        for key in ("business_requirement", "why_pattern", "controls", "application_owns", "relationships", "where_seen"):
+            assert plain(pattern[key]) in text, (pattern["id"], key)
+
+
+def test_providers_show_every_tier_profile_and_matrix_row():
+    from showcase import providers as pv
+    text = plain(text_of(BY_SLUG["managed-providers"]))
+    for t in pv.TIERS:
+        assert all(plain(t[k]) in text for k in ("name", "question", "keeps", "replaces")), t["id"]
+    for p in pv.profiles().values():
+        assert plain(p["description"]) in text and all(plain(pv.bound_class(c)) in text for c in p["bindings"].values())
+    for heading in ("### 3.1 Every combination, with its document", "### 3.2 Reading the matrix",
+                    "## 5. What each cloud contributes around the model"):
+        for cell in re.split(r"[|\n]", pv.matrix_section(heading)):
+            assert re.fullmatch(r"[\s-]*", cell) or plain(cell) in text, cell

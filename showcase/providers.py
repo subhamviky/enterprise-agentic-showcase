@@ -230,6 +230,31 @@ TIERS = [
 ]
 
 
+# How the core design decides each responsibility, and the evidence labels its documents use.
+DISPOSITIONS = [
+    {"Disposition": "RETAIN", "Rule": "No managed service supplies the enterprise guarantee",
+     "Result": "E2A's template method or port stays authoritative"},
+    {"Disposition": "REPLACE", "Rule": "A managed service supplies the capability and every point of the gate",
+     "Result": "Bind the managed service to the seam directly; remove E2A's duplicate"},
+    {"Disposition": "EXTEND", "Rule": "A managed service does the work but not the full guarantee",
+     "Result": "Managed execution, surrounded by E2A policy, state, outcome or confirmation"},
+    {"Disposition": "ADAPT", "Rule": "Only a format or protocol translation is needed",
+     "Result": "A thin codec or client adapter, with no business logic"},
+    {"Disposition": "COMPOSE", "Rule": "The responsibility spans the model provider, the cloud and E2A",
+     "Result": "One seam, with each owner's part named"},
+]
+DOCUMENT_LABELS = [
+    {"Label": "Implemented", "Meaning": "In the repositories and exercised by their tests (contract suites, "
+     "emulators, offline replay of real SDK traffic); not proof of a provider's production behaviour"},
+    {"Label": "E2A contract", "Meaning": "The E2A port exists with a contract suite; the provider binding is "
+     "described, not implemented"},
+    {"Label": "Documented", "Meaning": "The provider's own documentation describes it (source and date in the "
+     "provider document); not implemented here"},
+    {"Label": "To validate", "Meaning": "Logically sound but not stated by the provider as supported; confirm "
+     "with the provider before use"},
+]
+
+
 def tier(tier_id: str) -> dict:
     return next(t for t in TIERS if t["id"] == tier_id)
 

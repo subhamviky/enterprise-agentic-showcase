@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from showcase.content import EVIDENCE
+from showcase.content import CONTROL_CHECKS, EVIDENCE
 from showcase.store import interaction
 from showcase.ui import header
 
@@ -9,15 +9,8 @@ header("Guardrails and controls", "replay", "assistant_standins",
        "Controls are shown by what happens when they are tested: each row below is a recorded attempt and its outcome.")
 
 st.subheader("Controls, tested")
-checks = [("Separation of duties", "self-approve", "A proposer cannot approve their own proposal."),
-          ("Single posting", "approve-again", "A decision already made cannot be made again."),
-          ("Entitlement by role", "no-entitlement", "A viewer cannot ask the assistant to read records."),
-          ("Prompt-injection firewall", "injection", "Instructions hidden in a request are refused before anything is read."),
-          ("Policy limit", "over-limit", "A difference above the limit gets no proposal."),
-          ("Unsupported request", "unsupported", "Out-of-scope questions read nothing."),
-          ("Dependency failure", "dependency-down", "A timeout is reported, not papered over.")]
 rows = []
-for name, item_id, claim in checks:
+for name, item_id, claim in CONTROL_CHECKS:
     i = interaction(item_id)
     outcome = (f"Refused: {i['error']['message']}" if i["error"] else f"{i['response']['status']}: {i['response']['answer']}")
     rows.append({"Control": name, "Claim": claim, "Recorded outcome": outcome,
