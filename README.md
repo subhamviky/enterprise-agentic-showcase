@@ -1,6 +1,6 @@
 # Enterprise Agentic Showcase
 
-**[Open the hosted, read-only app](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/)** · built by Subham Gupta · [Enterprise-to-Agentic (E2A) Framework: Guides and API Reference](https://subhamviky.github.io/e2a-docs/) · [Engineering portfolio](https://subhamviky.github.io/subhamviky/) · [GitHub profile](https://github.com/subhamviky)
+**[Open the showcase website](https://subhamviky.github.io/enterprise-agentic-showcase/)** · built by Subham Gupta · [Enterprise-to-Agentic (E2A) Framework: Guides and API Reference](https://subhamviky.github.io/e2a-docs/) · [Engineering portfolio](https://subhamviky.github.io/subhamviky/) · [GitHub profile](https://github.com/subhamviky)
 
 **Concrete agent architecture source:** [Business case, use cases, HLD/LLD and verified boundaries](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENTS_DESIGN.md). The showcase is an explanatory tour, not a live managed-provider execution trace.
 
@@ -8,19 +8,17 @@
 
 **By target role:** [applied AI architect / specialist solutions architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (core transactional systems with API, cloud-native and agentic AI layers) · [forward deployed / applied AI engineer](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (concrete agents and the Finance GenAI Assistant) · [agentic AI platform architect](docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md#start-here-choose-a-reading-path) (the E2A family, AI-assisted SDLC, and the ledger, settlement and reconciliation services).
 
-**Agent patterns (MCP, RAG, A2A):** [interactive read-only tour](https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agent-patterns) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
+**Agent patterns (MCP, RAG, A2A):** [interactive read-only tour](https://subhamviky.github.io/enterprise-agentic-showcase/agent-patterns/) · [runnable examples](https://github.com/subhamviky/e2a-managed-providers/tree/main/examples/concrete_agents) · [design and evidence](https://github.com/subhamviky/e2a-managed-providers/blob/main/docs/design/CONCRETE_AGENT_ENGINEERING.md). The page explains synthetic examples; it does not execute live cloud agents.
 
-**Agent patterns tour:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/agent-patterns
-**Agent Framework Studio:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/framework-studio
-**Finance GenAI Assistant — Interactive Replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/finance-assistant?tab=adaptive
-**Engineering AI-DLC replay:** https://enterprise-agentic-showcase-cvbpnzmp8t3d5r8s8eoz7j.streamlit.app/finance-assistant?tab=engineering
-No installation, account or key is needed. The hosted app replays recordings. It does not run live cloud transactions, and the live page needs a local install.
+**Go straight to:** [Agent Framework Studio](https://subhamviky.github.io/enterprise-agentic-showcase/framework-studio/) · [Finance GenAI Assistant — Interactive Replay](https://subhamviky.github.io/enterprise-agentic-showcase/finance-assistant/?tab=adaptive) · [Engineering AI-DLC replay](https://subhamviky.github.io/enterprise-agentic-showcase/finance-assistant/?tab=engineering) · [Evidence and limitations](https://subhamviky.github.io/enterprise-agentic-showcase/evidence/)
+
+No installation, account or key is needed. The website replays recordings and runs small tools in your browser. It does not run live cloud transactions; asking the real assistant code needs a local install.
 
 ![The Payments and reconciliation page in replay mode, stepping through the recorded 14-step scenario](docs/images/showcase-financial-workflows.png)
 
-*The Payments and reconciliation page in replay mode. This is a screenshot of the same app running locally, not a live cloud session.*
+*The Payments and reconciliation page in replay mode: recorded output, not a live cloud session.*
 
-A small Streamlit app that tours four finance services and the frameworks they are built on:
+A public static website that tours four finance services and the frameworks they are built on:
 financial-settlement-platform, payment-reconciliation-engine, order-to-cash-agentic-ai and
 enterprise-finance-genai-assistant. It was developed recently, in December 2026, as a lightweight presentation and
 exploration layer over the engineering landscape built earlier. It is a navigation and explanation layer and contains no
@@ -37,38 +35,50 @@ business logic of its own. For the strengths and decisions behind the landscape,
 
 ## Run it
 
+The website needs nothing: open the link above. To build it yourself (Python 3.12):
+
+```bash
+pip install -r tools/website/requirements.txt
+python -m tools.website.build
+python -m http.server -d build/site
+```
+
+[How to change it](docs/WEBSITE.md) · [what moved from the earlier app, page by page](docs/STATIC_SITE_INVENTORY.md)
+
+The app the website grew out of still runs on your machine, and is where you can ask the real assistant code yourself
+([Live mode](#live-mode-optional)). It needs Python 3.10+ and one package, and no cloud account, database or API key:
+
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-Python 3.10+ and one package (Streamlit). No cloud account, database, API key or network access.
-
-A static website with the same content is being built in this repository, one page at a time:
-[how to build and change it](docs/WEBSITE.md) · [what has moved so far](docs/STATIC_SITE_INVENTORY.md).
 
 ## What you will see
 
 | Page | What it shows | Mode |
 |---|---|---|
 | Overview | How the services fit together, in one diagram | Explore |
-| Agent Framework Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (deep link path `/framework-studio`) | Explore |
-| Request builder | Compose an AI-DLC, G2C or P0 request in a form built from A2C's request schema: twelve scenarios, fields that hide, lock or narrow as you answer, each rule's check, the JSON and the command. **Continue a project** mode composes the commands that follow: `aidlc-build --upgrade`, `aidlc-change`, `aidlc-session`, `aidlc-verify`, `aidlc-provenance` (eleven scenarios, options read by A2C from each command's parser). Nothing runs (deep link path `/request-builder`) | Explore |
-| Configuration builder | Compose an E2A profile or config dict from E2A's configuration schema: every key with its type, default and environment variable, bindings per seam, tenant and agent scopes, and what E2A would refuse or warn about. Nothing runs (deep link path `/config-builder`) | Explore |
-| API request builder | Compose a request to the four finance services (order to cash, reconciliation, settlement, the GenAI assistant) from each one's published OpenAPI document and synthetic examples: parameters, body fields and their checks, what the service would refuse, the request and a curl command. Nothing is sent (deep link path `/api-builder`) | Explore |
+| Agent Framework Studio | Read-only guided tour of framework contracts, patterns and build-time consumption (path `/framework-studio`) | Explore |
+| Request builder | Compose an AI-DLC, G2C or P0 request in a form built from A2C's request schema: twelve scenarios, fields that hide, lock or narrow as you answer, each rule's check, the JSON and the command. **Continue a project** mode composes the commands that follow: `aidlc-build --upgrade`, `aidlc-change`, `aidlc-session`, `aidlc-verify`, `aidlc-provenance` (eleven scenarios, options read by A2C from each command's parser). Nothing it composes is run (path `/request-builder`) | Runs in your browser |
+| Configuration builder | Compose an E2A profile or config dict from E2A's configuration schema: every key with its type, default and environment variable, bindings per seam, tenant and agent scopes, and what E2A would refuse or warn about. Nothing it composes is run (path `/config-builder`) | Runs in your browser |
+| API request builder | Compose a request to the four finance services (order to cash, reconciliation, settlement, the GenAI assistant) from each one's published OpenAPI document and synthetic examples: parameters, body fields and their checks, what the service would refuse, the request and a curl command. Nothing is sent (path `/api-builder`) | Runs in your browser |
 | Agent patterns: MCP, RAG, A2A | Thirteen concrete agent patterns, from MCP tool discovery and model-directed tool calls to retrieval-grounded answers, A2A delegation, an approval boundary, the offline eval gate and the recorded live Gemini run | Explore |
-| Payments and reconciliation | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Explore |
+| Payments and reconciliation | A 14-step run from a paid order to a closed reconciliation exception, plus an editable table (or your own CSV) classified against a write-off limit | Replay, then Runs in your browser |
 | Finance AI assistant | The assistant answering, proposing, being refused, and a write-off that needs a second person | Replay |
-| Run it locally | Start from a recorded scenario, ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional install | Live |
+| Run it locally | How to install the app on your machine and ask the real assistant code yourself, switch the signed-in person, approve or reject proposals. Optional | Live, on your machine |
 | Guardrails and controls | Each control, shown by a recorded attempt to break it | Replay |
 | Docs, repos and skills | The runtime, the code generator and where the documents are | Explore |
 | Managed AI providers | By kind of AI call (deterministic, LLM only, safe agent call, tool call, RAG, MCP, managed agent runtime, operations): what E2A keeps, what a managed service supplies, and each provider's declared capabilities and bound classes, read from e2a-managed-providers' pinned profiles; plus the models × clouds matrix and the dispositions (path `/managed-providers`) | Explore |
-| Capability-oriented algorithms | Eight business questions (a rate band, a calculation order, an approval scope, a route, due work, duplicate records, overlapping periods, value help) answered by capability-oriented-dsa's pinned standalone kernel, run in the app on synthetic data you edit, with refusals shown; then all its governed operations by structure (path `/capability-algorithms`) | Live |
+| Capability-oriented algorithms | Eight business questions (a rate band, a calculation order, an approval scope, a route, due work, duplicate records, overlapping periods, value help) answered by capability-oriented-dsa's pinned standalone kernel, run in your browser on synthetic data you edit, with refusals shown; then all its governed operations by structure (path `/capability-algorithms`) | Runs in your browser |
+| Reading guide | Reading paths by role and by time, how the parts divide the work, and every design document (path `/reading-guide`) | Explore |
+| Evidence and limitations | Eight results, each with what ran, its limits and its source; the recordings; what is not claimed (path `/evidence`) | Explore |
+| AI-assisted SDLC and A2C | How the finance services were scaffolded, what building them changed in A2C, and how later changes are checked (path `/ai-assisted-sdlc`) | Explore |
 
-The sidebar groups the pages into Start, Applications, Platforms and Builders. The pages were renamed on 22 December 2026. Links with the old paths (`/developer-studio`, `/workflows`, `/concrete-agents`, `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`) still open the same page, with their `?tab=` or `?view=`.
+The menu groups the pages into Start, Applications, Platforms, Builders, and Architecture and Evidence. The pages were renamed on 22 December 2026. Links with the old paths (`/developer-studio`, `/workflows`, `/concrete-agents`, `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`) still open the same page, with their `?tab=` or `?view=`.
 
 Every page carries a badge. **Replay** means the output was recorded from a real run and is the same every time.
-Nothing is written anywhere: there is no database and the app server makes no outbound calls. The Managed AI providers page shows design figures from e2a-managed-providers at its pinned commit, so your browser loads those images from GitHub.
+**Runs in your browser** means this repository's own Python runs on your device. Your browser contacts only this website:
+there is no database, and what you type is not sent anywhere.
 
 ## Where the recordings come from
 
@@ -85,8 +95,9 @@ Nothing is written anywhere: there is no database and the app server makes no ou
 pip install pytest && python -m pytest tests
 ```
 
-The tests render every page, step through the approval flow, and check that the recordings hold exactly one ledger
-posting and no account or project identifiers.
+The tests render every page, step through the approval flow, compare the website with the app, and check that the
+recordings hold exactly one ledger posting and no account or project identifiers. The browser tests are described in
+[docs/WEBSITE.md](docs/WEBSITE.md).
 
 ## Live mode (optional)
 
@@ -95,13 +106,15 @@ pip install -r requirements-live.txt
 streamlit run app.py
 ```
 
-Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `6f50bd303957a934cfc8579717248eba3f403e10`, which adopts E2A v1.18.0 and optional orchestration v0.4.1 and managed providers v0.2.7. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. It runs inside the app against
+Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `6f50bd303957a934cfc8579717248eba3f403e10`, which adopts E2A v1.18.0 and optional orchestration v0.4.1 and managed providers v0.2.7. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. The assistant runs inside the app against
 synthetic stand-in services and a simulated model, in memory and per session. Without it the live page explains how to
-enable it and everything else works. A hosted read-only copy has no live page for the same reason.
+enable it and everything else works.
 
-## Hosting a read-only copy
+## Publishing and replays
 
-On Streamlit Community Cloud (free): New app, pick this repository, branch `main`, main file `app.py`.
+Merging to `main` builds, tests and publishes the website with GitHub Pages.
+
+### Adaptive conversation replay
 
 The **Adaptive conversation** tab replays a captured assistant run using synthetic
 stand-ins and the simulated model. It shows source categories, the proposed
@@ -109,7 +122,7 @@ adjustment, four-eyes approval and verified ledger readback. The recording
 contains no raw record or approval IDs. Reproduce it with
 `tools/record_adaptive.py` from the assistant's Python environment at the commit
 named in the recording, with the adaptive extra installed and default offline
-settings. The hosted view reads the bundled JSON.
+settings. The website shows the bundled JSON.
 
 ### Engineering AI-DLC replay
 
@@ -138,5 +151,5 @@ into owning-repository documentation.
 
 Use the pinned-source verifier before updating catalog references. Verify
 anonymous access on the hosted destinations before publishing a new public
-link. The Streamlit-only runtime serves the recorded material and static
+link. The website serves the recorded material and static
 guide. The optional local assistant uses its separately declared dependency.
