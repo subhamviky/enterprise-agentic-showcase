@@ -44,7 +44,7 @@ def steps(path: str) -> str:
         if not target or target not in seen:
             items.append(f"<li>{item}</li>")
         seen.add(target)
-    return f'<ol class="sc-path">{"".join(items)}</ol>'
+    return re.sub(r"\((\d+) min\)", r"(\1&nbsp;min)", f'<ol class="sc-path">{"".join(items)}</ol>')
 
 
 def role_reading(arg: str) -> str:
@@ -62,6 +62,19 @@ def time_reading(arg: str) -> str:
     found = rows(section("Start here: choose a reading path"))
     start = next(i for i, r in enumerate(found) if r[0] == "Reader") + 1
     return cards(card(reader, steps(path)) for reader, path in found[start:])
+
+
+def time_paths(arg: str) -> str:
+    """The overview's first choice: how much time the reader has. The first three rows of the same table."""
+    found = rows(section("Start here: choose a reading path"))
+    start = next(i for i, r in enumerate(found) if r[0] == "Reader") + 1
+    out = []
+    for reader, path in found[start:start + 3]:
+        who, _, time = reader.rstrip(")").partition(" (")
+        first = re.search(r'href="([^"]+)"', steps(path))[1]
+        out.append(f'<article class="sc-card"><h3>{escape(time[:1].upper() + time[1:])}</h3><p class="sc-small">{escape(who)}</p>'
+                   f'{steps(path)}<p class="sc-go"><a class="sc-primary" href="{first}" aria-label="Start: {escape(time)}">Start</a></p></article>')
+    return f'<div class="sc-cards sc-three">{"".join(out)}</div>'
 
 
 def documents(arg: str) -> str:
@@ -93,4 +106,4 @@ def layers(arg: str) -> str:
     return f'<ol class="sc-layers">{out}</ol>'
 
 
-COMPONENTS = {f.__name__: f for f in (role_reading, time_reading, documents, proven, layers)}
+COMPONENTS = {f.__name__: f for f in (role_reading, time_reading, time_paths, documents, proven, layers)}

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from showcase import browser_api, content, matching
 from tools.website import assistant, builders, docs_page, evidence, guide, pages, patterns, providers_page, studio
+from tools.website.levels import levels, page_level
 from tools.website.parts import ROOT, bullets, card, cards, figure, flow, inline, load, page_link, table
 from tools.website.related import RELATED, continue_from_here, trail
 
@@ -49,23 +50,24 @@ def page_end(arg: str) -> str:
 
 
 # ---------------------------------------------------------------------------- overview
-def hero(arg: str) -> str:
+def facts(arg: str) -> str:
     recording, _ = scenario()
     profiles = len(list((ROOT / "data" / "providers").glob("*.yaml")))
-    facts = [(len(content.PROJECTS), "finance services"), (len(recording["steps"]), "recorded steps on Google Cloud"),
-             (profiles, "provider profiles"), (len(content.ROLE_PATHS), "reading paths by role")]
-    items = "".join(f"<li><strong>{n}</strong> {escape(t)}</li>" for n, t in facts)
+    numbers = [(len(content.PROJECTS), "finance services"), (len(recording["steps"]), "recorded steps on Google Cloud"),
+               (profiles, "provider profiles"), (len(content.ROLE_PATHS), "reading paths by role")]
+    items = "".join(f"<li><strong>{n}</strong> {escape(t)}</li>" for n, t in numbers)
+    return f'<ul class="sc-facts">{items}</ul>'
+
+
+def hero(arg: str) -> str:
     return ('<div class="sc-hero"><h1>Enterprise Agentic Showcase</h1>'
             '<p class="sc-lead">Money must move once and balance. This shows what it takes to keep that true when an '
             "AI assistant joins the work.</p>"
-            '<div class="sc-actions"><button type="button" class="sc-search">Search the showcase</button>'
-            '<a href="#start-here">Choose your path</a></div>'
-            f'<ul class="sc-facts">{items}</ul></div>')
+            "<p>By Subham Gupta · 13+ years of enterprise platform engineering on a charges and settlement platform</p></div>")
 
 
 def positioning(arg: str) -> str:
-    return ('<div class="sc-about"><p><strong>Subham Gupta</strong> · 13+ years of enterprise platform engineering on '
-            "a charges and settlement platform.</p>"
+    return ('<div class="sc-about">'
             f"<p><strong>Professional Agentic AI work:</strong> {escape(content.PROFESSIONAL_AGENTIC_AI_WORK)}</p>"
             f"<p><strong>Positioning:</strong> {escape(content.POSITIONING)}</p>"
             '<p class="sc-small">This showcase is separate from that professional work: independent engineering with '
@@ -239,7 +241,7 @@ def endtabs(arg: str) -> str:
 
 LAYOUT = ("tabs", "tab", "endtab", "endtabs")
 COMPONENTS = {f.__name__: f for f in (
-    badge, trail, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
+    badge, page_level, levels, trail, page_end, hero, facts, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
     money_flow, replay, reconcile, tabs, tab, endtab, endtabs)}
 for module in (docs_page, assistant, builders, evidence, guide, patterns, providers_page, studio):
     COMPONENTS |= module.COMPONENTS

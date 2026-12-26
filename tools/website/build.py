@@ -28,6 +28,7 @@ from pathlib import Path
 
 from showcase.tools import NAMES, opened, tool
 from tools.website.components import COMPONENTS, LAYOUT
+from tools.website.levels import PAGE_LEVELS
 from tools.website.pages import GROUPS, PAGES, link
 from tools.website.providers_page import figures
 from tools.website.related import RELATED
@@ -63,11 +64,11 @@ def render(page, whole: bool = True) -> str:
     Markdown and would only clutter the search, so fill_slots() puts them into the finished page."""
     source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
     text = source.rstrip() + f"\n\n{{{{ page_end: {page.slug} }}}}\n"
-    if page.slug in RELATED:                                  # the line under the title follows the page's label
-        text = re.sub(r"^\{\{ badge: .*\}\}$", lambda m: f"{m[0]}\n\n{{{{ trail: {page.slug} }}}}", text, count=1, flags=re.M)
+    under_title = [f"{{{{ {name}: {page.slug} }}}}" for name, has in (("page_level", PAGE_LEVELS), ("trail", RELATED)) if page.slug in has]
+    text = re.sub(r"^\{\{ badge: .*\}\}$", lambda m: "\n\n".join((m[0], *under_title)), text, count=1, flags=re.M)
     text = PLACEHOLDER.sub(lambda m: fill(m, whole), text)
     text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], (m[2] or '').replace('&', '&amp;'))})", text)
-    scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))
+    scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in page.scripts)
     return text + scripts + "\n"
 
 

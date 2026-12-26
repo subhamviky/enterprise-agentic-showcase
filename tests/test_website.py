@@ -39,13 +39,16 @@ def test_page_is_complete(page):
     text = text_of(page)
     assert "{{" not in text and "](page:" not in text
     assert "All data is synthetic" in text and "Plain-English glossary" in text
+    def headings(of: str) -> set[str]:
+        return {re.sub(r"[^\w]+", "-", h.lower()).strip("-") for h in re.findall(r"^## (.+)$", of, re.M)}
     for href in re.findall(r'(?:href="|\]\()([^")\s]+)', text):
         if href.startswith("#"):
-            slugs = {re.sub(r"[^\w]+", "-", h.lower()).strip("-") for h in re.findall(r"^## (.+)$", text, re.M)}
-            assert href[1:] in slugs, href
+            assert href[1:] in headings(text), href
         elif href.startswith(".") and not href.startswith("./assets/"):
-            target = href.removeprefix("./").partition("?")[0].strip("/")
+            path, _, part = href.removeprefix("./").partition("#")
+            target = path.partition("?")[0].strip("/")
             assert target in BY_SLUG, href
+            assert not part or part in headings(text_of(BY_SLUG[target])), href
         elif href.startswith("./assets/"):
             assert href.startswith("./assets/figures/"), href
         else:
@@ -63,8 +66,33 @@ def test_overview_states_its_positioning_and_limits():
                    "production scale, cost and operations are not claimed"):
         assert phrase in text
     for wanted in (content.POSITIONING, content.PROFESSIONAL_AGENTIC_AI_WORK, *(p["name"] for p in content.PROJECTS),
-                   *(r["role"] for r in content.ROLE_PATHS), *(row[0] for row in content.JOURNEY)):
+                   *(r["role"] for r in content.ROLE_PATHS)):
         assert wanted in text.replace("&#x27;", "'"), wanted
+
+
+def test_every_page_and_result_says_how_far_it_is_proven():
+    from tools.website.evidence import evidence
+    from tools.website.levels import LEVELS, NOT_HERE, PAGE_LEVELS
+    assert set(PAGE_LEVELS) == {p.slug for p in PAGES} - {"", "evidence"}          # those two show all four levels
+    for slug, (name, detail, note) in PAGE_LEVELS.items():
+        assert name in LEVELS and text_of(BY_SLUG[slug]).count('class="sc-proof"') == 1 and note.endswith("."), slug
+    for result in evidence()["results"]:
+        assert result["level"] in LEVELS and result["with"], result["title"]
+    used = [entry[0] for entry in PAGE_LEVELS.values()] + [r["level"] for r in evidence()["results"]]
+    assert "production" not in used                                                # nothing here runs in production
+    assert all(detail for name, detail, _ in PAGE_LEVELS.values() if name == "recorded")
+    for slug in ("", "evidence"):
+        assert NOT_HERE in text_of(BY_SLUG[slug]) and text_of(BY_SLUG[slug]).count("sc-l-") >= len(LEVELS)
+
+
+def test_the_overview_opens_with_time_then_role_then_evidence():
+    text = text_of(BY_SLUG[""])
+    order = [text.index(part) for part in ("5 minutes", "20 minutes", "Hands-on", *(r["role"] for r in content.ROLE_PATHS), "sc-levels")]
+    assert order == sorted(order)
+    minutes = {total: sum(map(int, re.findall(r"\((\d+)&nbsp;min\)", card))) for total, card in
+               zip((5, 20), re.findall(r'<ol class="sc-path">.*?</ol>', text))}
+    assert minutes == {5: 5, 20: 20}
+    assert all(row[0] in text_of(BY_SLUG["reading-guide"]) for row in content.JOURNEY)
 
 
 def test_replay_shows_the_recording_unchanged():
@@ -185,7 +213,7 @@ def test_the_reading_guide_shows_every_path_and_document_of_the_guide_in_docs():
     page = unescape(text_of(BY_SLUG["reading-guide"]))
     text = guide.section("Start here: choose a reading path") + guide.section("Source-of-truth documentation")
     paths = [r for r in guide.rows(guide.section("Start here: choose a reading path")) if " → " in r[1]]
-    assert len(paths) == 8 and all(name in page for name, _ in paths)
+    assert len(paths) == 10 and all(name in page for name, _ in paths)
     for line in (line for line in text.splitlines() if line.startswith("|")):
         for label, target in re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", line):
             if not guide.SHOWCASE.match(target):

@@ -38,6 +38,14 @@ The architecture journey asks which responsibilities of a well-run enterprise sy
 - **[Managed-service finance case study](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/05-managed-service-composition-case-study.md)** Managed and custom options, with material authority kept in finance.
 - **[Abstraction restraint](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/06-abstraction-restraint-and-design-tradeoffs.md)** When a shared contract pays for its cost, and when to simplify.
 
+## Where this comes from
+
+An enterprise logistics-finance process, in generic terms, and where each stage shows up in the demonstrations. The mapping shows which principles carry over, not that the applications replicate any platform. Freight execution, for one, is not built here.
+
+{{ journey }}
+
+[Read the architecture journey (6 documents)](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/README.md)
+
 ## Every component and its documents
 
 "Challenges handled" opens a table of the distributed-system and AI-specific challenges each framework handles, with the class or method and the test behind it.

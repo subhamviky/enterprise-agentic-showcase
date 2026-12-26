@@ -103,12 +103,12 @@ test('every link inside the website opens', async () => {
   }
 });
 
-test('the menu keeps every page and group, and search opens from the banner', async () => {
+test('the menu keeps every page and group, and search opens from the header', async () => {
   const {page, close} = await open('');
   const menu = await page.locator('.md-sidebar--primary').innerText();
   for (const text of ['Start', 'Applications', 'Platforms', 'Builders', 'Architecture and Evidence', 'Guardrails and controls', 'API request builder']) assert.ok(menu.includes(text), text);
   assert.equal(await page.locator('.md-sidebar--primary a.md-nav__link[href]').filter({hasText: /\S/}).count() >= 16, true);
-  await page.click('.sc-search');
+  await page.click('.md-search__button');
   await page.keyboard.type('write-off');
   await page.getByText('Payments and reconciliation').last().waitFor();
   await close();

@@ -5,15 +5,35 @@ description: Four finance services, the frameworks under them and a governed AI 
 
 {{ hero }}
 
-{{ positioning }}
-
 ## Start here
 
-**Choose a path by role.** All three start from the same enterprise platform experience. Pick one, or read on for the whole picture. The [reading guide](page:reading-guide) continues each path into the design documents.
+How much time do you have?
+
+{{ time_paths }}
+
+## Or choose a path by role
+
+All three start from the same enterprise platform experience. The [reading guide](page:reading-guide) continues each path into the design documents.
 
 {{ role_paths }}
 
-**Only five minutes?** Look at [how the pieces fit](#how-the-pieces-fit), then follow [one short payment from exception to approved write-off](page:payments-reconciliation?step=4), and finish with [each control and the recorded attempt to break it](page:guardrails).
+## How far each thing is proven
+
+Every page and every result carries one of these four labels. All data is synthetic.
+
+{{ levels }}
+
+The 14-step workflow run is real deployed services; the assistant scenarios use stand-in services and a simulated model, not a live one. These are independent implementations and non-production runs; production scale, cost and operations are not claimed. [See every result and its limits](page:evidence)
+
+## How the pieces fit
+
+{{ facts }}
+
+{{ architecture }}
+
+## The four services
+
+{{ services }}
 
 ## What this is
 
@@ -23,29 +43,9 @@ description: Four finance services, the frameworks under them and a governed AI 
 
 **How this relates to my background.** I have spent years on enterprise transaction systems where these responsibilities were the job. The question behind this work is which of them carry over to cloud-native services and to AI agents, and where they stop. These applications are selected demonstrations of transferable principles, not copies of any product.
 
-## How the pieces fit
+{{ positioning }}
 
-{{ architecture }}
-
-## What exactly is real here
-
-All data is synthetic. The 14-step workflow run is real deployed services; the assistant scenarios use stand-in services and a simulated model, not a live one. Each page is labelled: Explore (static content), Replay (recorded output), Runs in your browser, or Live (runs on your machine).
-
-{{ evidence_kinds }}
-
-These are independent implementations and non-production runs; production scale, cost and operations are not claimed.
-
-## The four services
-
-{{ services }}
-
-## Where this comes from
-
-An enterprise logistics-finance process, in generic terms, and where each stage shows up in the demonstrations. The mapping shows which principles carry over, not that the applications replicate any platform. Freight execution, for one, is not built here.
-
-{{ journey }}
-
-[Read the architecture journey (6 documents)](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/README.md)
+The [reading guide](page:reading-guide) shows where each stage of the business process is demonstrated.
 
 ## All pages
 

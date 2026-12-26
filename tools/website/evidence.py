@@ -3,6 +3,7 @@ import re
 from html import escape
 
 from showcase.content import GH
+from tools.website.levels import level
 from tools.website.pages import link
 from tools.website.parts import ROOT, card, cards, inline, load, table
 
@@ -20,7 +21,7 @@ def results(arg: str) -> str:
     out = []
     for r in evidence()["results"]:
         text = re.sub(r"\]\(page:([\w-]+)\)", lambda m: f"]({link(m[1])})", r["result"])
-        out.append(card(r["title"], f'<p>{inline(r["ran"])}</p><p><strong>Result.</strong> {inline(text)}</p>'
+        out.append(card(r["title"], f'<p>{level(r["level"], r["with"])}</p><p>{inline(r["ran"])}</p><p><strong>Result.</strong> {inline(text)}</p>'
                         f'<p><strong>Limits.</strong> {inline(r["limits"])}</p>', f'{r["kind"]} · {r["date"]}',
                         source_link(r["source"]) if r["source"] else ""))
     return cards(out)
