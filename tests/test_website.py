@@ -205,3 +205,22 @@ def test_providers_show_every_tier_profile_and_matrix_row():
                     "## 5. What each cloud contributes around the model"):
         for cell in re.split(r"[|\n]", pv.matrix_section(heading)):
             assert re.fullmatch(r"[\s-]*", cell) or plain(cell) in text, cell
+
+
+def test_a_busy_server_is_asked_again(monkeypatch):
+    import io
+    import urllib.request
+    from urllib.error import HTTPError
+    from tools.website import build
+    answers = [HTTPError("u", 503, "busy", {}, None), TimeoutError(), io.BytesIO(b"file"), HTTPError("u", 404, "gone", {}, None)]
+
+    def answer(url, timeout):
+        got = answers.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+    monkeypatch.setattr(urllib.request, "urlopen", answer)
+    assert build.download("u", waits=(0, 0, 0)) == b"file"
+    with pytest.raises(HTTPError):
+        build.download("u", waits=(0, 0, 0))
+    assert not answers
