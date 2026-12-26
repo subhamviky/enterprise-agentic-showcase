@@ -70,7 +70,7 @@ function read() {
     let i = target ? it.panels.findIndex(p => p.contains(target)) : -1;
     if (i < 0) i = asked(it);
     if (i < 0) i = it.panels.findIndex(p => roots.some(r => p.contains(r.root) && asked(r) >= 0)
-      || [...p.querySelectorAll('input[data-param]')].some(f => query.get(f.dataset.param)));
+      || [...p.querySelectorAll('input[data-param], [data-opens]')].some(f => query.get(f.dataset.param ?? f.dataset.opens)));
     if (i < 0) i = it.panels.findIndex(p => p.dataset.id === it.first);
     it.show(Math.max(i, 0));
   }

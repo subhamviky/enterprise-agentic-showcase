@@ -11,7 +11,7 @@ from html import escape
 from pathlib import Path
 
 from showcase import browser_api, content, matching
-from tools.website import docs_page, assistant, pages, patterns, providers_page, studio
+from tools.website import assistant, builders, docs_page, pages, patterns, providers_page, studio
 from tools.website.parts import ROOT, bullets, card, cards, figure, flow, inline, load, page_link, table
 
 RECORDINGS = ROOT / "data" / "recordings"
@@ -236,5 +236,5 @@ LAYOUT = ("tabs", "tab", "endtab", "endtabs")
 COMPONENTS = {f.__name__: f for f in (
     badge, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
     money_flow, replay, reconcile, tabs, tab, endtab, endtabs)}
-for module in (docs_page, assistant, patterns, providers_page, studio):
+for module in (docs_page, assistant, builders, patterns, providers_page, studio):
     COMPONENTS |= module.COMPONENTS

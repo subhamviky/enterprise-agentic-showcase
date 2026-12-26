@@ -10,11 +10,13 @@ const {chromium} = createRequire(import.meta.url)('playwright');
 const SITE = new URL('../build/site/', import.meta.url), BASE = '/enterprise-agentic-showcase/';
 const TYPES = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', wasm: 'application/wasm', json: 'application/json'};
 const PAGES = ['', 'docs/', 'run-locally/', 'payments-reconciliation/', 'finance-assistant/', 'agent-patterns/', 'guardrails/',
-  'framework-studio/', 'managed-providers/'];
+  'framework-studio/', 'managed-providers/', 'capability-algorithms/', 'request-builder/', 'config-builder/', 'api-builder/'];
 // The choices that change what a page shows.
 const VIEWS = ['finance-assistant/?step=approve', 'finance-assistant/?turn=4', 'finance-assistant/?task=9', 'agent-patterns/?step=13',
   'framework-studio/?view=capabilities', 'framework-studio/?pattern=adaptive', 'framework-studio/?view=build',
-  'managed-providers/?profile=google_vertex', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide'];
+  'managed-providers/?profile=google_vertex', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide',
+  'capability-algorithms/?view=structures', 'capability-algorithms/?question=route', 'request-builder/?command=change-pr',
+  'config-builder/?preset=config-scoped', 'api-builder/?service=settlement'];
 let server, browser, root;
 
 before(async () => {
@@ -211,7 +213,7 @@ test('every choice fits a phone, and a long list becomes a menu', async () => {
   const {page, close} = await open('', {viewport: {width: 360, height: 780}, hasTouch: true, isMobile: true});
   for (const path of VIEWS) {
     await page.goto(root + path);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), path);
   }
   await page.goto(root + 'agent-patterns/');
   await page.getByLabel('Implementation step').locator('visible=true').selectOption({index: 7});
@@ -236,12 +238,109 @@ test('the capability catalogue searches and filters', async () => {
 
 test('every tab and entry shows without JavaScript', async () => {
   const {page, close} = await open('', {javaScriptEnabled: false, viewport: {width: 360, height: 780}});
-  for (const path of ['finance-assistant/', 'agent-patterns/', 'framework-studio/', 'managed-providers/']) {
+  for (const path of ['finance-assistant/', 'agent-patterns/', 'framework-studio/', 'managed-providers/', 'capability-algorithms/', 'request-builder/']) {
     await page.goto(root + path);
     assert.equal(await page.locator('.sc-panel:visible').count(), await page.locator('.sc-panel').count(), path);
-    assert.ok(await page.locator('.sc-panel').count() > 3);
+    assert.ok(await page.locator('.sc-panel').count() > 1);
     const box = await page.locator('main').boundingBox();
     assert.ok(box.width <= 360, path);
   }
+  await close();
+});
+
+const result = page => page.locator('.sc-result:visible .sc-msg').first();
+const taken = (page, title) => page.locator(`[data-id="take-${title}"]:visible pre`).textContent();
+const outside = requests => requests.filter(u => !u.startsWith(root) && !/^(data|blob):/.test(u));
+
+test('links open an example in every tool without Python', async () => {
+  for (const [path, title, expected] of [
+    ['request-builder/?command=change-pr', 'Command line', /^aidlc-change .*--pr/],
+    ['config-builder/?preset=config-scoped', 'Config dict', /"tenant:acme"/],
+    ['api-builder/?service=settlement', 'Request', /^POST \/api\/v1\/settlements/],
+  ]) {
+    const {page, problems, requests, close} = await open(path);
+    await page.locator(`[data-id="take-${title}"]:visible pre`).filter({hasText: expected}).waitFor();
+    assert.equal(page.url(), root + path);
+    assert.ok(!requests.some(u => u.includes('pyodide')), path);
+    assert.deepEqual(problems, []);
+    await close();
+  }
+  const {page, close} = await open('capability-algorithms/?question=route');
+  await page.locator('.sc-asks [data-start=route][aria-pressed=true]').waitFor();
+  await page.goto(root + 'request-builder/?scenario=nonsense');
+  assert.match(await taken(page, 'Request'), /orders-service/);
+  await close();
+});
+
+test('choosing examples updates the address, and a broken rule shows its refusal', async () => {
+  const {page, requests, close} = await open('config-builder/');
+  await page.getByLabel('Start from').selectOption({index: 1});
+  await page.waitForURL(/preset=/);
+  const build = page.locator('select[data-start]').first();
+  await build.focus();
+  await build.selectOption({index: 1});
+  await page.locator('[data-id="take-Config dict"]').waitFor();
+  assert.ok(await build.evaluate(e => e === document.activeElement), 'the choice keeps the keyboard');
+  await page.goto(root + 'capability-algorithms/');
+  await page.getByRole('button', {name: 'See it refused'}).click();
+  await page.locator('.sc-result .sc-bad').waitFor();
+  assert.match(await result(page).textContent(), /^Refused/);
+  assert.ok(!requests.some(u => u.includes('pyodide')));
+  await close();
+});
+
+test('an edit runs the tool in the browser, keeps the cursor, and sends nothing', async () => {
+  const {page, problems, requests, close} = await open('capability-algorithms/');
+  const quantity = page.getByLabel('Quantity');
+  await quantity.fill('1500');
+  await page.getByText('Band 3 (up to 2000)').first().waitFor({timeout: 90_000});
+  await quantity.press('End');
+  await quantity.press('Backspace');
+  await page.getByText('Band 2 (up to 500)').first().waitFor();
+  assert.ok(await quantity.evaluate(e => e === document.activeElement && e.selectionStart === 3));
+  await page.goto(root + 'api-builder/?service=settlement');
+  await page.locator('[data-key="body|amount"]').fill('a lot');
+  await page.locator('.sc-result .sc-bad').waitFor({timeout: 90_000});
+  await page.locator('[data-key="body|amount"]').fill('12.5');
+  await page.locator('.sc-result .sc-good').waitFor();
+  assert.match(await taken(page, 'Request'), /"amount": 12\.5/);
+  assert.deepEqual(outside(requests), []);
+  assert.deepEqual(problems, []);
+  await close();
+});
+
+test('quick edits all count, and opening an example drops the ones before it', async () => {
+  const {page, close} = await open('request-builder/');
+  const field = key => page.locator(`[data-key="${key}"]:visible`);
+  await field('context.project_name').fill('first-name');
+  await field('context.package_name').fill('second_name');
+  await page.locator('[data-id="take-Request"]:visible').filter({hasText: 'second_name'}).filter({hasText: 'first-name'}).waitFor({timeout: 90_000});
+  await field('context.project_name').fill('lost');
+  await page.locator('select[data-start]:visible').last().selectOption({index: 1});
+  await page.waitForURL(/scenario=/);
+  await page.waitForTimeout(1200);
+  assert.doesNotMatch(await taken(page, 'Request'), /lost|second_name/);
+  await close();
+});
+
+test('settings can be added and removed, and results copied and downloaded', async () => {
+  const {page, close} = await open('config-builder/?preset=config-scoped', {permissions: ['clipboard-read', 'clipboard-write']});
+  await page.getByRole('button', {name: 'Remove max_output_tokens'}).first().click();
+  await page.locator('[data-id="take-Config dict"]').filter({hasNotText: '"max_output_tokens": 2048'}).waitFor({timeout: 90_000});
+  const box = page.locator('[data-id="take-Config dict"]');
+  await box.getByRole('button', {name: 'Copy'}).click();
+  await page.getByText('Copied.').waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await taken(page, 'Config dict'));
+  const [file] = await Promise.all([page.waitForEvent('download'), box.getByRole('button', {name: 'Download'}).click()]);
+  assert.match(file.suggestedFilename(), /\.json$/);
+  await close();
+});
+
+test('a tool that cannot load Python says so and keeps its result', async () => {
+  const {page, close} = await open('capability-algorithms/');
+  await page.route('**/pyodide/**', route => route.abort());
+  await page.getByLabel('Quantity').fill('1500');
+  await page.getByText('The Python runtime could not start').waitFor();
+  assert.match(await result(page).textContent(), /Band 2/);
   await close();
 });

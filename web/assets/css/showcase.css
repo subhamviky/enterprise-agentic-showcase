@@ -39,7 +39,6 @@
 .md-typeset a.sc-primary{display:inline-block;background:var(--sc-strong);color:var(--sc-on-strong);padding:.5rem .8rem;border-radius:var(--sc-radius);font-weight:650}
 [dir] .md-typeset :is(ul,ol).sc-chips{display:flex;flex-wrap:wrap;gap:.3rem}
 [dir] .md-typeset .sc-cards .sc-chips li{font-size:.68rem;border:1px solid var(--sc-line);border-radius:1rem;padding:.05rem .6rem;margin:0}
-.md-typeset .sc-app{display:inline-block;font-size:.65rem;color:var(--sc-grey);border:1px solid var(--sc-line);border-radius:1rem;padding:0 .45rem;white-space:nowrap}
 .sc-index{display:grid;gap:var(--sc-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
 .md-typeset .sc-index h3{font-size:.85rem}
 [dir] .md-typeset .sc-index ul li{font-size:.76rem;margin:.35rem 0}
@@ -175,3 +174,68 @@
 .md-typeset .sc-filter :is(input,select){box-sizing:border-box;height:2.4rem;max-width:none;margin:.25rem 0 0;font-weight:400}
 @media(min-width:60rem){.sc-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .md-typeset code{overflow-wrap:anywhere}
+
+/* Interactive tools: the form beside its result, or above it on a phone (showcase/tools/html.py draws both) */
+.sc-builder{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);margin:1.2rem 0}
+.sc-form,.sc-result{min-width:0}
+.sc-state{position:sticky;bottom:.5rem;z-index:2;justify-self:start;max-width:100%;grid-column:1/-1}
+.md-typeset .sc-state{margin:0;font-size:.74rem;font-weight:600;padding:.4rem .9rem;border-radius:1rem;background:var(--sc-strong);color:var(--sc-on-strong)}
+.md-typeset .sc-state:empty{display:none}
+.md-typeset .sc-state[data-kind=problem]{background:var(--sc-red);color:var(--md-default-bg-color)}
+@media(min-width:60rem){
+  .sc-builder{grid-template-columns:minmax(0,3fr) minmax(0,2.6fr);align-items:start}
+  .sc-state[data-kind=result]{clip-path:inset(50%);pointer-events:none}
+  .sc-result{position:sticky;top:4rem;max-height:calc(100vh - 7rem);overflow:auto;padding-right:.3rem}}
+.md-typeset .sc-field{margin:0 0 .9rem}
+.md-typeset .sc-field fieldset{border:0;margin:0;padding:0;min-width:0}
+.sc-field label{display:block}
+.sc-name{display:block;font-size:.76rem;font-weight:600;margin-bottom:.2rem}
+.md-typeset .sc-name code{font-weight:400;font-size:.66rem;color:var(--sc-grey);background:none;padding:0}
+.md-typeset .sc-form :is(input[type=text],select,textarea){box-sizing:border-box;width:100%;font:inherit;font-size:.8rem;padding:.45rem .6rem;border:1px solid var(--sc-line);border-radius:var(--sc-radius);background:var(--md-default-bg-color);color:var(--sc-ink)}
+.md-typeset .sc-form textarea{font-family:var(--md-code-font-family,monospace);font-size:.74rem;resize:vertical;display:block}
+.md-typeset .sc-form :is(input,select,textarea):disabled{background:var(--sc-card);color:var(--sc-grey);opacity:1}
+.md-typeset .sc-builder :is(input,select,textarea,button,summary,pre):focus-visible,.md-typeset .sc-asks button:focus-visible{outline:3px solid var(--sc-orange);outline-offset:2px}
+.md-typeset .sc-hint{margin:.25rem 0 0;font-size:.68rem;line-height:1.45;color:var(--sc-grey);overflow-wrap:anywhere}
+.md-typeset .sc-wrong{margin:.25rem 0 0;font-size:.72rem;font-weight:600;color:var(--sc-red)}
+.md-typeset .sc-builder :not(.sc-field)>.sc-hint{margin:0 0 .9rem}
+.sc-switch .sc-name{display:inline}
+.sc-ticks{display:flex;flex-wrap:wrap;gap:.35rem .9rem}
+.md-typeset .sc-ticks .sc-tick{font-size:.76rem;display:inline-flex;gap:.35rem;align-items:center;overflow-wrap:anywhere}
+.md-typeset .sc-builder input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--sc-strong);vertical-align:-.15rem;margin:0}
+.md-typeset .sc-ticks input[type=text]{flex:1 1 12rem}
+.sc-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
+.md-typeset .sc-builder button{font:inherit;font-size:.74rem;font-weight:600;padding:.35rem .8rem;border:1px solid var(--sc-line);border-radius:var(--sc-radius);background:var(--md-default-bg-color);color:var(--sc-ink);cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.md-typeset .sc-builder button:hover{border-color:var(--sc-strong)}
+.md-typeset .sc-builder button.sc-main{background:var(--sc-strong);color:var(--sc-on-strong);border-color:var(--sc-strong)}
+.md-typeset .sc-builder button:disabled{background:var(--sc-card);color:var(--sc-grey);border-color:var(--sc-line);cursor:default}
+.md-typeset :is(.sc-part,.sc-inside){border:1px solid var(--sc-line);border-radius:var(--sc-radius);padding:.8rem;margin:0 0 1rem;min-width:0}
+.md-typeset :is(.sc-part>h4,.sc-inside>h5,.sc-part h5){margin:0 0 .6rem;font-size:.8rem;color:var(--sc-ink);text-transform:none}
+.md-typeset .sc-inside{margin-left:.4rem;border-left:3px solid var(--sc-line)}
+.md-typeset .sc-fold{font-size:inherit;margin:0 0 1rem;background:none;border:1px solid var(--sc-line);border-radius:var(--sc-radius);box-shadow:none}
+.md-typeset .sc-fold>summary{font-size:.76rem}
+.md-typeset .sc-fold>div{padding:.6rem 0}
+.md-typeset .sc-msg{border:1px solid var(--c);border-left-width:5px;border-radius:var(--sc-radius);padding:.6rem .8rem;margin:0 0 .8rem;font-size:.78rem}
+.sc-good{--c:var(--sc-green)}.sc-bad{--c:var(--sc-red)}.sc-warn{--c:var(--sc-orange)}.sc-info{--c:var(--sc-blue)}
+.md-typeset .sc-problems{font-size:.74rem}
+.sc-yes{color:var(--sc-green)}.sc-no-run{color:var(--sc-grey)}
+.md-typeset .sc-take{margin:0 0 1rem;width:auto;max-width:none;text-align:left}
+.md-typeset .sc-take figcaption{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 .3rem;max-width:none;font-style:normal;font-size:.76rem;color:var(--sc-ink);text-align:left}
+.sc-take figcaption strong{margin-right:auto}
+.md-typeset .sc-take pre{margin:0;padding:.7rem .8rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.7rem;line-height:1.5;background:var(--md-code-bg-color);border-radius:var(--sc-radius);max-height:26rem;overflow:auto}
+.sc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;align-items:end;border:1px solid var(--sc-line);border-radius:var(--sc-radius);padding:.6rem;margin-bottom:.6rem}
+.sc-row button{justify-self:start}
+[dir] .md-typeset .sc-set{list-style:none;margin:0 0 1rem;padding:0}
+[dir] .md-typeset .sc-set li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:0;padding:.45rem 0;border-bottom:1px solid var(--sc-line);font-size:.76rem}
+.sc-set span{min-width:0}.sc-set button{flex:none}
+.md-typeset .sc-set small{display:block;color:var(--sc-grey);opacity:1}
+@media(max-width:43.99rem){
+  .md-typeset table.sc-dense{display:block}
+  .md-typeset .sc-dense tr{padding:.4rem .8rem;overflow-wrap:anywhere}
+  .md-typeset .sc-dense td{display:inline;overflow-wrap:anywhere;padding:0 .7rem 0 0;border:0}
+  .md-typeset .sc-dense td::before{display:inline;margin-right:.25rem}
+  .md-typeset .sc-dense td:first-child{font-weight:650}
+  .md-typeset .sc-dense td:empty{display:none}}
+.md-typeset .sc-asks button small{display:block;font-size:.66rem;opacity:.85}
+.md-typeset .sc-asks button[aria-pressed=true]{background:var(--sc-strong);color:var(--sc-on-strong);border-color:var(--sc-strong)}
+@media(max-width:43.99rem){.sc-asks{flex-direction:column}}
+html:not(.js) :is(.sc-asks,.sc-bar,.sc-take button){display:none}

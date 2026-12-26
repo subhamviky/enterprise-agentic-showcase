@@ -9,6 +9,7 @@ import json
 from decimal import Decimal, InvalidOperation
 
 from showcase import matching
+from showcase.tools import run
 
 
 def reconcile(rows: list[dict], limit: str) -> dict:
@@ -35,7 +36,7 @@ def read_csv(text: str) -> dict:
         return {"error": f"Could not use that file ({error})."}
 
 
-FUNCTIONS = {"reconcile": reconcile, "read_csv": read_csv}
+FUNCTIONS = {"reconcile": reconcile, "read_csv": read_csv, "tool": run}
 
 
 def call(name: str, arguments: str) -> str:
