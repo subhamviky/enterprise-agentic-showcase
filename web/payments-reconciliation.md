@@ -25,9 +25,6 @@ Edit the table, or upload your own CSV. Each bank line is compared with the sett
 
 {{ reconcile }}
 
-## Go deeper
+## Where this run comes from
 
-- [Settlement design: ledger, outbox, saga](https://github.com/subhamviky/financial-settlement-platform/blob/main/docs/design/SETTLEMENT_PLATFORM_DESIGN.md)
-- [Reconciliation design: matching and exceptions](https://github.com/subhamviky/payment-reconciliation-engine/blob/main/docs/design/RECONCILIATION_DESIGN.md)
 - [The recording behind this page](https://github.com/subhamviky/enterprise-agentic-showcase/blob/main/data/recordings/cloud_scenario.json) and [the scenario that produced it](https://github.com/subhamviky/enterprise-finance-genai-assistant/blob/main/landscape/scenario.py)
-- Next: [the finance assistant that explained this exception](page:finance-assistant)

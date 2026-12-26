@@ -244,3 +244,17 @@ def test_links_into_this_repository_name_a_file_that_exists():
     for page in PAGES:
         for path in re.findall(r"/enterprise-agentic-showcase/(?:blob|tree)/main/([^\"#)\s]+)", text_of(page)):
             assert (ROOT / path).exists(), f"{page.title} links to {path}"
+
+
+def test_every_page_says_where_to_continue():
+    """All pages but the overview, which lists every page: the same kinds in the same order, one of them on this website."""
+    from tools.website.related import KINDS, MOST, RELATED, address
+    assert set(RELATED) == {p.slug for p in PAGES} - {""}
+    for slug, (repository, links) in RELATED.items():
+        kinds = [KINDS.index(kind) for kind, _, _ in links]
+        targets = [target for _, target, _ in links]
+        assert kinds == sorted(kinds) and 3 <= len(links) <= MOST and len(set(targets)) == len(targets), slug
+        assert f"showcase:{slug}" not in targets and any(t.startswith("showcase:") for t in targets), slug
+        text = text_of(BY_SLUG[slug])
+        assert text.count('class="sc-trail"') == text.count('class="sc-continue"') == 1, slug
+        assert f"{content.GH}/{repository}" in text and all(address(t)[1] in text for t in targets), slug

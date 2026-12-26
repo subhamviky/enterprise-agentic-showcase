@@ -13,6 +13,7 @@ from pathlib import Path
 from showcase import browser_api, content, matching
 from tools.website import assistant, builders, docs_page, evidence, guide, pages, patterns, providers_page, studio
 from tools.website.parts import ROOT, bullets, card, cards, figure, flow, inline, load, page_link, table
+from tools.website.related import RELATED, continue_from_here, trail
 
 RECORDINGS = ROOT / "data" / "recordings"
 BADGES = {
@@ -39,9 +40,10 @@ def badge(arg: str) -> str:
 
 
 def page_end(arg: str) -> str:
-    """Added to every page: the glossary and the data statement."""
+    """Added to every page: where to continue, the glossary and the data statement."""
     terms = "".join(f"<dt>{escape(t)}</dt><dd>{escape(d)}</dd>" for t, d in content.GLOSSARY.items())
-    return ('<aside class="sc-end"><details><summary>Plain-English glossary</summary>'
+    return ((continue_from_here(arg) if arg in RELATED else "")
+            + '<aside class="sc-end"><details><summary>Plain-English glossary</summary>'
             f"<dl>{terms}</dl></details>"
             "<p>All data is synthetic. Nothing here writes to a database or calls a cloud service.</p></aside>")
 
@@ -237,7 +239,7 @@ def endtabs(arg: str) -> str:
 
 LAYOUT = ("tabs", "tab", "endtab", "endtabs")
 COMPONENTS = {f.__name__: f for f in (
-    badge, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
+    badge, trail, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
     money_flow, replay, reconcile, tabs, tab, endtab, endtabs)}
 for module in (docs_page, assistant, builders, evidence, guide, patterns, providers_page, studio):
     COMPONENTS |= module.COMPONENTS
