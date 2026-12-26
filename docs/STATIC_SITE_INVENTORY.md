@@ -8,7 +8,7 @@ missing here.
 
 ## Pages
 
-The menu groups, their order and every address stay as they are. The list is kept in
+The four menu groups, their order and every address stay as they are. A fifth group, Architecture and Evidence, is new. The list is kept in
 [`tools/website/pages.py`](../tools/website/pages.py).
 
 | Group | Page | Address | Source | What a reader can do today | On the website | Status |
@@ -26,6 +26,9 @@ The menu groups, their order and every address stay as they are. The list is kep
 | Builders | Request builder | `/request-builder` | `request_builder.py`, `command_form.py` | Compose a request (12 scenarios) or a continuing command (11), break a rule, download | Same rules, run in the browser | ✅ |
 | Builders | Configuration builder | `/config-builder` | `config_builder.py` | Build a profile or config, bindings, scopes, break a rule, download | Same rules, run in the browser | ✅ |
 | Builders | API request builder | `/api-builder` | `api_builder.py` | Compose a request to four services, see refusals, copy or download curl | Same rules, run in the browser; nothing is sent | ✅ |
+| Architecture and Evidence | Reading guide | `/reading-guide` | new; [the guide in `docs/`](PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md) | Nothing in the app; the guide is read on GitHub | Reading paths by role and time, the layers, every design document | ✅ |
+| Architecture and Evidence | Evidence and limitations | `/evidence` | new; `data/website/evidence.json` | Nothing in the app | Eight results with their limits and sources, the recordings, what is not claimed | ✅ |
+| Architecture and Evidence | AI-assisted SDLC and A2C | `/ai-assisted-sdlc` | new; `data/website/evidence.json` | Nothing in the app | How the services were scaffolded, how changes are checked, limits | ✅ |
 
 Older addresses that forward today keep forwarding: `/developer-studio`, `/workflows`, `/concrete-agents`,
 `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`.
@@ -44,6 +47,7 @@ Other repositories and the portfolio use these, so they must keep working.
 | Capability-oriented algorithms | `question`; new: `view`, `structure` | ✅ |
 | Request builder | `scenario`, `command`; new: `mode` | ✅ |
 | Configuration builder | `preset` | ✅ |
+| Reading guide | new: `role` | ✅ |
 | API request builder | `service`, `example` | ✅ |
 
 ## Shared parts
@@ -75,7 +79,8 @@ Files stay where they are, because other repositories link to them.
 | `data/api_builder/` | API request builder | ✅ |
 
 `data/website/cloud_scenario_steps.json` is new and written for the website: who takes part in each recorded step. It is
-kept apart from the recording, which is unchanged.
+kept apart from the recording, which is unchanged. `data/website/evidence.json` is also new: results from the other
+repositories, each with the words it rests on. `tools/verify_request_schema.py` checks those words at the pinned commits.
 
 ## Tests
 

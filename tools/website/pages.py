@@ -11,12 +11,12 @@ class Page:
     slug: str                       # the address: /<slug>/ ("" is the home page). Never change it; add to `old`.
     title: str
     group: str
-    view: str                       # the page's file under showcase/views/ in the Streamlit app
+    view: str                       # the page's file under showcase/views/ in the Streamlit app ("" for a page the app never had)
     old: tuple[str, ...] = ()       # older addresses that forward here
     scripts: tuple[str, ...] = ()   # files in web/assets/js/
 
 
-GROUPS = ("Start", "Applications", "Platforms", "Builders")
+GROUPS = ("Start", "Applications", "Platforms", "Builders", "Architecture and Evidence")
 
 PAGES = (
     Page("", "Overview", "Start", "overview"),
@@ -37,10 +37,13 @@ PAGES = (
     Page("request-builder", "Request builder", "Builders", "request_builder", scripts=("choices.js", "tool.js")),
     Page("config-builder", "Configuration builder", "Builders", "config_builder", scripts=("tool.js",)),
     Page("api-builder", "API request builder", "Builders", "api_builder", scripts=("tool.js",)),
+    Page("reading-guide", "Reading guide", "Architecture and Evidence", "", scripts=("choices.js",)),
+    Page("evidence", "Evidence and limitations", "Architecture and Evidence", ""),
+    Page("ai-assisted-sdlc", "AI-assisted SDLC and A2C", "Architecture and Evidence", ""),
 )
 
 BY_SLUG = {p.slug: p for p in PAGES}
-BY_VIEW = {p.view: p for p in PAGES}
+BY_VIEW = {p.view: p for p in PAGES if p.view}
 
 
 def link(slug: str, query: str = "", base: str = "./") -> str:

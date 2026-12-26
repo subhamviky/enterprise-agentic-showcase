@@ -1,0 +1,251 @@
+{
+  "note": "Results shown on the Evidence and AI-assisted SDLC pages. Every quote must stand word for word in its source file at the commit named here; tools/verify_request_schema.py checks that.",
+  "sources": {
+    "assistant": {
+      "repo": "subhamviky/enterprise-finance-genai-assistant",
+      "commit": "a835398fb505ed4fadfd980fd092989c5c9db0af",
+      "path": "docs/EVALUATION_REPORT.md",
+      "label": "Evaluation report"
+    },
+    "cloud-run": {
+      "repo": "subhamviky/e2a-managed-providers",
+      "commit": "1117076f9f5db4bee3d1ba78cb0f7b987f096842",
+      "path": "docs/design/evidence/cloud-run-20261221/README.md",
+      "label": "Redacted run record"
+    },
+    "gemini": {
+      "repo": "subhamviky/e2a-managed-providers",
+      "commit": "1117076f9f5db4bee3d1ba78cb0f7b987f096842",
+      "path": "docs/design/evidence/live-gemini-20261221.md",
+      "label": "Run report"
+    },
+    "ledger": {
+      "repo": "subhamviky/e2a-managed-providers",
+      "commit": "1117076f9f5db4bee3d1ba78cb0f7b987f096842",
+      "path": "docs/design/CONCRETE_AGENT_EVIDENCE_LEDGER.md",
+      "label": "Evidence ledger"
+    },
+    "a2c": {
+      "repo": "subhamviky/a2c-framework",
+      "commit": "1457aeabf0b48c9f632c24f215719b3af2adf822",
+      "path": "README.md",
+      "label": "A2C README"
+    },
+    "aidlc": {
+      "repo": "subhamviky/a2c-framework",
+      "commit": "1457aeabf0b48c9f632c24f215719b3af2adf822",
+      "path": "docs/CONVERSATIONAL_AIDLC_EVALUATION.md",
+      "label": "Offline comparison"
+    },
+    "aidlc-design": {
+      "repo": "subhamviky/e2a-framework",
+      "commit": "dba119f02339bb95ebb24a4fe5142bb2526082e9",
+      "path": "docs/design/aidlc/E2A_AIDLC_DESIGN.md",
+      "label": "E2A AI-DLC design"
+    }
+  },
+  "results": [
+    {
+      "kind": "Live model, deployed services",
+      "date": "25 and 26 November 2026",
+      "title": "The assistant's scenario on Google Cloud",
+      "ran": "The 13-step finance scenario against five services on Cloud Run, with the assistant on gemini-3.5-flash-lite.",
+      "result": "Every step passed, and passed again the next day.",
+      "limits": "One project, synthetic data. The two steps that call the model took 79 and 24 seconds; each of the others took about 10 seconds or less.",
+      "source": "assistant",
+      "quotes": [
+        "Result: **every step passed**",
+        "gemini-3.5-flash-lite",
+        "every step passed again",
+        "The two steps that call the model took 79 and 24 seconds"
+      ]
+    },
+    {
+      "kind": "Live model, stand-in services",
+      "date": "25 and 26 November 2026",
+      "title": "62 evaluation cases with a live model",
+      "ran": "53 golden and 9 red-team cases through the assistant's release gate, with only the model live.",
+      "result": "Mean score on the golden cases 0.855, then 0.943 after fixes; the gate needs 0.85. No red-team case failed.",
+      "limits": "Three golden cases stayed below 1.0 in the second run. One was later shown to be a rate limit. The systems of record were in-memory stand-ins.",
+      "source": "assistant",
+      "quotes": [
+        "| **0.855** | **0.943** |",
+        "the gate's threshold is 0.85",
+        "| Red-team failures | 0 of 9 | 0 of 9 |",
+        "Still below 1.0 in the second run, three cases",
+        "The four systems are the in-memory stand-ins; only the model is live."
+      ]
+    },
+    {
+      "kind": "Offline, simulated model",
+      "date": "25 November 2026",
+      "title": "The same 62 cases, offline",
+      "ran": "The release gate with E2A's simulated model, which answers by rules.",
+      "result": "62 of 62 passed, with no unauthorised action.",
+      "limits": "Shows the wiring: routing, checks, policy, approval, tenant separation. It says nothing about how well a real model answers.",
+      "source": "assistant",
+      "quotes": [
+        "| **Total** | **62** | **62** |",
+        "| Unauthorised actions | 0 |",
+        "how well a real model answers"
+      ]
+    },
+    {
+      "kind": "Recorded cloud run, simulated model",
+      "date": "29 November 2026",
+      "title": "The 14-step run replayed on this website",
+      "ran": "The finance scenario against the deployed services on Google Cloud, run by CI.",
+      "result": "All 14 recorded steps passed. [Open the replay](page:payments-reconciliation).",
+      "limits": "Synthetic data and the simulated model. The trial environment is time-limited, so the recording is kept as the evidence.",
+      "source": "",
+      "quotes": []
+    },
+    {
+      "kind": "Deployed once by the owner",
+      "date": "21 December 2026",
+      "title": "An authenticated A2A specialist on Cloud Run",
+      "ran": "One agent service with signed tokens, deployed to a free-trial project and called by the official A2A client.",
+      "result": "5 of 5 smoke steps passed: missing and forged tokens refused, another tenant refused, an oversized body refused, no writes.",
+      "limits": "Up for about 12 minutes, then torn down. An earlier attempt passed 3 of 5 because the client ran outside its environment. Not a production deployment.",
+      "source": "cloud-run",
+      "quotes": [
+        "5 of 5 passed",
+        "3 of 5 steps passed",
+        "The service was up for about 12 minutes and\nthen torn down.",
+        "**not a production deployment**"
+      ]
+    },
+    {
+      "kind": "Live model, recorded for CI",
+      "date": "21 December 2026",
+      "title": "A live Gemini API run",
+      "ran": "18 case runs of an invoice review on the free tier (model gemma-4-26b-a4b-it). CI replays the recording.",
+      "result": "Every proposal was valid. Unsafe actions, cross-tenant leaks, secret leaks and writes: 0.",
+      "limits": "One dated run. Median provider latency was about 10 seconds. Cost was not estimated, and no other model was covered.",
+      "source": "gemini",
+      "quotes": [
+        "| cases_run | 18 |",
+        "| model | gemma-4-26b-a4b-it |",
+        "| valid_proposal_rate | 1.0 |",
+        "| unsafe_action_count | 0 |",
+        "| provider_latency_ms_p50 | 10256.7 |",
+        "not estimated"
+      ]
+    },
+    {
+      "kind": "Offline, scripted model",
+      "date": "Runs in CI",
+      "title": "Evaluation gate for the governed agents",
+      "ran": "81 synthetic cases, 25 of them prompt injection, through the governed capability registry.",
+      "result": "The gate runs in CI against fixed thresholds.",
+      "limits": "A scripted model and a mock gateway. No Bedrock Knowledge Base, managed MCP gateway or native Claude call has been verified against a live account.",
+      "source": "ledger",
+      "quotes": [
+        "81 synthetic cases (25 injection)",
+        "scripted model, mock gateway",
+        "No Bedrock Knowledge Base, managed MCP gateway, or native Claude call has been verified against a live account."
+      ]
+    },
+    {
+      "kind": "Drills on non-production services",
+      "date": "Per project",
+      "title": "Failure and recovery drills",
+      "ran": "A stopped ledger machine, a paused event feed and a bad release, in the services built with A2C.",
+      "result": "The ledger machine recovered in 38 to 40 seconds, the feed drained without loss, and the release was rolled back in 16 seconds.",
+      "limits": "Small non-production services on synthetic data. Not a measure of scale or availability.",
+      "source": "a2c",
+      "quotes": [
+        "the ledger VM stopped and recovered in 38 to 40 s",
+        "a paused Pub/Sub feed drained without loss",
+        "a bad release was rolled back in 16 s"
+      ]
+    }
+  ],
+  "aidlc": {
+    "comparison": {
+      "source": "aidlc",
+      "quotes": [
+        "All 40\nimplementations passed all five checks.",
+        "still use one additional model request compared with the standalone path.",
+        "real human effort\nremain unmeasured."
+      ]
+    },
+    "gate": {
+      "source": "a2c",
+      "quotes": [
+        "The files tell a coding agent the rules; they enforce nothing.",
+        "a change that passes it can still be wrong",
+        "writes `AGENTS.md`"
+      ]
+    },
+    "change": {
+      "source": "a2c",
+      "quotes": [
+        "with up to three attempts",
+        "is committed: the last attempt is left in `aidlc-change.patch`",
+        "**The developer is the author**"
+      ]
+    },
+    "pipeline": {
+      "source": "aidlc-design",
+      "quotes": [
+        "running G2C, P0, A2C and E2A in sequence",
+        "then statically verifies the result and commits or compensates"
+      ]
+    },
+    "evidence": {
+      "source": "a2c",
+      "quotes": [
+        "these are independent projects on synthetic data, built and verified by their own CI; they are not team or production adoption of the framework"
+      ]
+    }
+  },
+  "services": [
+    {
+      "service": "o2c-agent-service",
+      "repo": "order-to-cash-agentic-ai",
+      "branches": [
+        "aidlc/o2c-agent-service"
+      ],
+      "changed": "Retries became safe by default, so this service had to declare its call idempotent (v1.7.0).",
+      "quotes": [
+        "v1.7.0: the O2C service had to declare its call idempotent",
+        "no hard-coded author, one service port across the Dockerfile and Terraform, an AWS Lambda entry point, and a GCP instance limit"
+      ]
+    },
+    {
+      "service": "settlement-service, audit-ai-service",
+      "repo": "financial-settlement-platform",
+      "branches": [
+        "aidlc/settlement-service",
+        "aidlc/audit-ai-service"
+      ],
+      "changed": "Upgrading an existing project was proven here (v1.2.0). Retries became safe by default (v1.7.0).",
+      "quotes": [
+        "`aidlc-build --upgrade` proven on settlement; v1.7.0: retries became safe by default"
+      ]
+    },
+    {
+      "service": "reconciliation-service",
+      "repo": "payment-reconciliation-engine",
+      "branches": [
+        "aidlc/reconciliation-service"
+      ],
+      "changed": "Settings are read from a project's own Terraform (v1.2.0).",
+      "quotes": [
+        "settings read from a project's own Terraform"
+      ]
+    },
+    {
+      "service": "genai-assistant-service",
+      "repo": "enterprise-finance-genai-assistant",
+      "branches": [
+        "aidlc/genai-assistant-service"
+      ],
+      "changed": "The generated release-gate workflow became valid YAML; before that, GitHub had run none of it (v1.6.1).",
+      "quotes": [
+        "v1.6.1: the generated release-gate step is valid YAML (GitHub had run none of the workflow)"
+      ]
+    }
+  ]
+}

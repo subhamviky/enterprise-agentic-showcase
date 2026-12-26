@@ -21,17 +21,19 @@ def text_of(page) -> str:
 def test_menu_matches_the_app():
     """Same groups, same order, same addresses, same titles, same forwards."""
     app = (ROOT / "app.py").read_text(encoding="utf-8")
-    for page in PAGES:
+    from_app = [p for p in PAGES if p.view]
+    assert {p.group for p in PAGES if not p.view} == {"Architecture and Evidence"}            # the group the app never had
+    for page in from_app:
         assert f"views/{page.view}.py" in app
         assert page.title in app and page.group in GROUPS
         for address in (page.slug, *page.old):
             assert not address or f'"{address}"' in app, address
     views = {p.stem for p in (ROOT / "showcase" / "views").glob("*.py")} - {"__init__"}
-    assert views == {p.view for p in PAGES}
+    assert views == {p.view for p in from_app}
     files = dict(re.findall(r'(\w+) = st\.Page\("showcase/views/(\w+)\.py"', app))
     menu = {group: [files[name] for name in re.findall(r"\w+", names.partition(", *[")[0])]
             for group, names in re.findall(r'^    "(\w+)": \[(.+)\],$', app, re.M)}
-    assert menu == {group: [p.view for p in PAGES if p.group == group] for group in GROUPS}
+    assert menu == {group: [p.view for p in PAGES if p.group == group] for group in GROUPS[:-1]}
 
 
 def test_inventory_covers_every_page_parameter_and_recording():
@@ -162,7 +164,7 @@ def drawn(name: str) -> str:
     return text + re.sub(r'"\s*\n\s*f?"', "", after_edits)
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.slug or "overview")
+@pytest.mark.parametrize("page", [p for p in PAGES if p.view], ids=lambda p: p.slug or "overview")
 def test_nothing_the_app_says_is_lost(page):
     import ast
     files = [f"views/{page.view}.py"] + (["command_form.py"] if page.view == "request_builder" else [])
@@ -239,3 +241,35 @@ def test_a_busy_server_is_asked_again(monkeypatch):
     with pytest.raises(HTTPError):
         build.download("u", waits=(0, 0, 0))
     assert not answers
+
+
+def test_the_reading_guide_shows_every_path_and_document_of_the_guide_in_docs():
+    from html import unescape
+    from tools.website import guide
+    page = unescape(text_of(BY_SLUG["reading-guide"]))
+    text = guide.section("Start here: choose a reading path") + guide.section("Source-of-truth documentation")
+    paths = [r for r in guide.rows(guide.section("Start here: choose a reading path")) if " → " in r[1]]
+    assert len(paths) == 8 and all(name in page for name, _ in paths)
+    for line in (line for line in text.splitlines() if line.startswith("|")):
+        for label, target in re.findall(r"\[([^\]]+)\]\((https://[^)]+)\)", line):
+            if not guide.SHOWCASE.match(target):
+                assert f'href="{target}"' in page, label
+    assert "streamlit" not in page.lower()                                   # links to the showcase open this website
+    for address in ("https://x-1.streamlit.app/finance-assistant?tab=adaptive",
+                    "https://subhamviky.github.io/enterprise-agentic-showcase/finance-assistant/?tab=adaptive"):
+        assert guide.html(f"[a]({address})") == '<a href="./finance-assistant/?tab=adaptive">a</a>'
+    with pytest.raises(KeyError):
+        guide.html("[a](https://x.streamlit.app/no-such-page)")
+
+
+def test_every_result_has_limits_and_a_source_that_can_be_checked():
+    from tools.verify_request_schema import evidence, pins, quotes
+    data = evidence()
+    for r in data["results"]:
+        assert all(r[k] for k in ("kind", "date", "title", "ran", "result", "limits")), r["title"]
+        assert bool(r["source"]) == bool(r["quotes"]) and (r["source"] or "](page:" in r["result"])
+    assert {source for source, _ in quotes(data)} == set(data["sources"])
+    for s in data["sources"].values():
+        assert re.fullmatch(r"[0-9a-f]{40}", s["commit"]) and (s["repo"], s["commit"]) in pins()
+    steps = json.loads((ROOT / "data/recordings/cloud_scenario.json").read_text(encoding="utf-8"))["steps"]
+    assert any(f"All {len(steps)} recorded steps" in r["result"] for r in data["results"])

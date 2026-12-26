@@ -17,6 +17,8 @@ python -m http.server -d build/site                 # http://localhost:8000
 | Colours, spacing, fonts | the first lines of `web/assets/css/showcase.css` |
 | One page's cards, tables or replay | its module in `tools/website/`: `docs_page`, `assistant`, `patterns`, `providers_page`, `studio`; `components.py` for the rest |
 | A building block: table, card, diagram, choice list | `tools/website/parts.py` |
+| Reading paths and the table of design documents | `docs/PORTFOLIO_ARCHITECTURE_AND_NAVIGATION.md`; the Reading guide page reads it |
+| A result, its limits and its source | `data/website/evidence.json`; the quotes must stand in the source at its commit |
 | An interactive tool: its fields, checks and results | its module in `showcase/tools/`; the controls it draws are in `html.py` there |
 | What the statement table works out | `showcase/matching.py`, called through `showcase/browser_api.py` |
 
