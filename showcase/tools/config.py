@@ -145,7 +145,7 @@ def _settings(state: dict, settings: dict, where: str, placeholders: bool, exclu
                 "${VAR} or ${VAR:-default}" if draft["env"] else "", error=wrong))
         add.append(h.bar(h.button(f"{'Change' if key in settings else 'Set'} {key}", f"{where}|set", main=True,
                                   off=ready is None)))
-    return "".join(html) + f'<div class="sc-inside"><h5>Add or change a setting</h5>{"".join(add)}</div>'
+    return "".join(html) + f'<div class="sc-inside"><h4>Add or change a setting</h4>{"".join(add)}</div>'
 
 
 # ---------------------------------------------------------------------------- the two forms

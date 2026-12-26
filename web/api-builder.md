@@ -12,4 +12,6 @@ Compose a request to one of the four finance services: order to cash, reconcilia
 
 {{ api_source }}
 
+## Compose a request
+
 {{ tool: api }}

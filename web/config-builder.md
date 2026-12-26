@@ -12,4 +12,6 @@ Compose an E2A profile, or the config dict a service passes in code. The keys, t
 
 {{ config_source }}
 
+## Compose a profile or a config
+
 {{ tool: config }}

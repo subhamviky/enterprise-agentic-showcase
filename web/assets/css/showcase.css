@@ -175,6 +175,11 @@
 @media(min-width:60rem){.sc-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .md-typeset code{overflow-wrap:anywhere}
 
+/* On a touch screen, long lines of code wrap: the theme makes them scroll by keyboard only where there is a mouse. */
+@media (hover:none){.md-typeset .highlight pre>code{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+.md-option:focus-visible+.md-header__button,.md-top:focus-visible{outline:3px solid var(--sc-orange);outline-offset:-4px;border-radius:.4rem}
+
 /* Interactive tools: the form beside its result, or above it on a phone (showcase/tools/html.py draws both) */
 .sc-builder{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr);margin:1.2rem 0}
 .sc-form,.sc-result{min-width:0}
@@ -209,7 +214,7 @@
 .md-typeset .sc-builder button.sc-main{background:var(--sc-strong);color:var(--sc-on-strong);border-color:var(--sc-strong)}
 .md-typeset .sc-builder button:disabled{background:var(--sc-card);color:var(--sc-grey);border-color:var(--sc-line);cursor:default}
 .md-typeset :is(.sc-part,.sc-inside){border:1px solid var(--sc-line);border-radius:var(--sc-radius);padding:.8rem;margin:0 0 1rem;min-width:0}
-.md-typeset :is(.sc-part>h4,.sc-inside>h5,.sc-part h5){margin:0 0 .6rem;font-size:.8rem;color:var(--sc-ink);text-transform:none}
+.md-typeset :is(.sc-part>h3,.sc-inside>:is(h3,h4,h5,h6),.sc-part h4){margin:0 0 .6rem;font-size:.8rem;color:var(--sc-ink);text-transform:none}
 .md-typeset .sc-inside{margin-left:.4rem;border-left:3px solid var(--sc-line)}
 .md-typeset .sc-fold{font-size:inherit;margin:0 0 1rem;background:none;border:1px solid var(--sc-line);border-radius:var(--sc-radius);box-shadow:none}
 .md-typeset .sc-fold>summary{font-size:.76rem}

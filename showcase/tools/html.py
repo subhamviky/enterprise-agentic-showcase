@@ -104,7 +104,7 @@ def fold(key: str, title: str, body: str, opened: bool = False) -> str:
 
 
 def box(title: str, body: str) -> str:
-    return f'<section class="sc-part"><h4>{escape(title)}</h4>{body}</section>'
+    return f'<section class="sc-part"><h3>{escape(title)}</h3>{body}</section>'
 
 
 def code(title: str, value: str, file: str = "", about: str = "") -> str:

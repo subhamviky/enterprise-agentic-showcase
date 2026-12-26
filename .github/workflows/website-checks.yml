@@ -1,0 +1,48 @@
+# Slower checks of the website, once a week: links to other websites, and the browser tests in Firefox and in WebKit,
+# the engine of Safari. They run on a pull request only when they themselves change. See docs/WEBSITE.md.
+name: website-checks
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/website-checks.yml, tools/check_links.py, "tests_browser/**", "web/assets/js/**"]
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/website/requirements.txt
+      - run: python -m tools.website.build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: build/site
+          retention-days: 3
+      - run: python tools/check_links.py
+
+  browsers:
+    needs: links
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    env:
+      BROWSER: ${{ matrix.browser }}
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: build/site
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
+      - run: node --test "tests_browser/*.test.mjs"

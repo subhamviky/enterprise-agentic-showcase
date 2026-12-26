@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import html
 import io
 import json
 import re
@@ -154,6 +155,28 @@ def fill_slots() -> None:
         file.write_text(filled, encoding="utf-8")
 
 
+def finish_pages() -> None:
+    """A preview for shared links on every page, and a "not found" page that helps."""
+    for page in PAGES:
+        file = SITE / page.slug / "index.html"
+        text = file.read_text(encoding="utf-8")
+        about = re.search(r'<meta name="description" content="([^"]*)">', text)[1]
+        address = re.search(r'<link rel="canonical" href="([^"]*)">', text)[1]
+        tags = {"og:type": "website", "og:site_name": "Enterprise Agentic Showcase", "og:title": html.escape(page.title),
+                "og:description": about, "og:url": address}
+        preview = "".join(f'<meta property="{k}" content="{v}">' for k, v in tags.items())
+        file.write_text(text.replace("</head>", preview + "</head>", 1), encoding="utf-8")
+    missing = SITE / "404.html"
+    text = missing.read_text(encoding="utf-8")
+    home = re.search(r'<a href="([^"]+)" title="Enterprise Agentic Showcase"', text)[1]
+    if "<h1>404 - Not found</h1>" not in text:
+        raise SystemExit("The theme's not-found page has changed; see finish_pages().")
+    missing.write_text(text.replace("<h1>404 - Not found</h1>", (
+        "<h1>This page is not here</h1><p>The address may be mistyped, or the page may have been renamed. Try the search "
+        f'above, the menu, or <a href="{home}#all-pages">the list of all pages</a>.</p><p><a href="{home}">Go to the '
+        "overview</a></p>")), encoding="utf-8")
+
+
 def write_redirects() -> None:
     for page in PAGES:
         for old in page.old:
@@ -180,6 +203,7 @@ def main() -> None:
     subprocess.check_call([shutil.which("zensical") or str(Path(sys.executable).with_name("zensical")),
                            "build", "-f", str(BUILD / "mkdocs.yml")])
     fill_slots()
+    finish_pages()
     write_redirects()
     print(f"Built {SITE.relative_to(ROOT)}")
 

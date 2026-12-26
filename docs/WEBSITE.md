@@ -42,10 +42,31 @@ only this website.
 showcase's own Python, run on the reader's device by [Pyodide](https://pyodide.org). It is downloaded only when a reader
 first changes something, from this website, and it calls no service. Nothing on the website is a live system.
 
+**Add a demo to the walkthroughs:** a recording is a file in `data/recordings/`, made by a real run and never edited by
+hand. Save the file, add it to `RECORDINGS` in `tools/website/evidence.py` with where it came from, and draw it in the page's
+module; `patterns.py` is the shortest example. Give the page the badge `replay`.
+
+**Rename or remove a page:** keep its old address in the page's `old` list in `pages.py`, so that links to it still work.
+
+**Update a version**
+
+| Version of | Where | Afterwards |
+|---|---|---|
+| The site generator (Zensical) | `tools/website/requirements.txt` | Build; it stops if a page it completes, such as "not found", has changed shape |
+| Python in the browser (Pyodide) | `PYODIDE` and its hash in `tools/website/build.py` | Run the browser tests |
+| Playwright | `site.yml` and `website-checks.yml`: the npm version, and the container image in the second | Keep the three equal |
+| A pinned commit of another repository | the data file that names it | `tools/verify_request_schema.py` compares the quotes and facts with the new commit |
+
+**If something breaks after a merge,** revert the pull request on GitHub: merging the revert publishes the earlier website.
+
 **Checks.** `python -m pytest -q tests` covers content, and fails if a sentence in the
 app is missing from its page on the website. `node --test "tests_browser/*.test.mjs"` opens the built website in Chromium:
-desktop and phone width, light and dark, keyboard, and with JavaScript switched off. A pull request runs both. Merging to
-`main` publishes.
+desktop and phone width, light and dark, keyboard, accessibility rules, and with JavaScript switched off. It needs
+`npm install --no-save playwright@1.63.0 axe-core@4.14.1`. A pull request runs both. Merging to `main` publishes.
+
+**Weekly checks.** `website-checks.yml` opens every link to another website and repeats the browser tests in Firefox and in
+WebKit, the engine of Safari. A red run means a link is gone or a browser behaves differently; it does not stop publishing.
+Start it by hand under Actions, or check the links yourself with `python tools/check_links.py` after a build.
 
 **Feedback** arrives as [GitHub issues](https://github.com/subhamviky/enterprise-agentic-showcase/issues), linked from
 every page. What has moved from the app is in [STATIC_SITE_INVENTORY.md](STATIC_SITE_INVENTORY.md).
