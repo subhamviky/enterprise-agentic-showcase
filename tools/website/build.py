@@ -1,0 +1,125 @@
+"""Build the static website into build/site.
+
+    pip install -r tools/website/requirements.txt
+    python -m tools.website.build            # then: python -m http.server -d build/site
+    python -m tools.website.build --pages    # only write the pages (no Zensical, no download); used by the tests
+
+1. Fills the {{ components }} in web/*.md from showcase/content.py and data/.
+2. Packs the Python modules the interactive pages run, and the pinned Pyodide runtime that runs them.
+3. Writes the menu from tools/website/pages.py and runs Zensical.
+4. Adds a forwarding page for every older address.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import io
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+from tools.website.components import COMPONENTS
+from tools.website.pages import GROUPS, PAGES, link
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB = ROOT / "web"
+BUILD = ROOT / "build"
+OUT = BUILD / "web"
+SITE = BUILD / "site"
+
+# The Python runtime for browsers, served from this site: no third party sees a visitor.
+PYODIDE = "314.0.8"
+PYODIDE_INTEGRITY = "sha512-74Wq1kXOC+CCEzAfxuRAO701nAcCMLjf8NrwvWpu8S41dVMXwXmLQ05dYB+F4e46AdnGo0oq7YHSVUpHsoarLQ=="
+PYODIDE_FILES = ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
+MODULES = ("__init__.py", "browser_api.py", "matching.py")          # from showcase/, and what they import
+
+PLACEHOLDER = re.compile(r"^\{\{ *(\w+)(?:: *(.*?))? *\}\}$", re.M)
+
+
+def render(page) -> str:
+    """One page's Markdown with its components filled in."""
+    source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
+    text = source.rstrip() + "\n\n{{ page_end }}\n"
+    text = PLACEHOLDER.sub(lambda m: COMPONENTS[m[1]](m[2] or ""), text)
+    text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], m[2] or '')})", text)
+    scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))
+    return text + scripts + "\n"
+
+
+def write_pages() -> None:
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(WEB / "assets", OUT / "assets")
+    for page in PAGES:
+        if page.ready:
+            (OUT / f"{page.slug or 'index'}.md").write_text(render(page), encoding="utf-8")
+    nav = ["nav:"]
+    for group in GROUPS:
+        nav.append(f"  - {group}:")
+        for page in (p for p in PAGES if p.group == group):
+            target = f"{page.slug or 'index'}.md" if page.ready else link(page.slug)
+            nav.append(f'      - "{page.title}": {target}')
+    config = (WEB / "mkdocs.yml").read_text(encoding="utf-8")
+    (BUILD / "mkdocs.yml").write_text(config + "\n".join(nav) + "\n", encoding="utf-8")
+
+
+def write_modules() -> None:
+    """The showcase modules as one zip, the same bytes for the same sources."""
+    target = OUT / "assets" / "py" / "showcase.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in MODULES:
+            info = zipfile.ZipInfo(f"showcase/{name}", (2026, 1, 1, 0, 0, 0))
+            archive.writestr(info, (ROOT / "showcase" / name).read_bytes())
+
+
+def fetch_runtime() -> None:
+    cached = BUILD / f"pyodide-{PYODIDE}.tgz"
+    if not cached.exists():
+        url = f"https://registry.npmjs.org/pyodide/-/pyodide-{PYODIDE}.tgz"
+        with urllib.request.urlopen(url, timeout=120) as response:
+            cached.write_bytes(response.read())
+    data = cached.read_bytes()
+    if "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode() != PYODIDE_INTEGRITY:
+        cached.unlink()
+        raise SystemExit("The Pyodide download does not match its pinned hash.")
+    target = OUT / "assets" / "pyodide"
+    target.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        for name in PYODIDE_FILES:
+            (target / name).write_bytes(archive.extractfile(f"package/{name}").read())
+
+
+def write_redirects() -> None:
+    for page in PAGES:
+        for old in page.old:
+            target = link(page.slug, base="../")
+            folder = SITE / old
+            folder.mkdir(exist_ok=True)
+            (folder / "index.html").write_text(
+                f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{page.title}</title>'
+                f'<meta name="robots" content="noindex"><link rel="canonical" href="{target}">'
+                f"<script>location.replace({target!r}+location.search+location.hash)</script>"
+                f'<p>This page is now <a href="{target}">{page.title}</a>.</p></html>\n', encoding="utf-8")
+
+
+def main() -> None:
+    BUILD.mkdir(exist_ok=True)
+    write_pages()
+    if "--pages" in sys.argv:
+        return
+    write_modules()
+    fetch_runtime()
+    shutil.rmtree(SITE, ignore_errors=True)
+    subprocess.check_call([shutil.which("zensical") or str(Path(sys.executable).with_name("zensical")),
+                           "build", "-f", str(BUILD / "mkdocs.yml")])
+    write_redirects()
+    print(f"Built {SITE.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
