@@ -9,6 +9,12 @@ description: What was run, what it showed, and what it does not show.
 
 What was run, what it showed, and what it does not show. All data is synthetic, and every result links to the record it comes from.
 
+## Four levels of evidence
+
+{{ levels }}
+
+A second label on each page says what kind of page it is: Explore (static content), Replay (recorded output), Runs in your browser, or Live (runs on your machine).
+
 ## Results
 
 {{ results }}

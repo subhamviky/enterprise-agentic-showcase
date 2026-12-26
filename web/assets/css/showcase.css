@@ -17,15 +17,12 @@
 .md-typeset :is(.sc-hero,.sc-tool,.sc-replay) :is(button,a):focus-visible,.md-typeset .sc-tool input:focus-visible{outline:3px solid var(--sc-orange);outline-offset:2px}
 
 /* Overview banner */
-.md-typeset .sc-hero{background:#0b4f55;color:#fff;border-radius:var(--sc-radius);padding:clamp(1.2rem,4vw,2.4rem);margin-bottom:1.4rem}
+.md-typeset .sc-hero{background:#0b4f55;color:#fff;border-radius:var(--sc-radius);padding:clamp(1rem,3vw,1.6rem);margin-bottom:1.4rem}
 .md-typeset .sc-hero h1{color:#fff;font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:750;line-height:1.1;letter-spacing:-.01em}
-.md-typeset .sc-lead{font-size:clamp(.9rem,2.2vw,1.05rem);line-height:1.5;max-width:34rem;margin:.8rem 0 1.2rem}
-.sc-actions{display:flex;flex-wrap:wrap;gap:.6rem}
-.md-typeset .sc-actions :is(a,button){font:inherit;font-size:.8rem;font-weight:650;padding:.6rem 1rem;border-radius:var(--sc-radius);border:1px solid #fff;color:#fff;background:none;cursor:pointer}
-.md-typeset .sc-actions button{background:#fff;color:#0b4f55}
-.md-typeset .sc-actions a:hover{background:#ffffff22}
-[dir] .md-typeset :is(ul,ol).sc-facts{display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid #ffffff55}
-.md-typeset .sc-facts li{font-size:.75rem}
+.md-typeset .sc-hero p{margin:.6rem 0 0}
+.md-typeset .sc-hero .sc-lead{font-size:clamp(.9rem,2.2vw,1.05rem);line-height:1.5;max-width:34rem;margin:.6rem 0 0}
+[dir] .md-typeset :is(ul,ol).sc-facts{display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin:1rem 0 1.4rem}
+[dir] .md-typeset .sc-facts li{margin:0;font-size:.75rem}
 .sc-facts strong{display:block;font-size:1.5rem;line-height:1.1}
 .md-typeset .sc-about p{margin:.5rem 0}
 
@@ -43,6 +40,7 @@
 .md-typeset .sc-index h3{font-size:.85rem}
 [dir] .md-typeset .sc-index ul li{font-size:.76rem;margin:.35rem 0}
 @media(min-width:46rem){.sc-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:46rem){.sc-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:46rem){.md-typeset .sc-paths .sc-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr);gap:1.6rem}}
 .md-typeset .sc-paths p+ul,.md-typeset .sc-paths h3+p{margin-top:.6rem}
 
@@ -53,6 +51,13 @@
 .sc-b-live,.sc-pass,.sc-k-change{--c:var(--sc-green)}.sc-b-browser{--c:var(--sc-violet)}
 .sc-k-refused{--c:var(--sc-red)}.sc-k-same{--c:var(--sc-grey)}
 .sc-origin{color:var(--sc-grey)}
+
+.sc-level{display:inline-block;font-size:.72rem;font-weight:700;border-radius:var(--sc-radius);padding:.15rem .6rem;border:2px solid var(--c);color:var(--c)}
+.sc-l-design{--c:var(--sc-blue);border-style:dashed}.sc-l-tested{--c:var(--sc-violet)}.sc-l-recorded{--c:var(--sc-green)}.sc-l-production{--c:var(--sc-grey);border-style:dotted}
+.md-typeset .sc-proof{font-size:.76rem;margin:0 0 .8rem}
+[dir] .md-typeset .sc-levels{list-style:none;margin:1rem 0;padding:0;display:grid;gap:var(--sc-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+[dir] .md-typeset .sc-levels li{margin:0;font-size:.74rem}
+.md-typeset .sc-levels p{margin:.5rem 0 0}
 
 /* Tables: rows become labelled blocks on phones, so nothing scrolls sideways */
 .md-typeset table.sc-table{width:100%;border-collapse:collapse;font-size:.74rem;margin:1rem 0}

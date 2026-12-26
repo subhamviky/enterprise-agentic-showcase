@@ -46,7 +46,7 @@
   },
   "results": [
     {
-      "kind": "Live model, deployed services",
+      "level": "recorded", "with": "live model", "kind": "Live model, deployed services",
       "date": "25 and 26 November 2026",
       "title": "The assistant's scenario on Google Cloud",
       "ran": "The 13-step finance scenario against five services on Cloud Run, with the assistant on gemini-3.5-flash-lite.",
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "kind": "Live model, stand-in services",
+      "level": "recorded", "with": "live model", "kind": "Live model, stand-in services",
       "date": "25 and 26 November 2026",
       "title": "62 evaluation cases with a live model",
       "ran": "53 golden and 9 red-team cases through the assistant's release gate, with only the model live.",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "kind": "Offline, simulated model",
+      "level": "tested", "with": "simulated model", "kind": "Offline, simulated model",
       "date": "25 November 2026",
       "title": "The same 62 cases, offline",
       "ran": "The release gate with E2A's simulated model, which answers by rules.",
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "kind": "Recorded cloud run, simulated model",
+      "level": "recorded", "with": "simulated model", "kind": "Recorded cloud run, simulated model",
       "date": "29 November 2026",
       "title": "The 14-step run replayed on this website",
       "ran": "The finance scenario against the deployed services on Google Cloud, run by CI.",
@@ -101,7 +101,7 @@
       "quotes": []
     },
     {
-      "kind": "Deployed once by the owner",
+      "level": "recorded", "with": "temporary deployment", "kind": "Deployed once by the owner",
       "date": "21 December 2026",
       "title": "An authenticated A2A specialist on Cloud Run",
       "ran": "One agent service with signed tokens, deployed to a free-trial project and called by the official A2A client.",
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "kind": "Live model, recorded for CI",
+      "level": "recorded", "with": "live model", "kind": "Live model, recorded for CI",
       "date": "21 December 2026",
       "title": "A live Gemini API run",
       "ran": "18 case runs of an invoice review on the free tier (model gemma-4-26b-a4b-it). CI replays the recording.",
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "kind": "Offline, scripted model",
+      "level": "tested", "with": "scripted model", "kind": "Offline, scripted model",
       "date": "Runs in CI",
       "title": "Evaluation gate for the governed agents",
       "ran": "81 synthetic cases, 25 of them prompt injection, through the governed capability registry.",
@@ -147,7 +147,7 @@
       ]
     },
     {
-      "kind": "Drills on non-production services",
+      "level": "recorded", "with": "non-production drills", "kind": "Drills on non-production services",
       "date": "Per project",
       "title": "Failure and recovery drills",
       "ran": "A stopped ledger machine, a paused event feed and a bad release, in the services built with A2C.",
