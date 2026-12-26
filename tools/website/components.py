@@ -11,7 +11,7 @@ from html import escape
 from pathlib import Path
 
 from showcase import browser_api, content, matching
-from tools.website import assistant, builders, docs_page, pages, patterns, providers_page, studio
+from tools.website import assistant, builders, docs_page, evidence, guide, pages, patterns, providers_page, studio
 from tools.website.parts import ROOT, bullets, card, cards, figure, flow, inline, load, page_link, table
 
 RECORDINGS = ROOT / "data" / "recordings"
@@ -101,6 +101,9 @@ ABOUT = {
     "finance-assistant": ": what it does and refuses",
     "guardrails": ": why it can be trusted",
     "managed-providers": ": offerings per kind of AI call, and the models × clouds matrix",
+    "reading-guide": ": paths by role and by time, and every design document",
+    "evidence": ": what ran, what it showed and what it does not show",
+    "ai-assisted-sdlc": ": how the finance services were built and are changed",
     "capability-algorithms": ": business questions answered live",
 }
 
@@ -109,7 +112,7 @@ def page_index(arg: str) -> str:
     """Every page by menu group, for readers who want the whole list."""
     out = []
     for group in pages.GROUPS:
-        items = "".join(f"<li>{page_link(p.view, p.title)}{ABOUT.get(p.slug, '')}</li>" for p in pages.PAGES
+        items = "".join(f'<li><a href="{pages.link(p.slug)}">{escape(p.title)}</a>{ABOUT.get(p.slug, "")}</li>' for p in pages.PAGES
                         if p.group == group and p.slug)
         out.append(f"<section><h3>{group}</h3><ul>{items}</ul></section>")
     return f'<div class="sc-index">{"".join(out)}</div>'
@@ -236,5 +239,5 @@ LAYOUT = ("tabs", "tab", "endtab", "endtabs")
 COMPONENTS = {f.__name__: f for f in (
     badge, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
     money_flow, replay, reconcile, tabs, tab, endtab, endtabs)}
-for module in (docs_page, assistant, builders, patterns, providers_page, studio):
+for module in (docs_page, assistant, builders, evidence, guide, patterns, providers_page, studio):
     COMPONENTS |= module.COMPONENTS

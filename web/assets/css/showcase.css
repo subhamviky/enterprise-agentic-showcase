@@ -239,3 +239,16 @@
 .md-typeset .sc-asks button[aria-pressed=true]{background:var(--sc-strong);color:var(--sc-on-strong);border-color:var(--sc-strong)}
 @media(max-width:43.99rem){.sc-asks{flex-direction:column}}
 html:not(.js) :is(.sc-asks,.sc-bar,.sc-take button){display:none}
+
+/* Reading guide: numbered paths and the layer stack */
+[dir] .md-typeset .sc-cards ol.sc-path{list-style:decimal;padding-left:1.3rem;margin:.4rem 0}
+[dir] .md-typeset .sc-cards ol.sc-path li{list-style:decimal}
+.md-typeset .sc-path li{margin:.3rem 0}
+[dir] .md-typeset .sc-layers{list-style:none;margin:1.2rem 0;padding:0}
+[dir] .md-typeset .sc-layers>li{margin:0;padding:.8rem 1rem;border:1px solid var(--sc-line);border-left:5px solid var(--sc-strong);background:var(--sc-card)}
+.sc-layers>li+li{border-top:0}
+.sc-layers>li:first-child{border-left-color:var(--sc-orange)}
+.sc-layers>li:last-child{border-style:dashed;border-left-style:solid}
+.md-typeset .sc-layers p{margin:.2rem 0 .4rem;font-size:.78rem}
+[dir] .md-typeset .sc-layers .sc-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0}
+[dir] .md-typeset .sc-layers .sc-chips li{font-size:.68rem;border:1px solid var(--sc-line);border-radius:1rem;padding:.05rem .6rem;margin:0}

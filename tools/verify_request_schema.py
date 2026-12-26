@@ -6,7 +6,7 @@
 Each data/<builder>/source.json names a repository, a commit and a path; the API builder's
 data/api_builder/source.json names one per finance service, with several files each. The pages'
 pinned file sets (data/providers/, data/algorithms/) name one repository and commit with several
-files each. Every pinned repository needs a git checkout that holds the commit (CI fetches it).
+files each. data/website/evidence.json names files and the words quoted from them. Every pinned repository needs a git checkout that holds the commit (CI fetches it).
 """
 from __future__ import annotations
 
@@ -30,7 +30,35 @@ def pins() -> list[tuple[str, str]]:
             json.loads((ROOT / "data" / f / "source.json").read_text(encoding="utf-8"))["commit"]) for f in BUILDERS]
     out += [(s["repo"], s["commit"]) for s in _api_pins()]
     out += [(_file_set(f)["repo"], _file_set(f)["commit"]) for f in FILE_SETS]
+    out += [(s["repo"], s["commit"]) for s in evidence()["sources"].values()]
     return list(dict.fromkeys(out))
+
+
+def evidence() -> dict:
+    return json.loads((ROOT / "data" / "website" / "evidence.json").read_text(encoding="utf-8"))
+
+
+def quotes(data: dict) -> list[tuple[str, str]]:
+    """(source, words) for every quote the website's evidence rests on."""
+    entries = [*data["results"], *data["aidlc"].values(), *({**s, "source": "a2c"} for s in data["services"])]
+    return [(e["source"], q) for e in entries for q in e["quotes"]]
+
+
+def _check_quotes(checkouts: dict) -> int:
+    data, failed = evidence(), 0
+    for name, s in data["sources"].items():
+        wanted = [q for source, q in quotes(data) if source == name]
+        if s["repo"] not in checkouts:
+            print(f"evidence/{name}: no checkout given for {s['repo']}")
+            failed += 1
+            continue
+        text = subprocess.run(["git", "-C", checkouts[s["repo"]], "show", f"{s['commit']}:{s['path']}"],
+                              capture_output=True, check=True).stdout.decode("utf-8")
+        for q in (q for q in wanted if q not in text):
+            print(f"evidence/{name}: not in {s['repo']}@{s['commit'][:7]}:{s['path']}: {q!r}")
+            failed += 1
+        print(f"evidence/{name}: {len(wanted)} quotes checked")
+    return failed
 
 
 def _file_set(folder: str) -> dict:
@@ -89,7 +117,7 @@ def main(args: list[str]) -> int:
             print(repo, commit)
         return 0
     checkouts = dict(a.split("=", 1) for a in args)
-    failed = _check_api(checkouts) + _check_file_sets(checkouts)
+    failed = _check_api(checkouts) + _check_file_sets(checkouts) + _check_quotes(checkouts)
     for folder, name in BUILDERS.items():
         data = ROOT / "data" / folder
         pin = json.loads((data / "source.json").read_text(encoding="utf-8"))

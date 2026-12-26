@@ -10,13 +10,14 @@ const {chromium} = createRequire(import.meta.url)('playwright');
 const SITE = new URL('../build/site/', import.meta.url), BASE = '/enterprise-agentic-showcase/';
 const TYPES = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', wasm: 'application/wasm', json: 'application/json'};
 const PAGES = ['', 'docs/', 'run-locally/', 'payments-reconciliation/', 'finance-assistant/', 'agent-patterns/', 'guardrails/',
-  'framework-studio/', 'managed-providers/', 'capability-algorithms/', 'request-builder/', 'config-builder/', 'api-builder/'];
+  'framework-studio/', 'managed-providers/', 'capability-algorithms/', 'request-builder/', 'config-builder/', 'api-builder/',
+  'reading-guide/', 'evidence/', 'ai-assisted-sdlc/'];
 // The choices that change what a page shows.
 const VIEWS = ['finance-assistant/?step=approve', 'finance-assistant/?turn=4', 'finance-assistant/?task=9', 'agent-patterns/?step=13',
   'framework-studio/?view=capabilities', 'framework-studio/?pattern=adaptive', 'framework-studio/?view=build',
   'managed-providers/?profile=google_vertex', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide',
   'capability-algorithms/?view=structures', 'capability-algorithms/?question=route', 'request-builder/?command=change-pr',
-  'config-builder/?preset=config-scoped', 'api-builder/?service=settlement'];
+  'config-builder/?preset=config-scoped', 'api-builder/?service=settlement', 'reading-guide/?role=platform-architect'];
 let server, browser, root;
 
 before(async () => {

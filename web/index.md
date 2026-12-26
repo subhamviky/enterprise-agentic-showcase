@@ -9,7 +9,7 @@ description: Four finance services, the frameworks under them and a governed AI 
 
 ## Start here
 
-**Choose a path by role.** All three start from the same enterprise platform experience. Pick one, or read on for the whole picture.
+**Choose a path by role.** All three start from the same enterprise platform experience. Pick one, or read on for the whole picture. The [reading guide](page:reading-guide) continues each path into the design documents.
 
 {{ role_paths }}
 
@@ -45,7 +45,7 @@ An enterprise logistics-finance process, in generic terms, and where each stage 
 
 {{ journey }}
 
-[Read the architecture journey (4 documents)](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/README.md)
+[Read the architecture journey (6 documents)](https://github.com/subhamviky/e2a-framework/blob/main/docs/architecture-journey/README.md)
 
 ## All pages
 

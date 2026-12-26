@@ -64,7 +64,7 @@ st.write("An enterprise logistics-finance process, in generic terms, and where e
          "platform. Freight execution, for one, is not built here.")
 st.dataframe(pd.DataFrame(JOURNEY, columns=["Stage", "Principle", "Where it is exercised", "Status here"]),
              hide_index=True, width="stretch")
-st.link_button("Read the architecture journey (4 documents)",
+st.link_button("Read the architecture journey (6 documents)",
                f"{GH}/e2a-framework/blob/main/docs/architecture-journey/README.md")
 st.subheader("Where to go next")
 st.markdown("**By page**")
