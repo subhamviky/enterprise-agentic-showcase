@@ -19,12 +19,14 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
 
-from tools.website.components import COMPONENTS
+from tools.website.components import COMPONENTS, LAYOUT
 from tools.website.pages import GROUPS, PAGES, link
+from tools.website.providers_page import figures
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
@@ -41,12 +43,18 @@ MODULES = ("__init__.py", "browser_api.py", "matching.py")          # from showc
 PLACEHOLDER = re.compile(r"^\{\{ *(\w+)(?:: *(.*?))? *\}\}$", re.M)
 
 
+def fill(match) -> str:
+    """One component. Its HTML is wrapped in one element, which is what Markdown keeps whole inside a tab."""
+    html = COMPONENTS[match[1]](match[2] or "")
+    return html if match[1] in LAYOUT else f"<div>{html}</div>"
+
+
 def render(page) -> str:
     """One page's Markdown with its components filled in."""
     source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
     text = source.rstrip() + "\n\n{{ page_end }}\n"
-    text = PLACEHOLDER.sub(lambda m: COMPONENTS[m[1]](m[2] or ""), text)
-    text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], m[2] or '')})", text)
+    text = PLACEHOLDER.sub(fill, text)
+    text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], (m[2] or '').replace('&', '&amp;'))})", text)
     scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))
     return text + scripts + "\n"
 
@@ -77,12 +85,24 @@ def write_modules() -> None:
             archive.writestr(info, (ROOT / "showcase" / name).read_bytes())
 
 
+def download(url: str, waits=(2, 5, 15, 30)) -> bytes:
+    """A file from the internet, asking again after each wait when the server is busy or the connection drops."""
+    for wait in (*waits, None):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except OSError as error:                      # includes HTTPError and timeouts
+            if wait is None or getattr(error, "code", 500) in (401, 403, 404):
+                raise
+            print(f"{error}: {url}; trying again in {wait} s")
+            time.sleep(wait)
+
+
 def fetch_runtime() -> None:
     cached = BUILD / f"pyodide-{PYODIDE}.tgz"
     if not cached.exists():
         url = f"https://registry.npmjs.org/pyodide/-/pyodide-{PYODIDE}.tgz"
-        with urllib.request.urlopen(url, timeout=120) as response:
-            cached.write_bytes(response.read())
+        cached.write_bytes(download(url))
     data = cached.read_bytes()
     if "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode() != PYODIDE_INTEGRITY:
         cached.unlink()
@@ -92,6 +112,19 @@ def fetch_runtime() -> None:
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         for name in PYODIDE_FILES:
             (target / name).write_bytes(archive.extractfile(f"package/{name}").read())
+
+
+def fetch_figures() -> None:
+    """The provider design figures, copied from their pinned commit so that readers contact only this website."""
+    cached = BUILD / "figures"
+    cached.mkdir(exist_ok=True)
+    for name, url in figures().items():
+        file = cached / f"{url.split('/')[5][:12]}-{name}"
+        if not file.exists():
+            file.write_bytes(download(url))
+        target = OUT / "assets" / "figures" / name
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(file, target)
 
 
 def write_redirects() -> None:
@@ -114,6 +147,7 @@ def main() -> None:
         return
     write_modules()
     fetch_runtime()
+    fetch_figures()
     shutil.rmtree(SITE, ignore_errors=True)
     subprocess.check_call([shutil.which("zensical") or str(Path(sys.executable).with_name("zensical")),
                            "build", "-f", str(BUILD / "mkdocs.yml")])

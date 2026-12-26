@@ -9,7 +9,12 @@ import {createRequire} from 'node:module';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const SITE = new URL('../build/site/', import.meta.url), BASE = '/enterprise-agentic-showcase/';
 const TYPES = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', wasm: 'application/wasm', json: 'application/json'};
-const PAGES = ['', 'payments-reconciliation/'];
+const PAGES = ['', 'docs/', 'run-locally/', 'payments-reconciliation/', 'finance-assistant/', 'agent-patterns/', 'guardrails/',
+  'framework-studio/', 'managed-providers/'];
+// The choices that change what a page shows.
+const VIEWS = ['finance-assistant/?step=approve', 'finance-assistant/?turn=4', 'finance-assistant/?task=9', 'agent-patterns/?step=13',
+  'framework-studio/?view=capabilities', 'framework-studio/?pattern=adaptive', 'framework-studio/?view=build',
+  'managed-providers/?profile=google_vertex', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide'];
 let server, browser, root;
 
 before(async () => {
@@ -61,7 +66,7 @@ for (const [name, options] of Object.entries({
 }
 
 test('text is readable against its background', async () => {
-  for (const colorScheme of ['light', 'dark']) for (const path of PAGES) {
+  for (const colorScheme of ['light', 'dark']) for (const path of [...PAGES, ...VIEWS]) {
     const {page, close} = await open(path, {colorScheme});
     const low = await page.evaluate(() => {
       const canvas = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true});
@@ -71,7 +76,7 @@ test('text is readable against its background', async () => {
       const bg = e => { const c = parse(getComputedStyle(e).backgroundColor); return c[3] === 1 || !e.parentElement ? (c[3] ? c : [255, 255, 255, 1]) : over(c, bg(e.parentElement)); };
       const out = [];
       for (const e of document.querySelectorAll('.md-content [class*=sc-], .md-content [class*=sc-] *')) {
-        if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || e.closest('svg, :disabled')) continue;
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || e.closest('svg, :disabled, .headerlink')) continue;
         const back = bg(e), a = lum(over(parse(getComputedStyle(e).color), back)), b = lum(back);
         const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
         if (ratio < 4.5) out.push(`${e.tagName}.${e.className} "${e.textContent.slice(0, 30)}" ${ratio.toFixed(1)}`);
@@ -164,5 +169,79 @@ test('a failed runtime download says so and leaves the results in place', async 
   await page.fill('#rc-limit', '5');
   await page.getByText('could not start').waitFor();
   assert.ok((await page.locator('.sc-outcome').first().innerText()).length > 0);
+  await close();
+});
+
+const visible = page => page.locator('.sc-panel:visible').evaluateAll(all => all.map(p => p.id));
+
+test('links open the right tab and choice, and Back returns to the one before', async () => {
+  for (const [path, expected] of [
+    ['finance-assistant/', ['tab-ask', 'case-investigate']],
+    ['finance-assistant/?tab=approval', ['tab-approval', 'step-propose']],
+    ['finance-assistant/?tab=adaptive', ['tab-adaptive', 'turn-1']],
+    ['finance-assistant/?case=injection', ['tab-ask', 'case-injection']],
+    ['finance-assistant/?tab=nonsense', ['tab-ask', 'case-investigate']],
+    ['finance-assistant/#step-approve', ['tab-approval', 'step-approve']],
+    ['framework-studio/?pattern=adaptive', ['tab-patterns', 'pattern-adaptive']],
+    ['framework-studio/?q=Dispatcher', ['tab-capabilities']],
+    ['managed-providers/', ['tab-capability', 'tier-rag']],
+    ['managed-providers/?tier=mcp', ['tab-capability', 'tier-mcp']],
+    ['managed-providers/?profile=google_vertex', ['tab-provider', 'profile-google_vertex']],
+  ]) {
+    const {page, problems, close} = await open(path);
+    assert.deepEqual(await visible(page), expected, path);
+    assert.deepEqual(problems, []);
+    await close();
+  }
+  const {page, close} = await open('finance-assistant/?tab=approval&step=approve');
+  await page.getByRole('button', {name: 'Next step'}).locator('visible=true').click();
+  assert.match(page.url(), /tab=approval&step=approve-again$/);
+  await page.getByRole('tab', {name: 'Adaptive conversation'}).click();
+  assert.match(page.url(), /\?tab=adaptive$/);
+  await page.goBack();
+  assert.deepEqual(await visible(page), ['tab-approval', 'step-approve-again']);
+  await page.goBack();
+  assert.deepEqual(await visible(page), ['tab-approval', 'step-approve']);
+  await page.getByRole('tab', {name: '3 Second person approves'}).press('ArrowUp');
+  assert.deepEqual(await visible(page), ['tab-approval', 'step-self-approve']);
+  await close();
+});
+
+test('every choice fits a phone, and a long list becomes a menu', async () => {
+  const {page, close} = await open('', {viewport: {width: 360, height: 780}, hasTouch: true, isMobile: true});
+  for (const path of VIEWS) {
+    await page.goto(root + path);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+  }
+  await page.goto(root + 'agent-patterns/');
+  await page.getByLabel('Implementation step').locator('visible=true').selectOption({index: 7});
+  assert.deepEqual(await visible(page), ['step-8']);
+  await close();
+});
+
+test('the capability catalogue searches and filters', async () => {
+  const {page, close} = await open('framework-studio/?view=capabilities&q=Dispatcher');
+  const shown = () => page.locator('.sc-shown').textContent(), all = page.locator('.sc-entry:visible');
+  assert.equal(await shown(), 'Showing 1 of 24');
+  assert.equal(await all.first().getAttribute('open'), '');
+  await page.getByLabel('Search capabilities').fill('');
+  assert.equal(await shown(), 'Showing 24 of 24');
+  assert.doesNotMatch(page.url(), /q=/);
+  await page.locator('select[data-field=family]').selectOption('A2C');
+  assert.ok(await all.count() > 0 && await all.count() < 24);
+  await page.getByLabel('Search capabilities').fill('no such thing');
+  await page.getByText('No symbols match that search.').waitFor();
+  await close();
+});
+
+test('every tab and entry shows without JavaScript', async () => {
+  const {page, close} = await open('', {javaScriptEnabled: false, viewport: {width: 360, height: 780}});
+  for (const path of ['finance-assistant/', 'agent-patterns/', 'framework-studio/', 'managed-providers/']) {
+    await page.goto(root + path);
+    assert.equal(await page.locator('.sc-panel:visible').count(), await page.locator('.sc-panel').count(), path);
+    assert.ok(await page.locator('.sc-panel').count() > 3);
+    const box = await page.locator('main').boundingBox();
+    assert.ok(box.width <= 360, path);
+  }
   await close();
 });

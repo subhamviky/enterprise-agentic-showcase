@@ -11,9 +11,9 @@ from html import escape
 from pathlib import Path
 
 from showcase import browser_api, content, matching
-from tools.website import pages
+from tools.website import docs_page, assistant, pages, patterns, providers_page, studio
+from tools.website.parts import ROOT, bullets, card, cards, figure, flow, inline, load, page_link, table
 
-ROOT = Path(__file__).resolve().parents[2]
 RECORDINGS = ROOT / "data" / "recordings"
 BADGES = {
     "explore": "Explore · static",
@@ -23,40 +23,8 @@ BADGES = {
 }
 
 
-def _json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 def scenario() -> tuple[dict, dict]:
-    return _json(RECORDINGS / "cloud_scenario.json"), _json(ROOT / "data" / "website" / "cloud_scenario_steps.json")
-
-
-def inline(text: str) -> str:
-    """Bold, code and links from the short Markdown used in content.py."""
-    def anchor(match: re.Match) -> str:
-        label, target = match.groups()
-        if target.startswith("/"):
-            slug, _, query = target[1:].partition("?")
-            target = pages.link(slug, query)
-        return f'<a href="{target}">{label}</a>'
-    text = escape(text, quote=False)
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", anchor, text)
-    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-
-
-def _page_link(view_path: str, label: str, css: str = "") -> str:
-    page = pages.BY_VIEW[Path(view_path).stem]
-    note = "" if page.ready else ' <span class="sc-app">current app</span>'
-    attr = f' class="{css}"' if css else ""
-    return f'<a{attr} href="{pages.link(page.slug)}">{escape(label)}</a>{note}'
-
-
-def _table(headers, rows) -> str:
-    head = "".join(f"<th scope=\"col\">{escape(h)}</th>" for h in headers)
-    body = "".join("<tr>" + "".join(f'<td data-label="{escape(h)}">{escape(str(c))}</td>' for h, c in zip(headers, row))
-                   + "</tr>" for row in rows)
-    return f'<table class="sc-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+    return load(RECORDINGS / "cloud_scenario.json"), load(ROOT / "data" / "website" / "cloud_scenario_steps.json")
 
 
 # ---------------------------------------------------------------------------- every page
@@ -65,7 +33,7 @@ def badge(arg: str) -> str:
     mode, _, source = arg.partition(" ")
     line = f'<span class="sc-badge sc-b-{mode}">{BADGES[mode]}</span>'
     if source:
-        rec = _json(RECORDINGS / f"{source}.json")
+        rec = load(RECORDINGS / f"{source}.json")
         line += f' <span class="sc-origin">recorded {rec["recorded_at"]} · {escape(rec["source"])}</span>'
     return f'<p class="sc-evidence">{line}</p>'
 
@@ -105,37 +73,43 @@ def positioning(arg: str) -> str:
 
 
 def role_paths(arg: str) -> str:
-    cards = []
+    out = []
     for path in content.ROLE_PATHS:
-        more = "".join(f"<li>{_page_link(t, label)}</li>" for t, label in [path["also"], *path.get("more", [])])
-        cards.append(f'<article class="sc-card"><div><h3>{escape(path["role"])}</h3><p>{inline(path["why"])}</p></div>'
-                     f'<div><p>{_page_link(path["page"], path["label"], "sc-primary")}</p>'
-                     f"<ul>{more}</ul></div></article>")
-    return f'<div class="sc-cards sc-paths">{"".join(cards)}</div>'
+        more = "".join(f"<li>{page_link(t, label)}</li>" for t, label in [path["also"], *path.get("more", [])])
+        out.append(f'<article class="sc-card"><div><h3>{escape(path["role"])}</h3><p>{inline(path["why"])}</p></div>'
+                   f'<div><p>{page_link(path["page"], path["label"], "sc-primary")}</p>'
+                   f"<ul>{more}</ul></div></article>")
+    return f'<div class="sc-cards sc-paths">{"".join(out)}</div>'
 
 
 def services(arg: str) -> str:
-    cards = "".join(
-        f'<article class="sc-card"><h3>{escape(p["name"])}</h3><p class="sc-small">{escape(p["role"])}</p>'
-        f'<p>{escape(p["what"])}</p><ul class="sc-chips">{"".join(f"<li>{escape(s)}</li>" for s in p["shows"])}</ul>'
-        f'<p class="sc-go"><a href="{content.GH}/{p["name"]}">Source on GitHub</a></p></article>'
-        for p in content.PROJECTS)
-    return f'<div class="sc-cards sc-two">{cards}</div>'
+    return cards(
+        card(p["name"], f'<p>{escape(p["what"])}</p><ul class="sc-chips">{"".join(f"<li>{escape(i)}</li>" for i in p["shows"])}</ul>',
+             p["role"], f'<a href="{content.GH}/{p["name"]}">Source on GitHub</a>') for p in content.PROJECTS)
 
 
 def evidence_kinds(arg: str) -> str:
-    return _table(["Content", "What it is", "What it is not"], content.EVIDENCE_KINDS)
+    return table(["Content", "What it is", "What it is not"], content.EVIDENCE_KINDS)
 
 
 def journey(arg: str) -> str:
-    return _table(["Stage", "Principle", "Where it is exercised", "Status here"], content.JOURNEY)
+    return table(["Stage", "Principle", "Where it is exercised", "Status here"], content.JOURNEY)
+
+
+ABOUT = {
+    "payments-reconciliation": ": follow one order to a closed exception",
+    "finance-assistant": ": what it does and refuses",
+    "guardrails": ": why it can be trusted",
+    "managed-providers": ": offerings per kind of AI call, and the models × clouds matrix",
+    "capability-algorithms": ": business questions answered live",
+}
 
 
 def page_index(arg: str) -> str:
     """Every page by menu group, for readers who want the whole list."""
     out = []
     for group in pages.GROUPS:
-        items = "".join(f"<li>{_page_link(p.view, p.title)}</li>" for p in pages.PAGES
+        items = "".join(f"<li>{page_link(p.view, p.title)}{ABOUT.get(p.slug, '')}</li>" for p in pages.PAGES
                         if p.group == group and p.slug)
         out.append(f"<section><h3>{group}</h3><ul>{items}</ul></section>")
     return f'<div class="sc-index">{"".join(out)}</div>'
@@ -144,6 +118,7 @@ def page_index(arg: str) -> str:
 # ---------------------------------------------------------------------------- diagrams
 # Positions are box centres. "wide" is for desktop, "tall" for phones, so text stays readable on both.
 ARCHITECTURE = {
+    "name": "architecture",
     "title": "How the services and the finance assistant connect",
     "nodes": {
         "o2c": ("Order to cash", "orders, restock agent", ""),
@@ -170,37 +145,15 @@ ARCHITECTURE = {
 }
 
 
-def _svg(spec: dict, layout: str) -> str:
-    width, height, places = spec[layout]
-    marker = f"arrow-{layout}"
-    out = [f'<svg class="sc-{layout}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(spec["title"])}">',
-           f'<defs><marker id="{marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" '
-           'orient="auto-start-reverse"><path d="M0 0L8 4L0 8z"/></marker></defs>']
-    for label, dashed, shapes in spec["edges"]:
-        path, x, y = shapes[layout]
-        css = "sc-edge sc-dashed" if dashed else "sc-edge"
-        out.append(f'<path class="{css}" d="{path}" marker-end="url(#{marker})"/>')
-        out.append(f'<text class="sc-label" x="{x}" y="{y}">{escape(label)}</text>')
-    for name, (title, sub, css) in spec["nodes"].items():
-        x, y = places[name]
-        w, h = (180, 60) if layout == "wide" else (170, 60)
-        out.append(f'<g class="sc-node {css}"><rect x="{x - w / 2:g}" y="{y - h / 2:g}" width="{w}" height="{h}" rx="8"/>'
-                   f'<text x="{x}" y="{y - 3}">{escape(title)}</text>'
-                   f'<text class="sc-sub" x="{x}" y="{y + 16}">{escape(sub)}</text></g>')
-    return "".join(out) + "</svg>"
-
-
 def architecture(arg: str) -> str:
-    return (f'<figure class="sc-figure">{_svg(ARCHITECTURE, "wide")}{_svg(ARCHITECTURE, "tall")}'
-            "<figcaption>Solid arrows move data or money. The dashed arrow is read-only: the assistant reads "
-            "reconciliation, settlement and audit. It has a single write path, and it passes through a second "
-            "person.</figcaption></figure>")
+    return figure(ARCHITECTURE, "Solid arrows move data or money. Dashed arrows are read-only. The assistant has a single "
+                  "write path, and it passes through a second person.")
 
 
 def money_flow(arg: str) -> str:
     stages = ["Order paid", "Settlement completed", "Audit finding", "Bank statement matched", "Exception", "Proposal",
               "Approved write-off", "Exception resolved"]
-    return f'<ol class="sc-flow">{"".join(f"<li><span>{escape(s)}</span></li>" for s in stages)}</ol>'
+    return flow(stages)
 
 
 # ---------------------------------------------------------------------------- payments and reconciliation
@@ -259,5 +212,29 @@ def reconcile(arg: str) -> str:
             "The first change downloads a Python runtime (about 6 MB compressed) and takes a few seconds.</p></div>")
 
 
-COMPONENTS = {f.__name__: f for f in (badge, page_end, hero, positioning, role_paths, services, evidence_kinds, journey,
-                                      page_index, architecture, money_flow, replay, reconcile)}
+# ---------------------------------------------------------------------------- tabs written in a page's own text
+def tabs(arg: str) -> str:
+    """{{ tabs: view Explore the Studio }}, then {{ tab: tour Tour }} text {{ endtab }} for each, then {{ endtabs }}."""
+    param, _, label = arg.partition(" ")
+    return f'<div class="sc-choices" data-param="{param}" data-style="tabs" data-label="{escape(label)}" markdown="1">'
+
+
+def tab(arg: str) -> str:
+    key, _, label = arg.partition(" ")
+    return f'<section class="sc-panel" id="tab-{key}" data-id="{key}" data-label="{escape(label)}" markdown="1">'
+
+
+def endtab(arg: str) -> str:
+    return "</section>"
+
+
+def endtabs(arg: str) -> str:
+    return "</div>"
+
+
+LAYOUT = ("tabs", "tab", "endtab", "endtabs")
+COMPONENTS = {f.__name__: f for f in (
+    badge, page_end, hero, positioning, role_paths, services, evidence_kinds, journey, page_index, architecture,
+    money_flow, replay, reconcile, tabs, tab, endtab, endtabs)}
+for module in (docs_page, assistant, patterns, providers_page, studio):
+    COMPONENTS |= module.COMPONENTS

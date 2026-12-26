@@ -128,3 +128,50 @@
 .sc-problem{color:var(--sc-red);font-weight:600}
 .sc-end{margin-top:3rem;padding-top:.8rem;border-top:1px solid var(--sc-line);font-size:.74rem;color:var(--sc-grey)}
 .md-typeset .sc-end details{font-size:.74rem;color:var(--sc-ink)}
+
+/* Choices: tabs in a row, or a list beside its panel (a select on phones) */
+.js .sc-choices:not(.sc-ready)>.sc-panel~.sc-panel,.sc-panel[hidden],.sc-select,html:not(.js) .sc-filter .sc-controls{display:none}
+.sc-choices{margin:1.2rem 0}
+.sc-pick{display:flex;flex-wrap:wrap;gap:.4rem}
+.md-typeset .sc-pick button{font:inherit;font-size:.76rem;line-height:1.35;text-align:left;padding:.45rem .8rem;border:1px solid var(--sc-line);border-radius:var(--sc-radius);background:var(--md-default-bg-color);color:var(--sc-ink);cursor:pointer}
+.md-typeset .sc-pick button:hover{border-color:var(--sc-strong)}
+.md-typeset .sc-pick button[aria-selected=true]{background:var(--sc-strong);color:var(--sc-on-strong);border-color:var(--sc-strong);font-weight:650}
+.md-typeset .sc-pick button:focus-visible,.md-typeset .sc-choices :is(select,input,a,summary):focus-visible{outline:3px solid var(--sc-orange);outline-offset:2px}
+.md-typeset .sc-panel>:is(h2,h3):first-child{margin-top:0}
+.sc-as-tabs>.sc-panel{padding-top:1.4rem}
+.sc-as-tabs>.sc-pick{border-bottom:1px solid var(--sc-line);padding-bottom:.8rem}
+:is(.sc-as-list,.sc-as-steps)>.sc-panel{border:1px solid var(--sc-line);border-radius:var(--sc-radius);padding:1.1rem;min-width:0}
+.sc-as-steps>.sc-player{margin:.8rem 0 0}
+.md-typeset :is(.sc-select,.sc-filter select){font:inherit;font-size:.8rem;width:100%;padding:.55rem;border:1px solid var(--sc-line);border-radius:var(--sc-radius);background:var(--md-default-bg-color);color:var(--sc-ink)}
+@media(max-width:51.99rem){:is(.sc-as-list,.sc-as-steps)>.sc-pick{display:none}:is(.sc-as-list,.sc-as-steps)>.sc-select{display:block;margin-bottom:.8rem}}
+@media(min-width:52rem){
+  :is(.sc-as-list,.sc-as-steps){display:grid;grid-template-columns:14rem minmax(0,1fr);gap:1rem;align-items:start}
+  :is(.sc-as-list,.sc-as-steps)>.sc-pick{flex-direction:column;flex-wrap:nowrap;grid-row:1/span 2}
+  :is(.sc-as-list,.sc-as-steps)>:is(.sc-panel,.sc-player){grid-column:2}}
+
+/* Recorded exchanges */
+.md-typeset .sc-say{border-radius:var(--sc-radius);border:1px solid var(--sc-line);padding:.7rem .9rem;margin:.6rem 0;overflow-wrap:anywhere;font-size:.78rem}
+.md-typeset .sc-say p{margin:.3rem 0 0}
+.sc-by{display:block;font-size:.68rem;font-weight:700;color:var(--sc-grey)}
+.md-typeset .sc-ask{background:var(--sc-card);margin-right:12%}
+.md-typeset .sc-answer{margin-left:12%}
+.md-typeset .sc-no{margin-left:12%;border-color:var(--sc-red)}.sc-no .sc-by{color:var(--sc-red)}
+.md-typeset :is(.sc-key,.sc-stop){border:1px solid var(--sc-green);border-radius:var(--sc-radius);padding:.6rem .8rem;font-size:.76rem}
+.md-typeset .sc-stop{border-color:var(--sc-orange)}
+[dir] .md-typeset .sc-metrics{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;margin:1rem 0;padding:0}
+[dir] .md-typeset .sc-metrics li{margin:0;font-size:.72rem;color:var(--sc-grey)}
+.sc-metrics strong{display:block;font-size:1.3rem;line-height:1.15;color:var(--sc-ink)}
+
+/* Studio */
+.sc-e-source-inspected{--c:var(--sc-blue)}.sc-e-offline-test{--c:var(--sc-green)}.sc-e-emulator{--c:var(--sc-violet)}
+.sc-e-recorded-cloud,.sc-e-recording{--c:var(--sc-orange)}.sc-e-illustrative{--c:var(--sc-grey)}
+.md-typeset .sc-entry{font-size:.74rem;margin:.5rem 0}
+.sc-entry summary span{font-weight:400}
+.sc-entry[hidden],.sc-group[hidden]{display:none}
+.sc-filter .sc-controls label{flex:1 1 11rem}
+.sc-filter input{display:block;width:100%;font:inherit;font-size:.8rem;padding:.55rem;border:1px solid var(--sc-line);border-radius:var(--sc-radius);background:var(--md-default-bg-color);color:var(--sc-ink)}
+.md-typeset .sc-figure img{display:block;width:100%;background:#fff;border:1px solid var(--sc-line);border-radius:var(--sc-radius)}
+.md-typeset .sc-table td{overflow-wrap:break-word}
+.md-typeset .sc-filter :is(input,select){box-sizing:border-box;height:2.4rem;max-width:none;margin:.25rem 0 0;font-weight:400}
+@media(min-width:60rem){.sc-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.md-typeset code{overflow-wrap:anywhere}
