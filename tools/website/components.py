@@ -39,7 +39,7 @@ def badge(arg: str) -> str:
 
 
 def page_end(arg: str) -> str:
-    """Added to every page: the glossary and the data statement the app keeps in its sidebar."""
+    """Added to every page: the glossary and the data statement."""
     terms = "".join(f"<dt>{escape(t)}</dt><dd>{escape(d)}</dd>" for t, d in content.GLOSSARY.items())
     return ('<aside class="sc-end"><details><summary>Plain-English glossary</summary>'
             f"<dl>{terms}</dl></details>"

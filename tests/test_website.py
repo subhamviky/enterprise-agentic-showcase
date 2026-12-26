@@ -18,32 +18,16 @@ def text_of(page) -> str:
     return build.render(page)
 
 
-def test_menu_matches_the_app():
-    """Same groups, same order, same addresses, same titles, same forwards."""
-    app = (ROOT / "app.py").read_text(encoding="utf-8")
-    from_app = [p for p in PAGES if p.view]
-    assert {p.group for p in PAGES if not p.view} == {"Architecture and Evidence"}            # the group the app never had
-    for page in from_app:
-        assert f"views/{page.view}.py" in app
-        assert page.title in app and page.group in GROUPS
-        for address in (page.slug, *page.old):
-            assert not address or f'"{address}"' in app, address
-    views = {p.stem for p in (ROOT / "showcase" / "views").glob("*.py")} - {"__init__"}
-    assert views == {p.view for p in from_app}
-    files = dict(re.findall(r'(\w+) = st\.Page\("showcase/views/(\w+)\.py"', app))
-    menu = {group: [files[name] for name in re.findall(r"\w+", names.partition(", *[")[0])]
-            for group, names in re.findall(r'^    "(\w+)": \[(.+)\],$', app, re.M)}
-    assert menu == {group: [p.view for p in PAGES if p.group == group] for group in GROUPS[:-1]}
+def test_addresses_are_unique_and_every_page_is_in_a_group():
+    addresses = [a for p in PAGES for a in (p.slug, *p.old)]
+    assert len(addresses) == len(set(addresses)) and {p.group for p in PAGES} == set(GROUPS)
+    assert {p.stem for p in (ROOT / "web").glob("*.md")} == {p.slug or "index" for p in PAGES}
 
 
 def test_inventory_covers_every_page_parameter_and_recording():
     for page in PAGES:
         assert re.search(rf"\| {re.escape(page.title)} \| `/{page.slug}` \|.*✅ \|", INVENTORY), page
         assert all(f"`/{old}`" in INVENTORY for old in page.old)
-    used = set()
-    for file in (ROOT / "showcase").rglob("*.py"):
-        used |= set(re.findall(r'query_params(?:\.get\(|\[)"(\w+)"', file.read_text(encoding="utf-8")))
-    assert used and all(f"`{name}`" in INVENTORY for name in used)
     for file in (ROOT / "data").iterdir():
         assert f"data/{file.name}/" in INVENTORY
     for file in (ROOT / "data" / "recordings").glob("*.json"):
@@ -73,13 +57,11 @@ def test_links_follow_a_page_as_it_moves():
     assert link("request-builder", "scenario=x") == "./request-builder/?scenario=x"
 
 
-def test_overview_keeps_the_apps_text():
+def test_overview_states_its_positioning_and_limits():
     text = text_of(BY_SLUG[""])
-    app = (ROOT / "showcase" / "views" / "overview.py").read_text(encoding="utf-8")
-    app = re.sub(r'"\s*\n\s*f?"', "", app)
     for phrase in ("money must move once and balance", "selected demonstrations of transferable principles",
                    "production scale, cost and operations are not claimed"):
-        assert phrase in app and phrase in text
+        assert phrase in text
     for wanted in (content.POSITIONING, content.PROFESSIONAL_AGENTIC_AI_WORK, *(p["name"] for p in content.PROJECTS),
                    *(r["role"] for r in content.ROLE_PATHS), *(row[0] for row in content.JOURNEY)):
         assert wanted in text.replace("&#x27;", "'"), wanted
@@ -97,7 +79,7 @@ def test_replay_shows_the_recording_unchanged():
     assert recording["correlation_id"] in shown and BADGES["replay"] in shown
 
 
-def test_the_browser_and_the_app_classify_alike():
+def test_the_browser_classifies_like_the_module():
     rows = [dict(zip(matching.COLUMNS, r)) for r in matching.SAMPLE]
     got = json.loads(browser_api.call("reconcile", json.dumps({"rows": rows, "limit": "250.00"})))
     from decimal import Decimal
@@ -128,64 +110,18 @@ def test_the_browser_gets_every_module_it_imports():
                 assert top <= sys.stdlib_module_names | {"kernel"}, (name, top)      # kernel: data/algorithms
 
 
-def test_the_app_still_installs_only_streamlit():
+def test_the_forwarding_page_installs_only_streamlit():
     lines = [x for x in (ROOT / "requirements.txt").read_text().splitlines() if x and not x.startswith("#")]
     assert len(lines) == 1 and lines[0].startswith("streamlit")
     assert re.fullmatch(r"[\s\S]*zensical==[\d.]+\n", (ROOT / "tools/website/requirements.txt").read_text())
 
 
-# Sentences about how the Streamlit app itself works, which the website replaces. Everything else must be on the page.
-APP_ONLY = (
-    "The diagram scales down when the screen is narrower", "This runs in your browser session only",
-    "Each page is labelled: Explore (static content)", "Could not use that file", "Live mode needs the assistant package",
-    "Start from a recorded scenario", "Needs Python 3.12+. The replay pages work", "The step slider",
-    "pip install -r requirements.txt", "Requires Python 3.10 or newer", "Ask the real assistant code, running inside this app",
-    "Ledger postings in this session", "Ana again",
-    "Finance GenAI Assistant — Interactive Replay",                         # a second link to the same page
-    "Open Finance GenAI Assistant replay",                                  # the sentence there links to the replay
-    "in this app's process; a pinned copy",                                 # the website runs it in the browser
-    "Recorded offline simulation with synthetic finance records.",          # repeats the paragraph above it
-)
-
-
 def plain(text: str) -> str:
-    """Text without Markdown or HTML, so the app's strings and the website's pages compare."""
+    """Text without Markdown or HTML, so strings of the data and the website's pages compare."""
     from html import unescape
     text = re.sub(r":\w+-badge\[", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text))
     text = unescape(re.sub(r"<[^>]+>", " ", text))
     return re.sub(r"[\W_]+", " ", text).strip().lower()
-
-
-def drawn(name: str) -> str:
-    """Everything a tool shows at any of its ready-made starting points."""
-    from showcase.tools import opened, tool
-    text = " ".join(o["form"] + " " + o["out"] for o in (opened(name, s) for s in tool(name).STARTS))
-    after_edits = (ROOT / "showcase" / "tools" / f"{name}.py").read_text(encoding="utf-8")       # and may say later
-    return text + re.sub(r'"\s*\n\s*f?"', "", after_edits)
-
-
-@pytest.mark.parametrize("page", [p for p in PAGES if p.view], ids=lambda p: p.slug or "overview")
-def test_nothing_the_app_says_is_lost(page):
-    import ast
-    files = [f"views/{page.view}.py"] + (["command_form.py"] if page.view == "request_builder" else [])
-    nodes = [n for f in files for n in ast.walk(ast.parse((ROOT / "showcase" / f).read_text(encoding="utf-8")))]
-    skip = {id(n.body[0].value) for n in nodes if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
-            and n.body and isinstance(n.body[0], ast.Expr)}                                        # docstrings
-    source = text_of(page) + "".join(drawn(name) for name in re.findall(r'data-tool="(\w+)"', text_of(page)))
-    shown, missing = plain(source), []
-    for node in nodes:
-        if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in skip:
-            continue
-        for part in re.split(r"(?<=[.!?:])\s+|\n", node.value):
-            if "/" in part and " " not in part:                                                   # an address
-                if not part.startswith(("showcase/views/", "/finance-assistant?", ":material/", "application/", "text/")) \
-                        and part not in ("](https://github.com/", "/api)") \
-                        and not part.endswith(".png") and part.strip("/") not in source:
-                    missing.append(part)
-            elif len(plain(part).split()) >= 5 and "digraph" not in node.value and not part.startswith("#") \
-                    and plain(part) not in shown and not any(a in node.value for a in APP_ONLY):
-                missing.append(part)
-    assert not missing, "\n".join(missing)
 
 
 def test_every_recorded_item_is_on_the_assistant_page():
@@ -255,11 +191,11 @@ def test_the_reading_guide_shows_every_path_and_document_of_the_guide_in_docs():
             if not guide.SHOWCASE.match(target):
                 assert f'href="{target}"' in page, label
     assert "streamlit" not in page.lower()                                   # links to the showcase open this website
-    for address in ("https://x-1.streamlit.app/finance-assistant?tab=adaptive",
+    for address in ("https://subhamviky.github.io/enterprise-agentic-showcase/finance-assistant?tab=adaptive",
                     "https://subhamviky.github.io/enterprise-agentic-showcase/finance-assistant/?tab=adaptive"):
         assert guide.html(f"[a]({address})") == '<a href="./finance-assistant/?tab=adaptive">a</a>'
     with pytest.raises(KeyError):
-        guide.html("[a](https://x.streamlit.app/no-such-page)")
+        guide.html("[a](https://subhamviky.github.io/enterprise-agentic-showcase/no-such-page/)")
 
 
 def test_every_result_has_limits_and_a_source_that_can_be_checked():
@@ -302,3 +238,9 @@ def test_the_link_check_tells_gone_from_busy(tmp_path, capsys):
         assert f"gone (404): {root}/404" in capsys.readouterr().out
     finally:
         server.shutdown()
+
+
+def test_links_into_this_repository_name_a_file_that_exists():
+    for page in PAGES:
+        for path in re.findall(r"/enterprise-agentic-showcase/(?:blob|tree)/main/([^\"#)\s]+)", text_of(page)):
+            assert (ROOT / path).exists(), f"{page.title} links to {path}"

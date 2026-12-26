@@ -45,13 +45,10 @@ python -m http.server -d build/site
 
 [How to change it](docs/WEBSITE.md) · [what moved from the earlier app, page by page](docs/STATIC_SITE_INVENTORY.md)
 
-The app the website grew out of still runs on your machine, and is where you can ask the real assistant code yourself
-([Live mode](#live-mode-optional)). It needs Python 3.10+ and one package, and no cloud account, database or API key:
+To ask the real assistant code yourself, start the small local app: see [Live mode](#live-mode-optional).
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+The showcase began as a Streamlit app. Its last version is the tag
+[`v1.0.0`](https://github.com/subhamviky/enterprise-agentic-showcase/tree/v1.0.0); its earlier address links to the website.
 
 ## What you will see
 
@@ -87,28 +84,27 @@ there is no database, and what you type is not sent anywhere.
   `tools/record_scenario_log.py` (keeps only PASS lines and their details; identifiers are dropped).
 - `data/recordings/assistant_standins.json`: the assistant's own code (policy, approvals, firewall, tenant checks),
   run in-process against synthetic stand-in services and a simulated model. Recreate with
-  `tools/record_assistant.py`; it needs the assistant's environment and is not needed to run the app.
+  `tools/record_assistant.py`; it needs the assistant's environment and is not needed for the website.
 
 ## Tests
 
 ```bash
-pip install pytest && python -m pytest tests
+pip install -r requirements.txt pytest && python -m pytest tests
 ```
 
-The tests render every page, step through the approval flow, compare the website with the app, and check that the
-recordings hold exactly one ledger posting and no account or project identifiers. The browser tests are described in
+The tests render every page, check each builder against the rules it shows, and check that the recordings hold exactly one ledger posting and no account or project identifiers. The browser tests are described in
 [docs/WEBSITE.md](docs/WEBSITE.md).
 
 ## Live mode (optional)
 
 ```bash
 pip install -r requirements-live.txt
-streamlit run app.py
+streamlit run local_app.py
 ```
 
 Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `6f50bd303957a934cfc8579717248eba3f403e10`, which adopts E2A v1.18.0 and optional orchestration v0.4.1 and managed providers v0.2.7. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. The assistant runs inside the app against
-synthetic stand-in services and a simulated model, in memory and per session. Without it the live page explains how to
-enable it and everything else works.
+synthetic stand-in services and a simulated model, in memory and per session. Without the package it explains how to
+install it.
 
 ## Publishing and replays
 

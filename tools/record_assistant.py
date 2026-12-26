@@ -1,7 +1,7 @@
 """Record real interactions with the finance assistant, run in-process against its synthetic stand-in landscape.
 
-Not part of the app: it needs the assistant's environment (the assistant package and its dependencies) and writes
-data/recordings/assistant_standins.json, which the app replays. Everything recorded is the real output of the
+Not part of the website: it needs the assistant's environment (the assistant package and its dependencies) and writes
+data/recordings/assistant_standins.json, which the website replays. Everything recorded is the real output of the
 assistant's own code (policy, approvals, injection firewall, tenant checks) on synthetic data and the simulated model.
 
     PYTHONPATH=<assistant>/src:<e2a>/reference:<e2a>/adapters python tools/record_assistant.py

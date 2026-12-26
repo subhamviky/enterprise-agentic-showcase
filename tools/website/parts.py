@@ -29,10 +29,9 @@ def inline(text: str) -> str:
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
 
 
-def page_link(view_path: str, label: str, css: str = "") -> str:
-    page = pages.BY_VIEW[Path(view_path).stem]
+def page_link(slug: str, label: str, css: str = "") -> str:
     attr = f' class="{css}"' if css else ""
-    return f'<a{attr} href="{pages.link(page.slug)}">{escape(label)}</a>'
+    return f'<a{attr} href="{pages.link(slug)}">{escape(label)}</a>'
 
 
 def table(headers, rows, markup: bool = False) -> str:

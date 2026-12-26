@@ -19,10 +19,10 @@ You need Python 3.12+ and access to GitHub. No account, API key, database or clo
 git clone https://github.com/subhamviky/enterprise-agentic-showcase.git
 cd enterprise-agentic-showcase
 pip install -r requirements-live.txt
-streamlit run app.py
+streamlit run local_app.py
 ```
 
-Your browser opens the app. Choose **Run it locally** in its menu.
+Your browser opens the app.
 
 ## What to try
 

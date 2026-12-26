@@ -41,16 +41,16 @@ ROLE_PATHS = [
             "design/matrix/MODEL_CLOUD_MATRIX.md)), a five-service finance landscape integrated through APIs and "
             "events, and a published API contract for each service. AI-assisted SDLC, developer transformation and "
             f"acceleration: gated generation and one change gate for every author, including managed coding agents ([A2C v1.10.0]({GH}/a2c-framework/releases/tag/v1.10.0)).",
-     "page": "showcase/views/api_builder.py", "label": "API request builder",
-     "also": ("showcase/views/config_builder.py", "Configuration builder: providers and clouds"),
-     "more": [("showcase/views/managed_providers.py", "Managed AI providers: what E2A keeps per kind of AI call")]},
+     "page": "api-builder", "label": "API request builder",
+     "also": ("config-builder", "Configuration builder: providers and clouds"),
+     "more": [("managed-providers", "Managed AI providers: what E2A keeps per kind of AI call")]},
     {"role": "Forward deployed engineer / applied AI engineer",
      "why": "Customer-facing engineering: concrete agents from business case to evals and a threat model, and a "
             "governed finance assistant evaluated and run on Google Cloud with a live model. AI-assisted SDLC "
             "strand: a business request turned into a gated service scaffold "
             "([Engineering AI-DLC replay](/finance-assistant?tab=engineering)).",
-     "page": "showcase/views/concrete_agents.py", "label": "Agent patterns: MCP, RAG, A2A",
-     "also": ("showcase/views/agentic.py", "Finance AI assistant")},
+     "page": "agent-patterns", "label": "Agent patterns: MCP, RAG, A2A",
+     "also": ("finance-assistant", "Finance AI assistant")},
     {"role": "Agentic AI platform architect",
      "why": "Long ownership of a shared platform, applied to agentic AI platforms: how applications consume E2A, "
             "orchestration and A2C. AI-assisted SDLC and developer acceleration: the P0, G2C and A2C pipeline "
@@ -58,10 +58,10 @@ ROLE_PATHS = [
             f"build fed fixes back ([what each build changed]({GH}/a2c-framework#used-to-build-the-finance-portfolio-"
             "and-what-each-build-changed)). Charges, settlement and payment platforms: a ledger, settlement "
             "and reconciliation that move money once and balance.",
-     "page": "showcase/views/developer_studio.py", "label": "Agent Framework Studio",
-     "also": ("showcase/views/workflows.py", "Payments and reconciliation"),
-     "more": [("showcase/views/managed_providers.py", "Managed AI providers"),
-              ("showcase/views/algorithms.py", "Capability-oriented algorithms, run live")]},
+     "page": "framework-studio", "label": "Agent Framework Studio",
+     "also": ("payments-reconciliation", "Payments and reconciliation"),
+     "more": [("managed-providers", "Managed AI providers"),
+              ("capability-algorithms", "Capability-oriented algorithms, run live")]},
 ]
 
 FRAMEWORKS = [
@@ -160,7 +160,7 @@ EVIDENCE_KINDS = [
      "Synthetic data. The landscape ran the simulated model, not a live one."),
     ("Finance AI assistant and Guardrails", "Recording of the assistant's own code, run in-process",
      "Synthetic stand-in services and the simulated model. Not the deployed system, not a live model."),
-    ("Reconciliation what-if table", "A simplified illustration written for this app",
+    ("Reconciliation what-if table", "A simplified illustration written for this website",
      "Not the reconciliation engine's matcher. It shows the idea only."),
     ("Run it locally", "The assistant's code, running on your machine",
      "Same stand-ins and simulated model; in memory, per session."),
