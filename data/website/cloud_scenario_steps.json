@@ -1,0 +1,34 @@
+{
+  "note": "Written for the website, not part of the recording: who takes part in each recorded step and what it does. Checked against landscape/scenario.py in enterprise-finance-genai-assistant.",
+  "lanes": {
+    "people": "People",
+    "o2c": "Order to cash",
+    "settlement": "Settlement",
+    "audit": "Audit",
+    "recon": "Reconciliation",
+    "assistant": "Finance assistant"
+  },
+  "kinds": {
+    "change": "Changes a record",
+    "read": "Reads only",
+    "proposal": "Proposes, posts nothing",
+    "refused": "Refused",
+    "same": "Repeated, nothing changes"
+  },
+  "steps": {
+    "1": {"from": "o2c", "to": "settlement", "kind": "change"},
+    "2": {"from": "settlement", "to": "audit", "kind": "change"},
+    "3": {"from": "settlement", "to": "audit", "kind": "change"},
+    "4": {"from": "recon", "to": "recon", "kind": "change"},
+    "5": {"from": "assistant", "to": "recon", "kind": "read"},
+    "6": {"from": "assistant", "to": "people", "kind": "proposal"},
+    "7b": {"from": "people", "to": "assistant", "kind": "refused"},
+    "7c": {"from": "assistant", "to": "settlement", "kind": "change"},
+    "8": {"from": "settlement", "to": "settlement", "kind": "read"},
+    "8b": {"from": "recon", "to": "recon", "kind": "read"},
+    "9a": {"from": "people", "to": "assistant", "kind": "same"},
+    "9b": {"from": "settlement", "to": "audit", "kind": "same"},
+    "10a": {"from": "people", "to": "assistant", "kind": "refused"},
+    "10b": {"from": "people", "to": "assistant", "kind": "refused"}
+  }
+}

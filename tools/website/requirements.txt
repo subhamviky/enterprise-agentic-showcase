@@ -1,0 +1,2 @@
+# Builds the static website. Separate from requirements.txt, which the Streamlit app installs.
+zensical==0.1.7

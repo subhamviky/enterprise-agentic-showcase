@@ -1,0 +1,35 @@
+# The website's settings, in the MkDocs-style file Zensical reads. The menu is added from tools/website/pages.py.
+site_name: Enterprise Agentic Showcase
+site_url: https://subhamviky.github.io/enterprise-agentic-showcase/
+site_description: Four finance services, the frameworks under them and a governed AI assistant, with recorded evidence
+docs_dir: web
+site_dir: site
+copyright: >-
+  Built by Subham Gupta ·
+  <a href="https://subhamviky.github.io/subhamviky/">Engineering portfolio</a> ·
+  <a href="https://subhamviky.github.io/e2a-docs/">E2A Framework Docs</a> ·
+  <a href="https://github.com/subhamviky">GitHub profile</a> ·
+  <a href="https://github.com/subhamviky/enterprise-agentic-showcase">Source of this website</a> ·
+  <a href="https://github.com/subhamviky/enterprise-agentic-showcase/issues">Give feedback (public GitHub issues)</a>
+theme:
+  name: material
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: lucide/moon, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: lucide/sun, name: Light mode}
+  features: [navigation.sections, navigation.expand, navigation.footer, navigation.top, content.code.copy, toc.follow, search.highlight]
+plugins: [search]
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - toc: {permalink: true}
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+extra_css: [assets/css/showcase.css]

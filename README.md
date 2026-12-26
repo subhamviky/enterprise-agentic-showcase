@@ -44,6 +44,9 @@ streamlit run app.py
 
 Python 3.10+ and one package (Streamlit). No cloud account, database, API key or network access.
 
+A static website with the same content is being built in this repository, one page at a time:
+[how to build and change it](docs/WEBSITE.md) · [what has moved so far](docs/STATIC_SITE_INVENTORY.md).
+
 ## What you will see
 
 | Page | What it shows | Mode |
