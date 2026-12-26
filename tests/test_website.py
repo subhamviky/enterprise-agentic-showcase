@@ -273,3 +273,32 @@ def test_every_result_has_limits_and_a_source_that_can_be_checked():
         assert re.fullmatch(r"[0-9a-f]{40}", s["commit"]) and (s["repo"], s["commit"]) in pins()
     steps = json.loads((ROOT / "data/recordings/cloud_scenario.json").read_text(encoding="utf-8"))["steps"]
     assert any(f"All {len(steps)} recorded steps" in r["result"] for r in data["results"])
+
+
+def test_the_link_check_tells_gone_from_busy(tmp_path, capsys):
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+    from tools import check_links
+
+    class Server(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(int(self.path.strip("/")))
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Server)
+    Thread(target=server.serve_forever, daemon=True).start()
+    root = f"http://127.0.0.1:{server.server_port}"
+    try:
+        states = [check_links.check(f"{root}/{code}", waits=())[0] for code in (200, 404, 410, 403, 429, 503)]
+        assert states == ["ok", "gone", "gone", "not checked", "not checked", "not checked"]
+        page = tmp_path / "docs" / "index.html"
+        page.parent.mkdir()
+        page.write_text(f'<a class="x" href="{root}/200#part">a</a> <a href={root}/404>b</a> <a href="{check_links.OWN}">c</a>')
+        assert set(check_links.addresses(tmp_path)) == {f"{root}/200", f"{root}/404"}
+        assert check_links.main(["--site", str(tmp_path)]) == 1
+        assert f"gone (404): {root}/404" in capsys.readouterr().out
+    finally:
+        server.shutdown()

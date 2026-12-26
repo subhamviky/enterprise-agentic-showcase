@@ -6,7 +6,9 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 
-const {chromium} = createRequire(import.meta.url)('playwright');
+const require = createRequire(import.meta.url);
+const BROWSER = process.env.BROWSER ?? 'chromium';                       // or firefox, or webkit (Safari's engine)
+const PHONE = {viewport: {width: 360, height: 780}, hasTouch: true, ...(BROWSER === 'firefox' ? {} : {isMobile: true})};
 const SITE = new URL('../build/site/', import.meta.url), BASE = '/enterprise-agentic-showcase/';
 const TYPES = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', wasm: 'application/wasm', json: 'application/json'};
 const PAGES = ['', 'docs/', 'run-locally/', 'payments-reconciliation/', 'finance-assistant/', 'agent-patterns/', 'guardrails/',
@@ -28,10 +30,10 @@ before(async () => {
       if (!path.startsWith(BASE)) throw new Error('outside the site');
       const body = await readFile(new URL(path.slice(BASE.length), SITE));
       response.writeHead(200, {'content-type': TYPES[path.split('.').pop()] ?? 'application/octet-stream'}).end(body);
-    } catch { response.writeHead(404).end(); }
+    } catch { response.writeHead(404, {'content-type': 'text/html'}).end(await readFile(new URL('404.html', SITE))); }
   }).listen(0);
   root = `http://localhost:${server.address().port}${BASE}`;
-  browser = await chromium.launch();
+  browser = await require('playwright')[BROWSER].launch();
 });
 after(async () => { await browser.close(); server.closeAllConnections(); server.close(); });
 
@@ -48,7 +50,7 @@ async function open(path, options = {}) {
 }
 
 for (const [name, options] of Object.entries({
-  desktop: {}, dark: {colorScheme: 'dark'}, phone: {viewport: {width: 360, height: 780}, hasTouch: true, isMobile: true},
+  desktop: {}, dark: {colorScheme: 'dark'}, phone: PHONE,
 })) {
   test(`pages load cleanly: ${name}`, async () => {
     for (const path of PAGES) {
@@ -104,8 +106,8 @@ test('every link inside the website opens', async () => {
 test('the menu keeps every page and group, and search opens from the banner', async () => {
   const {page, close} = await open('');
   const menu = await page.locator('.md-sidebar--primary').innerText();
-  for (const text of ['Start', 'Applications', 'Platforms', 'Builders', 'Guardrails and controls', 'API request builder']) assert.ok(menu.includes(text), text);
-  assert.equal(await page.locator('.md-sidebar--primary a.md-nav__link[href]').filter({hasText: /\S/}).count() >= 13, true);
+  for (const text of ['Start', 'Applications', 'Platforms', 'Builders', 'Architecture and Evidence', 'Guardrails and controls', 'API request builder']) assert.ok(menu.includes(text), text);
+  assert.equal(await page.locator('.md-sidebar--primary a.md-nav__link[href]').filter({hasText: /\S/}).count() >= 16, true);
   await page.click('.sc-search');
   await page.keyboard.type('write-off');
   await page.getByText('Payments and reconciliation').last().waitFor();
@@ -128,6 +130,14 @@ test('a link opens one recorded step, and the player works from the keyboard', a
 });
 
 test('older addresses forward and keep the rest of the link', async () => {
+  for (const [before, now] of [
+    ['frameworks/', 'docs/'], ['live/', 'run-locally/'], ['agentic-ai-scenarios/?tab=adaptive', 'finance-assistant/?tab=adaptive'],
+    ['concrete-agents/', 'agent-patterns/'], ['governance/', 'guardrails/'], ['developer-studio/?view=build', 'framework-studio/?view=build'],
+  ]) {
+    const {page, close} = await open(before);
+    await page.waitForURL(root + now);
+    await close();
+  }
   const {page, close} = await open('workflows/?step=9b');
   await page.waitForURL('**/payments-reconciliation/?step=9b');
   assert.match(await page.locator('.sc-now').innerText(), /Step 9b/);
@@ -211,7 +221,7 @@ test('links open the right tab and choice, and Back returns to the one before', 
 });
 
 test('every choice fits a phone, and a long list becomes a menu', async () => {
-  const {page, close} = await open('', {viewport: {width: 360, height: 780}, hasTouch: true, isMobile: true});
+  const {page, close} = await open('', PHONE);
   for (const path of VIEWS) {
     await page.goto(root + path);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), path);
@@ -325,13 +335,13 @@ test('quick edits all count, and opening an example drops the ones before it', a
 });
 
 test('settings can be added and removed, and results copied and downloaded', async () => {
-  const {page, close} = await open('config-builder/?preset=config-scoped', {permissions: ['clipboard-read', 'clipboard-write']});
+  const {page, close} = await open('config-builder/?preset=config-scoped', BROWSER === 'chromium' ? {permissions: ['clipboard-read', 'clipboard-write']} : {});
   await page.getByRole('button', {name: 'Remove max_output_tokens'}).first().click();
   await page.locator('[data-id="take-Config dict"]').filter({hasNotText: '"max_output_tokens": 2048'}).waitFor({timeout: 90_000});
   const box = page.locator('[data-id="take-Config dict"]');
   await box.getByRole('button', {name: 'Copy'}).click();
-  await page.getByText('Copied.').waitFor();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await taken(page, 'Config dict'));
+  await page.getByText(/Copied\.|Selected: copy it/).waitFor();
+  if (BROWSER === 'chromium') assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await taken(page, 'Config dict'));
   const [file] = await Promise.all([page.waitForEvent('download'), box.getByRole('button', {name: 'Download'}).click()]);
   assert.match(file.suggestedFilename(), /\.json$/);
   await close();
@@ -343,5 +353,55 @@ test('a tool that cannot load Python says so and keeps its result', async () => 
   await page.getByLabel('Quantity').fill('1500');
   await page.getByText('The Python runtime could not start').waitFor();
   assert.match(await result(page).textContent(), /Band 2/);
+  await close();
+});
+
+test('no page breaks the accessibility rules a program can check', async () => {
+  const axe = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const all = [];
+  for (const options of [{}, PHONE]) for (const path of [...PAGES, 'framework-studio/?view=build', 'config-builder/?preset=config-scoped', 'request-builder/?command=change-pr', 'no-such-page/']) {
+    const {page, close} = await open(path, options);
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(axe);
+    const found = await page.evaluate(async () => (await window.axe.run(document)).violations.map(v => `${v.id}: ${v.nodes[0].html.slice(0, 120)}`));
+    all.push(...found.map(f => `${path || 'overview'}${options === PHONE ? ' on a phone' : ''}: ${f}`));
+    await close();
+  }
+  assert.deepEqual(all, []);
+});
+
+test('the keyboard reaches every control, and shows where it is', {skip: BROWSER === 'webkit' && 'Safari skips links unless the reader turns that on'}, async () => {
+  for (const path of ['', 'payments-reconciliation/', 'finance-assistant/', 'framework-studio/', 'managed-providers/', 'capability-algorithms/', 'api-builder/', 'reading-guide/']) {
+    const {page, close} = await open(path);
+    await page.waitForLoadState('networkidle');
+    const unmarked = new Set();
+    for (let i = 0; i < 200; i++) {
+      await page.keyboard.press('Tab');
+      const now = await page.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || e === document.body || e.dataset.seen) return null;
+        e.dataset.seen = '1';
+        const shown = e.offsetWidth ? e : e.nextElementSibling;               // the light and dark switch is drawn by its label
+        const {outlineStyle, outlineWidth} = getComputedStyle(shown);
+        return {marked: outlineStyle !== 'none' && parseFloat(outlineWidth) > 0, html: e.outerHTML.slice(0, 120)};
+      });
+      if (!now) break;
+      if (!now.marked) unmarked.add(now.html);
+    }
+    assert.deepEqual([...unmarked], [], path || 'overview');
+    const missed = await page.evaluate(() => [...document.querySelectorAll('main .md-content :is(a[href], button, input, select, textarea, summary)')]
+      .filter(e => e.checkVisibility({visibilityProperty: true, contentVisibilityAuto: true, opacityProperty: true}) && !e.closest('details:not([open]) > :not(summary)')
+        && !e.disabled && e.tabIndex >= 0 && !e.dataset.seen && !e.matches('.headerlink, .md-code__button'))
+      .map(e => e.outerHTML.slice(0, 120)));
+    assert.deepEqual(missed, [], path || 'overview');
+    await close();
+  }
+});
+
+test('an unknown address explains itself and leads back', async () => {
+  const {page, close} = await open('no-such-page/');
+  await page.getByRole('heading', {name: 'This page is not here'}).waitFor();
+  const target = await page.getByRole('link', {name: 'the list of all pages'}).getAttribute('href');
+  assert.equal(target, '/enterprise-agentic-showcase/#all-pages');
   await close();
 });

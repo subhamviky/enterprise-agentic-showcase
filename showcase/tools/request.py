@@ -82,7 +82,8 @@ class Form:
             inside = self.group(path, node)
             if rs.get(self.request, path) is rs.MISSING:
                 rs.put(self.request, path, {})
-            return add + f'<div class="sc-inside" data-id="in|{path}"><h5>{h.escape(title)}</h5>{inside}</div>'
+            heading = f"h{min(3 + path.count('.'), 6)}"
+            return add + f'<div class="sc-inside" data-id="in|{path}"><{heading}>{h.escape(title)}</{heading}>{inside}</div>'
 
         items = rs.deref(node.get("items", {})) if kind == "array" else {}
         if kind == "object" or (kind == "array" and items.get("type") == "object"):

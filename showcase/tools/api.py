@@ -109,7 +109,7 @@ def _parameters(service: str, op: str, before: dict, edit: dict) -> tuple[str, d
         mine = [p for p in params if p["in"] == where]
         if not mine:
             continue
-        html.append(f"<h5>{title}</h5>")
+        html.append(f"<h4>{title}</h4>")
         low = where == "header"
         given = {k.lower() if low else k: (k, v) for k, v in before.get(bucket, {}).items()}
         for p in mine:
