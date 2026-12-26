@@ -31,9 +31,8 @@ def inline(text: str) -> str:
 
 def page_link(view_path: str, label: str, css: str = "") -> str:
     page = pages.BY_VIEW[Path(view_path).stem]
-    note = "" if page.ready else ' <span class="sc-app">current app</span>'
     attr = f' class="{css}"' if css else ""
-    return f'<a{attr} href="{pages.link(page.slug)}">{escape(label)}</a>{note}'
+    return f'<a{attr} href="{pages.link(page.slug)}">{escape(label)}</a>'
 
 
 def table(headers, rows, markup: bool = False) -> str:

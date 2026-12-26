@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from showcase import algorithms as al
+from showcase.algorithm_inputs import BREAK, DEFAULTS, InputError, number, table_rows
 from showcase.ui import header
 
 header("Capability-oriented algorithms", "live",
@@ -23,54 +24,6 @@ st.caption(f"Runs capability-oriented-dsa's zero-dependency standalone edition a
            "against that commit. Synthetic data only; nothing is stored. "
            f"[Repository]({al.GH}) · [Enterprise bridge]({al.pinned_url('docs/enterprise-bridge.md')}) · "
            f"[Vocabulary]({al.pinned_url('docs/vocabulary.md')})")
-
-
-# ---------------------------------------------------------------------------- input parsing
-class InputError(ValueError):
-    pass
-
-
-def _rows(text: str, parts: int, label: str) -> list[list[str]]:
-    rows = []
-    for n, line in enumerate(text.strip().splitlines(), 1):
-        if not line.strip():
-            continue
-        cells = [c.strip() for c in line.replace("->", ",").split(",")]
-        if len(cells) != parts:
-            raise InputError(f"Line {n}: expected {label}")
-        rows.append(cells)
-    if not rows:
-        raise InputError("Enter at least one line")
-    return rows
-
-
-def _num(value: str, n: int) -> float:
-    try:
-        return float(value)
-    except ValueError:
-        raise InputError(f"Line {n}: {value!r} is not a number") from None
-
-
-# Defaults (synthetic) and the edit that shows a refusal, per question.
-DEFAULTS = {
-    "band": "100, 5.00\n500, 4.20\n2000, 3.50",
-    "order": "BASE_FREIGHT -> FUEL_SURCHARGE\nBASE_FREIGHT -> VOLUME_DISCOUNT\nFUEL_SURCHARGE -> TOTAL\n"
-             "VOLUME_DISCOUNT -> TOTAL",
-    "scope": "-, GROUP\nGROUP, EMEA\nEMEA, DE\nEMEA, FR\nDE, PLANT_1000\nDE, PLANT_2000\nFR, PLANT_3000",
-    "route": "HAMBURG, HANNOVER, 1\nHAMBURG, BERLIN, 4\nHANNOVER, BERLIN, 2\nBERLIN, WARSAW, 5\nHANNOVER, WARSAW, 9",
-    "urgent": "2027-01-15, INV-7\n2027-01-02, INV-3\n2027-02-01, INV-9\n2027-01-05, INV-1\n2027-01-20, INV-4",
-    "dupes": "C1, ana@example.com, +49 30 1001\nC2, a.lee@example.com, +49 30 1001\nC3, ana@example.com, \n"
-             "C4, bo@example.com, +49 40 2002",
-    "periods": "20270101, 20270630\n20270401, 20271231\n20280101, 20281231",
-    "prefix": "CARRIER, CARGO, CASH, CREDIT NOTE, CARRIER INVOICE, CUSTOMS",
-}
-BREAK = {
-    "band": ("Swap the first two rows (table no longer sorted)", lambda t: "\n".join(
-        (lambda ls: [ls[1], ls[0], *ls[2:]])(t.strip().splitlines()))),
-    "order": ("Add TOTAL -> BASE_FREIGHT (a circular dependency)", lambda t: t.rstrip() + "\nTOTAL -> BASE_FREIGHT"),
-    "route": ("Add a lane with a negative cost", lambda t: t.rstrip() + "\nBERLIN, LEIPZIG, -3"),
-    "periods": ("Add a period that ends before it starts", lambda t: t.rstrip() + "\n20290601, 20290101"),
-}
 
 
 def _show(result: dict, question: dict) -> None:
@@ -108,15 +61,15 @@ def question_page(qid: str) -> None:
     try:
         if qid == "band":
             data = st.text_area("Scale table: upper limit, rate (one band per line)", text, key=key)
-            scale = [(_num(a, n), _num(b, n)) for n, (a, b) in enumerate(_rows(data, 2, "upper limit, rate"), 1)]
+            scale = [(number(a, n), number(b, n)) for n, (a, b) in enumerate(table_rows(data, 2, "upper limit, rate"), 1)]
             qty = st.number_input("Quantity", value=350.0, step=50.0, key="alg_qty")
             result = al.band_lookup(scale, qty)
         elif qid == "order":
             data = st.text_area("Dependencies: A -> B means A is calculated before B", text, key=key)
-            result = al.calculation_order([(a, b) for a, b in _rows(data, 2, "A -> B")])
+            result = al.calculation_order([(a, b) for a, b in table_rows(data, 2, "A -> B")])
         elif qid == "scope":
             data = st.text_area("Hierarchy: parent, child (use - for the top level)", text, key=key)
-            rows = [(None if p == "-" else p, c) for p, c in _rows(data, 2, "parent, child")]
+            rows = [(None if p == "-" else p, c) for p, c in table_rows(data, 2, "parent, child")]
             nodes = [c for _, c in rows]
             a, b = st.columns(2)
             left = a.selectbox("Unit", nodes, index=nodes.index("PLANT_1000") if "PLANT_1000" in nodes else 0,
@@ -126,7 +79,7 @@ def question_page(qid: str) -> None:
             result = al.shared_scope(rows, left, right)
         elif qid == "route":
             data = st.text_area("Lanes: from, to, cost", text, key=key)
-            lanes = [(s, t, _num(w, n)) for n, (s, t, w) in enumerate(_rows(data, 3, "from, to, cost"), 1)]
+            lanes = [(s, t, number(w, n)) for n, (s, t, w) in enumerate(table_rows(data, 3, "from, to, cost"), 1)]
             places = sorted({p for s, t, _ in lanes for p in (s, t)})
             a, b = st.columns(2)
             origin = a.selectbox("From", places, index=places.index("HAMBURG") if "HAMBURG" in places else 0,
@@ -135,17 +88,17 @@ def question_page(qid: str) -> None:
             result = al.cheapest_route(lanes, origin, dest)
         elif qid == "urgent":
             data = st.text_area("Work items: due date, item", text, key=key)
-            items = [(d, i) for d, i in _rows(data, 2, "due date, item")]
+            items = [(d, i) for d, i in table_rows(data, 2, "due date, item")]
             k = st.slider("How many", 1, len(items), min(3, len(items)), key="alg_k")
             result = al.most_urgent(items, k)
         elif qid == "dupes":
             data = st.text_area("Customer records: id, e-mail, phone (records sharing an e-mail or a phone are the "
                                 "same party)", text, key=key)
-            result = al.duplicate_groups([tuple(r) for r in _rows(data, 3, "id, e-mail, phone")])
+            result = al.duplicate_groups([tuple(r) for r in table_rows(data, 3, "id, e-mail, phone")])
         elif qid == "periods":
             data = st.text_area("Validity periods: start, end (as YYYYMMDD)", text, key=key)
-            result = al.overlapping_periods([(int(_num(a, n)), int(_num(b, n)))
-                                             for n, (a, b) in enumerate(_rows(data, 2, "start, end"), 1)])
+            result = al.overlapping_periods([(int(number(a, n)), int(number(b, n)))
+                                             for n, (a, b) in enumerate(table_rows(data, 2, "start, end"), 1)])
         else:
             data = st.text_area("Values (comma-separated)", text, key=key)
             prefix = st.text_input("The user has typed", "CAR", key="alg_prefix").upper()

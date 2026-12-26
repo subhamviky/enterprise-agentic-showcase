@@ -8,10 +8,9 @@ import pytest
 from showcase import browser_api, content, matching
 from tools.website import build
 from tools.website.components import BADGES, scenario
-from tools.website.pages import APP_URL, BY_SLUG, GROUPS, PAGES, link
+from tools.website.pages import BY_SLUG, GROUPS, PAGES, link
 
 ROOT = Path(__file__).resolve().parents[1]
-READY = [p for p in PAGES if p.ready]
 INVENTORY = (ROOT / "docs" / "STATIC_SITE_INVENTORY.md").read_text(encoding="utf-8")
 
 
@@ -37,7 +36,7 @@ def test_menu_matches_the_app():
 
 def test_inventory_covers_every_page_parameter_and_recording():
     for page in PAGES:
-        assert re.search(rf"\| {re.escape(page.title)} \| `/{page.slug}` \|.*{'✅' if page.ready else '⏳'} \|", INVENTORY), page
+        assert re.search(rf"\| {re.escape(page.title)} \| `/{page.slug}` \|.*✅ \|", INVENTORY), page
         assert all(f"`/{old}`" in INVENTORY for old in page.old)
     used = set()
     for file in (ROOT / "showcase").rglob("*.py"):
@@ -49,7 +48,7 @@ def test_inventory_covers_every_page_parameter_and_recording():
         assert f"`data/recordings/{file.name}`" in INVENTORY
 
 
-@pytest.mark.parametrize("page", READY, ids=lambda p: p.slug or "overview")
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.slug or "overview")
 def test_page_is_complete(page):
     text = text_of(page)
     assert "{{" not in text and "](page:" not in text
@@ -60,7 +59,7 @@ def test_page_is_complete(page):
             assert href[1:] in slugs, href
         elif href.startswith(".") and not href.startswith("./assets/"):
             target = href.removeprefix("./").partition("?")[0].strip("/")
-            assert target in BY_SLUG and BY_SLUG[target].ready, href
+            assert target in BY_SLUG, href
         elif href.startswith("./assets/"):
             assert href.startswith("./assets/figures/"), href
         else:
@@ -69,7 +68,7 @@ def test_page_is_complete(page):
 
 def test_links_follow_a_page_as_it_moves():
     assert link("payments-reconciliation", "step=4") == "./payments-reconciliation/?step=4"
-    assert link("request-builder", "scenario=x") == APP_URL + "request-builder?scenario=x"
+    assert link("request-builder", "scenario=x") == "./request-builder/?scenario=x"
 
 
 def test_overview_keeps_the_apps_text():
@@ -112,14 +111,19 @@ def test_the_browser_gets_every_module_it_imports():
     """browser_api and what it imports from showcase/ are packed, and nothing outside the standard library is used."""
     import ast
     import sys
-    for name in build.MODULES:
-        for node in ast.walk(ast.parse((ROOT / "showcase" / name).read_text(encoding="utf-8"))):
-            if isinstance(node, ast.ImportFrom) and node.module == "showcase":
-                assert all(f"{a.name}.py" in build.MODULES for a in node.names)
+    packed = {f.relative_to(ROOT).as_posix() for pattern in build.MODULES for f in ROOT.glob(pattern)}
+    for name in (n for n in packed if n.startswith("showcase/")):
+        for node in ast.walk(ast.parse((ROOT / name).read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("showcase"):
+                folder = node.module.replace(".", "/")
+                for wanted in node.names:                                     # a module, or a name inside one
+                    file = f"{folder}/{wanted.name}.py"
+                    assert (file if (ROOT / file).exists() else
+                            f"{folder}.py" if (ROOT / f"{folder}.py").exists() else f"{folder}/__init__.py") in packed
             elif isinstance(node, (ast.Import, ast.ImportFrom)):
                 top = {(node.module or "").split(".")[0]} if isinstance(node, ast.ImportFrom) else {
                     a.name.split(".")[0] for a in node.names}
-                assert top <= sys.stdlib_module_names, top
+                assert top <= sys.stdlib_module_names | {"kernel"}, (name, top)      # kernel: data/algorithms
 
 
 def test_the_app_still_installs_only_streamlit():
@@ -137,6 +141,7 @@ APP_ONLY = (
     "Ledger postings in this session", "Ana again",
     "Finance GenAI Assistant — Interactive Replay",                         # a second link to the same page
     "Open Finance GenAI Assistant replay",                                  # the sentence there links to the replay
+    "in this app's process; a pinned copy",                                 # the website runs it in the browser
     "Recorded offline simulation with synthetic finance records.",          # repeats the paragraph above it
 )
 
@@ -149,26 +154,36 @@ def plain(text: str) -> str:
     return re.sub(r"[\W_]+", " ", text).strip().lower()
 
 
-@pytest.mark.parametrize("page", READY, ids=lambda p: p.slug or "overview")
+def drawn(name: str) -> str:
+    """Everything a tool shows at any of its ready-made starting points."""
+    from showcase.tools import opened, tool
+    text = " ".join(o["form"] + " " + o["out"] for o in (opened(name, s) for s in tool(name).STARTS))
+    after_edits = (ROOT / "showcase" / "tools" / f"{name}.py").read_text(encoding="utf-8")       # and may say later
+    return text + re.sub(r'"\s*\n\s*f?"', "", after_edits)
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.slug or "overview")
 def test_nothing_the_app_says_is_lost(page):
     import ast
-    tree = ast.parse((ROOT / "showcase" / "views" / f"{page.view}.py").read_text(encoding="utf-8"))
-    skip = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
+    files = [f"views/{page.view}.py"] + (["command_form.py"] if page.view == "request_builder" else [])
+    nodes = [n for f in files for n in ast.walk(ast.parse((ROOT / "showcase" / f).read_text(encoding="utf-8")))]
+    skip = {id(n.body[0].value) for n in nodes if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))
             and n.body and isinstance(n.body[0], ast.Expr)}                                        # docstrings
-    source = text_of(page)
+    source = text_of(page) + "".join(drawn(name) for name in re.findall(r'data-tool="(\w+)"', text_of(page)))
     shown, missing = plain(source), []
-    for node in ast.walk(tree):
+    for node in nodes:
         if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in skip:
             continue
         for part in re.split(r"(?<=[.!?:])\s+|\n", node.value):
             if "/" in part and " " not in part:                                                   # an address
-                if not part.startswith(("showcase/views/", "/finance-assistant?", ":material/")) \
+                if not part.startswith(("showcase/views/", "/finance-assistant?", ":material/", "application/", "text/")) \
+                        and part not in ("](https://github.com/", "/api)") \
                         and not part.endswith(".png") and part.strip("/") not in source:
                     missing.append(part)
             elif len(plain(part).split()) >= 5 and "digraph" not in node.value and not part.startswith("#") \
                     and plain(part) not in shown and not any(a in node.value for a in APP_ONLY):
                 missing.append(part)
-    assert not missing
+    assert not missing, "\n".join(missing)
 
 
 def test_every_recorded_item_is_on_the_assistant_page():

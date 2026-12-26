@@ -50,5 +50,3 @@ An enterprise logistics-finance process, in generic terms, and where each stage 
 ## All pages
 
 {{ page_index }}
-
-The website is replacing the current app one page at a time. Pages marked "current app" still open there, and may take a moment to wake up.

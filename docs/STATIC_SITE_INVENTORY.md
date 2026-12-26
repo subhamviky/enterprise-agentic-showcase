@@ -4,7 +4,7 @@ What the Streamlit app has today, and what replaces each part on the website. No
 list only when its replacement is live. `tests/test_website.py` fails if a page, a link parameter or a recording is
 missing here.
 
-**Status:** ✅ on the website · ⏳ still in the app, and the website's menu links to it there
+**Status:** ✅ on the website
 
 ## Pages
 
@@ -22,10 +22,10 @@ The menu groups, their order and every address stay as they are. The list is kep
 | Applications | Guardrails and controls | `/guardrails` | `governance.py` | Each control with the recorded attempt to break it | Same content | ✅ |
 | Platforms | Agent Framework Studio | `/framework-studio` | `developer_studio.py` | Tour, capability search with category and framework filters, five patterns, build replay | Same views; diagrams with a phone layout | ✅ |
 | Platforms | Managed AI providers | `/managed-providers` | `managed_providers.py` | By capability, by provider, model and cloud matrix, how to decide | Same views, each with its own link; the design figures are served by the website | ✅ |
-| Platforms | Capability-oriented algorithms | `/capability-algorithms` | `algorithms.py` | Choose a business question, edit its data, switch on a failure, browse the catalogue | Same kernel, run in the browser | ⏳ |
-| Builders | Request builder | `/request-builder` | `request_builder.py`, `command_form.py` | Compose a request (12 scenarios) or a continuing command (11), break a rule, download | Same rules, run in the browser | ⏳ |
-| Builders | Configuration builder | `/config-builder` | `config_builder.py` | Build a profile or config, bindings, scopes, break a rule, download | Same rules, run in the browser | ⏳ |
-| Builders | API request builder | `/api-builder` | `api_builder.py` | Compose a request to four services, see refusals, copy or download curl | Same rules, run in the browser; nothing is sent | ⏳ |
+| Platforms | Capability-oriented algorithms | `/capability-algorithms` | `algorithms.py` | Choose a business question, edit its data, switch on a failure, browse the catalogue | Same kernel, run in the browser | ✅ |
+| Builders | Request builder | `/request-builder` | `request_builder.py`, `command_form.py` | Compose a request (12 scenarios) or a continuing command (11), break a rule, download | Same rules, run in the browser | ✅ |
+| Builders | Configuration builder | `/config-builder` | `config_builder.py` | Build a profile or config, bindings, scopes, break a rule, download | Same rules, run in the browser | ✅ |
+| Builders | API request builder | `/api-builder` | `api_builder.py` | Compose a request to four services, see refusals, copy or download curl | Same rules, run in the browser; nothing is sent | ✅ |
 
 Older addresses that forward today keep forwarding: `/developer-studio`, `/workflows`, `/concrete-agents`,
 `/agentic-ai-scenarios`, `/governance`, `/frameworks`, `/live`.
@@ -41,10 +41,10 @@ Other repositories and the portfolio use these, so they must keep working.
 | Agent patterns: MCP, RAG, A2A | `step` (new: opens one implementation step) | ✅ |
 | Agent Framework Studio | `view`, `q`, `pattern` | ✅ |
 | Managed AI providers | `tier`, `profile`; new: `view` opens one of the five parts | ✅ |
-| Capability-oriented algorithms | `question` | ⏳ |
-| Request builder | `scenario`, `command` | ⏳ |
-| Configuration builder | `preset` | ⏳ |
-| API request builder | `service`, `example` | ⏳ |
+| Capability-oriented algorithms | `question`; new: `view`, `structure` | ✅ |
+| Request builder | `scenario`, `command`; new: `mode` | ✅ |
+| Configuration builder | `preset` | ✅ |
+| API request builder | `service`, `example` | ✅ |
 
 ## Shared parts
 
@@ -69,10 +69,10 @@ Files stay where they are, because other repositories link to them.
 | `data/recordings/engineering_aidlc.json` | Finance AI assistant | ✅ |
 | `data/studio/` | Agent Framework Studio | ✅ |
 | `data/providers/` | Managed AI providers | ✅ |
-| `data/algorithms/` | Capability-oriented algorithms | ⏳ |
-| `data/request_builder/` | Request builder | ⏳ |
-| `data/config_builder/` | Configuration builder | ⏳ |
-| `data/api_builder/` | API request builder | ⏳ |
+| `data/algorithms/` | Capability-oriented algorithms | ✅ |
+| `data/request_builder/` | Request builder | ✅ |
+| `data/config_builder/` | Configuration builder | ✅ |
+| `data/api_builder/` | API request builder | ✅ |
 
 `data/website/cloud_scenario_steps.json` is new and written for the website: who takes part in each recorded step. It is
 kept apart from the recording, which is unchanged.

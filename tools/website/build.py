@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import json
 import re
 import shutil
 import subprocess
@@ -24,6 +25,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from showcase.tools import NAMES, opened, tool
 from tools.website.components import COMPONENTS, LAYOUT
 from tools.website.pages import GROUPS, PAGES, link
 from tools.website.providers_page import figures
@@ -38,22 +40,28 @@ SITE = BUILD / "site"
 PYODIDE = "314.0.8"
 PYODIDE_INTEGRITY = "sha512-74Wq1kXOC+CCEzAfxuRAO701nAcCMLjf8NrwvWpu8S41dVMXwXmLQ05dYB+F4e46AdnGo0oq7YHSVUpHsoarLQ=="
 PYODIDE_FILES = ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
-MODULES = ("__init__.py", "browser_api.py", "matching.py")          # from showcase/, and what they import
+MODULES = ("showcase/__init__.py", "showcase/browser_api.py", "showcase/matching.py", "showcase/algorithm_inputs.py",
+           "showcase/algorithms.py", "showcase/api_schema.py", "showcase/config_schema.py", "showcase/request_schema.py",
+           "showcase/tools/*.py", "data/algorithms/*.*", "data/api_builder/*.json", "data/api_builder/*/*.json",
+           "data/config_builder/*.json", "data/request_builder/*.json")          # what runs in the browser
 
 PLACEHOLDER = re.compile(r"^\{\{ *(\w+)(?:: *(.*?))? *\}\}$", re.M)
 
 
-def fill(match) -> str:
+def fill(match, whole: bool) -> str:
     """One component. Its HTML is wrapped in one element, which is what Markdown keeps whole inside a tab."""
+    if match[1] == "tool" and not whole:
+        return f'<div class="sc-slot" data-slot="{match[2]}"></div>'
     html = COMPONENTS[match[1]](match[2] or "")
     return html if match[1] in LAYOUT else f"<div>{html}</div>"
 
 
-def render(page) -> str:
-    """One page's Markdown with its components filled in."""
+def render(page, whole: bool = True) -> str:
+    """One page's Markdown with its components filled in. With whole=False a tool stays an empty slot: forms need no
+    Markdown and would only clutter the search, so fill_slots() puts them into the finished page."""
     source = (WEB / f"{page.slug or 'index'}.md").read_text(encoding="utf-8")
     text = source.rstrip() + "\n\n{{ page_end }}\n"
-    text = PLACEHOLDER.sub(fill, text)
+    text = PLACEHOLDER.sub(lambda m: fill(m, whole), text)
     text = re.sub(r"\]\(page:([\w-]*)(?:\?([^)]*))?\)", lambda m: f"]({link(m[1], (m[2] or '').replace('&', '&amp;'))})", text)
     scripts = "".join(f'\n<script type="module" src="./assets/js/{s}"></script>' for s in ("showcase.js", *page.scripts))
     return text + scripts + "\n"
@@ -63,13 +71,12 @@ def write_pages() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(WEB / "assets", OUT / "assets")
     for page in PAGES:
-        if page.ready:
-            (OUT / f"{page.slug or 'index'}.md").write_text(render(page), encoding="utf-8")
+        (OUT / f"{page.slug or 'index'}.md").write_text(render(page, whole=False), encoding="utf-8")
     nav = ["nav:"]
     for group in GROUPS:
         nav.append(f"  - {group}:")
         for page in (p for p in PAGES if p.group == group):
-            target = f"{page.slug or 'index'}.md" if page.ready else link(page.slug)
+            target = f"{page.slug or 'index'}.md"
             nav.append(f'      - "{page.title}": {target}')
     config = (WEB / "mkdocs.yml").read_text(encoding="utf-8")
     (BUILD / "mkdocs.yml").write_text(config + "\n".join(nav) + "\n", encoding="utf-8")
@@ -80,9 +87,19 @@ def write_modules() -> None:
     target = OUT / "assets" / "py" / "showcase.zip"
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in MODULES:
-            info = zipfile.ZipInfo(f"showcase/{name}", (2026, 1, 1, 0, 0, 0))
-            archive.writestr(info, (ROOT / "showcase" / name).read_bytes())
+        for file in sorted(f for pattern in MODULES for f in ROOT.glob(pattern) if f.is_file()):
+            info = zipfile.ZipInfo(file.relative_to(ROOT).as_posix(), (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, file.read_bytes())
+
+
+def write_starts() -> None:
+    """Every ready-made example of every tool, already drawn, so opening one needs no Python in the browser."""
+    for name in NAMES:
+        folder = OUT / "assets" / "tools" / name
+        folder.mkdir(parents=True)
+        for start in tool(name).STARTS:
+            (folder / f"{start}.json").write_text(json.dumps(opened(name, start), ensure_ascii=False), encoding="utf-8")
 
 
 def download(url: str, waits=(2, 5, 15, 30)) -> bytes:
@@ -127,6 +144,16 @@ def fetch_figures() -> None:
         shutil.copyfile(file, target)
 
 
+def fill_slots() -> None:
+    for page in PAGES:
+        file = SITE / page.slug / "index.html"
+        text = file.read_text(encoding="utf-8")
+        filled = re.sub(r'<div class="?sc-slot"? data-slot="?(\w+)"?></div>', lambda m: COMPONENTS["tool"](m[1]), text)
+        if "sc-slot" in filled:
+            raise SystemExit(f"{file}: a tool was not filled in")
+        file.write_text(filled, encoding="utf-8")
+
+
 def write_redirects() -> None:
     for page in PAGES:
         for old in page.old:
@@ -146,11 +173,13 @@ def main() -> None:
     if "--pages" in sys.argv:
         return
     write_modules()
+    write_starts()
     fetch_runtime()
     fetch_figures()
     shutil.rmtree(SITE, ignore_errors=True)
     subprocess.check_call([shutil.which("zensical") or str(Path(sys.executable).with_name("zensical")),
                            "build", "-f", str(BUILD / "mkdocs.yml")])
+    fill_slots()
     write_redirects()
     print(f"Built {SITE.relative_to(ROOT)}")
 
