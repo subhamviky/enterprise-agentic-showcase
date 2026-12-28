@@ -1,15 +1,32 @@
 {
-  "checked_at": "2026-12-19",
+  "checked_at": "2026-12-28",
   "scope": "Released reference implementation and source-inspected consumer adoption. Not a new replay, live cloud run or proof of production readiness.",
   "releases": {
-    "e2a": "v1.18.0",
-    "orchestration": "v0.4.1",
-    "managed_providers": "v0.2.7",
-    "adapter_package": "1.13.0",
-    "java_packages": "1.11.0"
+    "e2a": "v1.27.0",
+    "orchestration": "v0.6.0",
+    "managed_providers": "v0.6.1",
+    "adapter_package": "1.17.0",
+    "java_packages": "1.24.0"
   },
   "compatibility_url": "https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md",
   "capabilities": [
+    {
+      "title": "run_turn and approvals that end",
+      "technique": "Reservation before the work",
+      "description": "One chat turn runs at most once around a workflow and is stored whole. A waiting approval can end after a set time, and a decision can carry a reason. Python only.",
+      "consumers": "The orchestration package's converse() and the finance assistant use it. The assistant keeps references only, no chat text.",
+      "source": "https://github.com/subhamviky/e2a-framework/blob/5c98ada4707b2716ebf16d75768ad15c196cb47e/reference/e2a/turns.py",
+      "evidence": [
+        {
+          "label": "Runnable guide",
+          "url": "https://subhamviky.github.io/e2a-docs/core/guides/"
+        },
+        {
+          "label": "Design decision",
+          "url": "https://github.com/subhamviky/e2a-framework/blob/main/docs/engineering/adr/0015-a-chat-turn-is-reserved-and-stored-whole.md"
+        }
+      ]
+    },
     {
       "title": "PagedIndex",
       "technique": "Composition and dependency injection",

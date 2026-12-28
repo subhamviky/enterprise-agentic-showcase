@@ -1,4 +1,4 @@
 # Optional: for local_app.py, which asks the real assistant code. Needs Python 3.12+ and access to GitHub.
 # Editable on purpose: the assistant reads its policy files from its source checkout.
 -r requirements.txt
--e git+https://github.com/subhamviky/enterprise-finance-genai-assistant@6f50bd303957a934cfc8579717248eba3f403e10#egg=genai-assistant-service&subdirectory=genai-assistant-service
+-e git+https://github.com/subhamviky/enterprise-finance-genai-assistant@aadd752be1716654483cdf300888aa6b59f63eed#egg=genai-assistant-service&subdirectory=genai-assistant-service

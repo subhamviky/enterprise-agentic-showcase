@@ -104,7 +104,7 @@ pip install -r requirements-live.txt
 streamlit run local_app.py
 ```
 
-Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `6f50bd303957a934cfc8579717248eba3f403e10`, which adopts E2A v1.18.0 and optional orchestration v0.4.1 and managed providers v0.2.7. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. The assistant runs inside the app against
+Needs Python 3.12+ and access to GitHub. The optional live install pins assistant commit `aadd752be1716654483cdf300888aa6b59f63eed`, which adopts E2A v1.27.0 and optional orchestration v0.6.0 and managed providers v0.6.1. The dedicated offline live-test CI job exercises this installed assistant; it does not use real cloud credentials or transactions. The assistant runs inside the app against
 synthetic stand-in services and a simulated model, in memory and per session. Without the package it explains how to
 install it.
 
@@ -142,7 +142,7 @@ change IDs, developer identifiers, raw source and provider request data.
 
 ## Documentation and evidence authority
 
-Agent Framework Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.18.0, orchestration v0.4.1, managed providers v0.2.7, and the released reusable capabilities (`PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
+Agent Framework Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.27.0, orchestration v0.6.0, managed providers v0.6.1, and the released reusable capabilities (`run_turn`, `PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
 Engineering AI-DLC replay and scaffold transcript retain the versions and
 conditions of the recorded runs. Treat Showcase links as reading paths
 into owning-repository documentation.
