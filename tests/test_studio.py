@@ -201,11 +201,11 @@ def test_current_reuse_is_separate_from_historical_studio_snapshot():
     import json
     current = json.loads((DATA / "current_reuse.json").read_text(encoding="utf-8"))
     historical = json.loads((DATA / "studio_pins.json").read_text(encoding="utf-8"))
-    assert current["releases"]["e2a"] == "v1.18.0"
-    assert current["releases"]["orchestration"] == "v0.4.1"
-    assert current["releases"]["managed_providers"] == "v0.2.7"
+    assert current["releases"]["e2a"] == "v1.27.0"
+    assert current["releases"]["orchestration"] == "v0.6.0"
+    assert current["releases"]["managed_providers"] == "v0.6.1"
     assert historical["generated_at"] == "2026-12-18"
     assert historical["e2a_framework"]["tag"] == "v1.17.0"
     assert {c["title"] for c in current["capabilities"]} == {
-        "PagedIndex", "build_profile_llm", "Shared Gemini request builder", "Existing abstract-class lifecycles"
+        "run_turn and approvals that end", "PagedIndex", "build_profile_llm", "Shared Gemini request builder", "Existing abstract-class lifecycles"
     }
