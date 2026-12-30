@@ -23,14 +23,16 @@ def _figure(path: str, caption: str) -> str:
 def provider_source(arg: str) -> str:
     src = pv.source()
     return (f'<p class="sc-small">Read from e2a-managed-providers at <a href="{pv.GH}/tree/{src["commit"]}">'
-            f'{src["commit"][:7]}</a>: six provider profiles, the Capability enum and the models × clouds matrix, pinned '
+            f'{src["commit"][:7]}</a>: ten provider profiles, the Capability enum and the models × clouds matrix, pinned '
             "copies checked against that commit. Nothing on this page calls a provider. " + escape(pv.EVIDENCE) + "</p>")
 
 
 def provider_coverage(arg: str) -> str:
-    names = pv.profiles()
-    return table(["Kind of AI call", *(p["short"] for p in names.values())],
-                 [[t["name"], *pv.coverage(t).values()] for t in pv.TIERS])
+    """Two tables of five profiles: ten columns do not fit on a laptop's screen."""
+    names = list(pv.profiles())
+    return "".join(table(["Kind of AI call", *(pv.profiles()[n]["short"] for n in part)],
+                         [[t["name"], *(pv.coverage(t)[n] for n in part)] for t in pv.TIERS])
+                   for part in (names[:5], names[5:]))
 
 
 def _tier(t: dict) -> str:

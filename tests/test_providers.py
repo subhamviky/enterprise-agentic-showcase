@@ -18,7 +18,8 @@ def test_the_copies_are_the_pinned_files():
 def test_every_profile_is_read_and_described():
     profiles = pv.profiles()
     assert set(profiles) == set(pv.PROFILES) == {"anthropic_bedrock", "anthropic_claude_platform_aws", "openai_azure",
-                                                  "google_vertex", "gemini_api", "ogx_aws"}
+                                                  "google_vertex", "gemini_api", "ogx_aws",
+                                                  "grok_api", "grok_azure", "grok_bedrock", "grok_vertex"}
     for name, p in profiles.items():
         assert p["name"] == name and p["cloud"] in {"aws", "gcp", "azure"} and p["extends"] == p["cloud"]
         assert p["features"] and "llm_service" in p["bindings"] and len(p["description"]) > 80
@@ -53,7 +54,7 @@ def test_offerings_come_from_the_profiles():
 
 def test_matrix_sections_link_to_the_pinned_commit():
     body = pv.matrix_section("### 3.1 Every combination, with its document")
-    assert body.startswith("| Model family | AWS |") and "Claude" in body and "Llama" in body
+    assert body.startswith("| Model family | AWS |") and all(f in body for f in ("Claude", "Llama", "Grok"))
     links = re.findall(r"\]\(([^)]+)\)", body)
     assert links and all(link.startswith(f"{pv.GH}/blob/{pv.source()['commit']}/docs/design/") for link in links)
     assert "../" not in body and "![" not in body

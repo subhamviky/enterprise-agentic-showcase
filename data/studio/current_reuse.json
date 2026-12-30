@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-28",
+  "checked_at": "2026-12-30",
   "scope": "Released reference implementation and source-inspected consumer adoption. Not a new replay, live cloud run or proof of production readiness.",
   "releases": {
-    "e2a": "v1.27.0",
-    "orchestration": "v0.6.0",
-    "managed_providers": "v0.6.1",
+    "e2a": "v1.28.0",
+    "orchestration": "v0.6.1",
+    "managed_providers": "v0.8.0",
     "adapter_package": "1.17.0",
-    "java_packages": "1.24.0"
+    "java_packages": "1.28.0"
   },
   "compatibility_url": "https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md",
   "capabilities": [
