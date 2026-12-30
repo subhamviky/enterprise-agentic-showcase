@@ -1,47 +1,67 @@
 {
   "note": "Byte-for-byte copies of e2a-managed-providers' provider profiles, its Capability enum and the models x clouds matrix at the commit named here. meta_llama_aws is an alias of ogx_aws and is not copied. tools/verify_request_schema.py compares each copy with the file at that commit; tests/test_providers.py checks the hashes.",
   "repo": "subhamviky/e2a-managed-providers",
-  "commit": "b80b150105febe13ff06b6a48b95c06570b0fb23",
+  "commit": "602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc",
   "files": {
     "anthropic_bedrock.yaml": {
       "path": "e2a_managed/providers/anthropic_aws/profiles/anthropic_bedrock.yaml",
       "sha256": "c16087b1c8a09d7b6769c64a1ee8c21f063373196a45e3d4c33c7b946e4dcfb2",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/anthropic_aws/profiles/anthropic_bedrock.yaml"
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/anthropic_aws/profiles/anthropic_bedrock.yaml"
     },
     "anthropic_claude_platform_aws.yaml": {
       "path": "e2a_managed/providers/anthropic_aws/profiles/anthropic_claude_platform_aws.yaml",
-      "sha256": "5ed4fac0a1825d24f0d9d97470211e043b660ebdd5941540e3d8b8aaca717bd7",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/anthropic_aws/profiles/anthropic_claude_platform_aws.yaml"
+      "sha256": "668789b5df130cff1854e383973968e759cd55ccef633f527960a1021a43cab4",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/anthropic_aws/profiles/anthropic_claude_platform_aws.yaml"
     },
     "openai_azure.yaml": {
       "path": "e2a_managed/providers/openai_azure/profiles/openai_azure.yaml",
-      "sha256": "4a5a43081dfce5d04213897da7b7655cb45052d38b534ce6b1b1b81d9ce3feec",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/openai_azure/profiles/openai_azure.yaml"
+      "sha256": "fa9eb27f8739fe623d1e4484c71f64ab9c9935cfa6ec959a21f537c66391b7e7",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/openai_azure/profiles/openai_azure.yaml"
     },
     "google_vertex.yaml": {
       "path": "e2a_managed/providers/google_vertex/profiles/google_vertex.yaml",
       "sha256": "5c285f38f37352b95e43468bc733ec22cdae56e6c485fe0655c55f80a149cfda",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/google_vertex/profiles/google_vertex.yaml"
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/google_vertex/profiles/google_vertex.yaml"
     },
     "gemini_api.yaml": {
       "path": "e2a_managed/providers/google_gemini_api/profiles/gemini_api.yaml",
-      "sha256": "1e052fdebbb36a7acd8ebef76108e24970efe37088245716f81cd3ca0b8142fe",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/google_gemini_api/profiles/gemini_api.yaml"
+      "sha256": "c85f737321d2b421a9222e1863a57ce911c37379db5aeb729b54092b63e5e000",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/google_gemini_api/profiles/gemini_api.yaml"
     },
     "ogx_aws.yaml": {
       "path": "e2a_managed/providers/ogx/profiles/ogx_aws.yaml",
       "sha256": "d92b26915f24b9854bb47b1d8eac5c71006201fbac8640781c1760c2fdd92c67",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/providers/ogx/profiles/ogx_aws.yaml"
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/ogx/profiles/ogx_aws.yaml"
+    },
+    "grok_api.yaml": {
+      "path": "e2a_managed/providers/spacexsi_grok/profiles/grok_api.yaml",
+      "sha256": "ec372b305fdddd7a759844b6f9c89fd3ba47cd0eacf69fd9ac7e34539f0b9d8a",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/spacexsi_grok/profiles/grok_api.yaml"
+    },
+    "grok_azure.yaml": {
+      "path": "e2a_managed/providers/spacexsi_grok/profiles/grok_azure.yaml",
+      "sha256": "f9c4a5e0972d75d37b77985ed058423f82d4386776542dee89513d3b4b9b75a9",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/spacexsi_grok/profiles/grok_azure.yaml"
+    },
+    "grok_bedrock.yaml": {
+      "path": "e2a_managed/providers/spacexsi_grok/profiles/grok_bedrock.yaml",
+      "sha256": "023a76804d7674b371838d88c3d084b2469a4cd17b310b76e3b07658d5c31515",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/spacexsi_grok/profiles/grok_bedrock.yaml"
+    },
+    "grok_vertex.yaml": {
+      "path": "e2a_managed/providers/spacexsi_grok/profiles/grok_vertex.yaml",
+      "sha256": "eba6a3c7a7a01e228e22d01c6ee06f1070a79970f469ec5fdc775cacf682faec",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/providers/spacexsi_grok/profiles/grok_vertex.yaml"
     },
     "capabilities.py": {
       "path": "e2a_managed/capabilities.py",
       "sha256": "320b4732529e2da0070b1a0a83634d35e3dc63d7d81de7ac28c77aa39dba907d",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/e2a_managed/capabilities.py"
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/e2a_managed/capabilities.py"
     },
     "MODEL_CLOUD_MATRIX.md": {
       "path": "docs/design/matrix/MODEL_CLOUD_MATRIX.md",
-      "sha256": "e9c887ebdfcee990c1dc7e4bd0499537c7cb4298d7ae9e2f6f782b2575d9d563",
-      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/b80b150105febe13ff06b6a48b95c06570b0fb23/docs/design/matrix/MODEL_CLOUD_MATRIX.md"
+      "sha256": "21a3be82fd0e767d83f77a4a66a660281ee65ffd7c8daae2547aca17a38c0c9c",
+      "url": "https://github.com/subhamviky/e2a-managed-providers/blob/602fdb1623f1087a0ba98b9f5113c1bb6e1ceebc/docs/design/matrix/MODEL_CLOUD_MATRIX.md"
     }
   }
 }

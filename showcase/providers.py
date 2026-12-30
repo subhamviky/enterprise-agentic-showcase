@@ -1,6 +1,6 @@
 """Managed AI providers, read from pinned copies of e2a-managed-providers: no provider code is imported.
 
-data/providers/ holds byte-for-byte copies of the six provider profiles (YAML), the package's
+data/providers/ holds byte-for-byte copies of the ten provider profiles (YAML), the package's
 Capability enum (capabilities.py) and the models x clouds matrix (MODEL_CLOUD_MATRIX.md), at the
 commit in data/providers/source.json. tools/verify_request_schema.py compares the copies with
 that commit.
@@ -86,7 +86,7 @@ def bound_class(target: str) -> str:
 
 
 # Facts about each profile that the YAML does not carry: who the model provider is, the hosting
-# pattern (core design 3.2 and 3.5; the Gemini API design for gemini_api), the provider design
+# pattern (core design 3.2 and 3.5; the direct API designs for gemini_api and grok_api), the provider design
 # document, and the evidence beyond the offline tests every profile has.
 PROFILES = {
     "anthropic_bedrock": {
@@ -115,6 +115,22 @@ PROFILES = {
         "short": "Llama · OGX on AWS", "label": "Llama on Amazon Bedrock through OGX", "family": "Llama", "pattern": "P3 and P5 (Bedrock behind OGX)",
         "doc": "docs/design/meta/OGX_SELF_HOSTED_LLAMA_DESIGN.md",
         "hld": "docs/design/meta/images/x1_ogx_hld.png"},
+    "grok_api": {
+        "short": "Grok API", "label": "Grok API", "family": "Grok", "pattern": "P1 direct provider API",
+        "doc": "docs/design/grok/GROK_API_DESIGN.md",
+        "hld": "docs/design/grok/images/x1_grok_api_hld.png"},
+    "grok_azure": {
+        "short": "Grok · Foundry", "label": "Grok in Microsoft Foundry", "family": "Grok", "pattern": "P3 cloud-operated distribution",
+        "doc": "docs/design/grok/GROK_IN_MICROSOFT_FOUNDRY_DESIGN.md",
+        "hld": "docs/design/grok/images/x3_foundry_grok_hld.png"},
+    "grok_bedrock": {
+        "short": "Grok · Bedrock", "label": "Grok on Amazon Bedrock", "family": "Grok", "pattern": "P3 cloud-operated distribution",
+        "doc": "docs/design/grok/GROK_ON_AMAZON_BEDROCK_DESIGN.md",
+        "hld": "docs/design/grok/images/x4_bedrock_grok_hld.png"},
+    "grok_vertex": {
+        "short": "Grok · Google Cloud", "label": "Grok on Google Cloud", "family": "Grok", "pattern": "P3 cloud-operated distribution",
+        "doc": "docs/design/grok/GROK_ON_GOOGLE_CLOUD_DESIGN.md",
+        "hld": "docs/design/grok/images/x5_google_grok_hld.png"},
 }
 EVIDENCE = ("Implemented: exercised by this repository's offline tests (contract suites, emulators, replay of "
             "real SDK traffic). Not proof of a provider's production behaviour.")

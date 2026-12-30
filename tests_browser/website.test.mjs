@@ -17,7 +17,7 @@ const PAGES = ['', 'docs/', 'run-locally/', 'payments-reconciliation/', 'finance
 // The choices that change what a page shows.
 const VIEWS = ['finance-assistant/?step=approve', 'finance-assistant/?turn=4', 'finance-assistant/?task=9', 'agent-patterns/?step=13',
   'framework-studio/?view=capabilities', 'framework-studio/?pattern=adaptive', 'framework-studio/?view=build',
-  'managed-providers/?profile=google_vertex', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide',
+  'managed-providers/?profile=google_vertex', 'managed-providers/?profile=grok_azure', 'managed-providers/?view=coverage', 'managed-providers/?view=matrix', 'managed-providers/?view=decide',
   'capability-algorithms/?view=structures', 'capability-algorithms/?question=route', 'request-builder/?command=change-pr',
   'config-builder/?preset=config-scoped', 'api-builder/?service=settlement', 'reading-guide/?role=platform-architect'];
 let server, browser, root;
