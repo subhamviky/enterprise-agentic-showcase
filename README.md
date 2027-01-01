@@ -142,7 +142,7 @@ change IDs, developer identifiers, raw source and provider request data.
 
 ## Documentation and evidence authority
 
-Agent Framework Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.28.0, orchestration v0.6.1, managed providers v0.8.0, and the released reusable capabilities (`run_turn`, `PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
+Agent Framework Studio links the historical capability catalog and scaffold to their immutable pins. Its source snapshot remains dated 2026-12-18. A separate current-adoption section presents E2A v1.30.0, orchestration v0.6.3, managed providers v0.8.2, and the released reusable capabilities (`run_turn`, `PagedIndex`, `build_profile_llm`, shared Gemini request construction, and retained abstract-class lifecycles). See the [canonical compatibility guide](https://github.com/subhamviky/e2a-framework/blob/main/docs/adaptive-compatibility.md). The Finance replay,
 Engineering AI-DLC replay and scaffold transcript retain the versions and
 conditions of the recorded runs. Treat Showcase links as reading paths
 into owning-repository documentation.
